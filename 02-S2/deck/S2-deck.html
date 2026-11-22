@@ -1,16 +1,15 @@
 <!doctype html>
-<html lang="ca" data-theme="dark">
+<html lang="ca" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- DECK: change title, then topbar .brand-sub, hero and sections. See docs/deck-template-README.md -->
 <title>S2 · Anàlisi reproduïble</title>
 <script>
-  // Theme before first paint. Dark is the default; only "light" is stored.
+  // Theme before first paint. This visual deck is designed light: light is the default.
   (function () {
     var t = null;
     try { t = localStorage.getItem("dds-deck-theme"); } catch (e) {}
-    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
   })();
 </script>
 <style>
@@ -275,7 +274,114 @@
   }
   /* ============ END TEMPLATE CORE ============ */
 
-  /* DECK: deck-specific CSS goes here, and only here. */
+  /* Visual redesign: visual language inspired by DDS 2023. */
+  :root{
+    --dds-navy:#102f5d; --dds-blue:#1674b7; --dds-cyan:#23c2ca;
+    --dds-mint:#72d8d8; --dds-amber:#f5b544; --dds-pale:#edf8fa;
+  }
+  body{ background:#f8fbfc; color:#12213a; }
+  .topbar{ background:rgba(248,251,252,.90); border-color:#dce8ec; }
+  .brand{ color:var(--dds-navy); }
+  .brand-mark{ background:var(--dds-cyan); border-radius:0; }
+  .brand-name{ letter-spacing:.04em; }
+  nav.jump a{ color:#416074; }
+  nav.jump a:hover,nav.jump a[aria-current="true"]{ color:#087d98; }
+  .ctl{ color:#254257; border-color:#b9d4dc; background:#fff; border-radius:0; }
+  .ctl:hover{ color:#fff; background:var(--dds-navy); border-color:var(--dds-navy); }
+  .counter{ color:#416074; }
+  .wrap{ max-width:1180px; }
+  .slide{ min-height:calc(100vh - var(--topbar-h)); padding:72px 0; border:0; position:relative; overflow:hidden; }
+  .slide::before,.slide::after{ content:""; position:absolute; pointer-events:none; z-index:-1; }
+  .slide h2{ color:var(--dds-navy); font-size:clamp(34px,4vw,50px); line-height:1.04; max-width:20ch; }
+  .kicker,.eyebrow{ color:#058aa0; font-weight:700; letter-spacing:.12em; }
+  .lede{ color:#405a6c; font-size:19px; max-width:58ch; }
+  .body{ color:#294355; }
+  .mono,code{ color:#0c6380; }
+  .hero{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); color:#fff; isolation:isolate; }
+  .hero::before{ inset:0; background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.91) 42%,rgba(7,32,66,.14) 75%),url('assets/s2-hero-reproducible.svg') center/cover; z-index:-2; }
+  .hero::after{ width:72vw; height:18vh; left:-8vw; bottom:-12vh; background:#23c2ca; opacity:.18; transform:rotate(-7deg); z-index:-1; }
+  .hero h1{ font-size:clamp(54px,7vw,82px); color:#fff; max-width:13ch; letter-spacing:-.045em; }
+  .hero .eyebrow,.hero .subtitle{ color:#bcecf0; }
+  .hero .eyebrow .dot{ background:var(--dds-amber); }
+  .hero .meta-row{ border-top:1px solid rgba(255,255,255,.35); padding-top:18px; max-width:720px; }
+  .hero .meta-item .k{ color:#9bdbe1; }
+  .hero .meta-item .v{ color:#fff; }
+  .kpis{ background:transparent; border:0; border-radius:0; gap:18px; overflow:visible; }
+  .kpi{ background:#fff; border-top:5px solid var(--dds-cyan); padding:23px; box-shadow:0 10px 28px rgba(11,50,74,.08); }
+  .kpi .num{ color:var(--dds-navy); font-size:40px; }
+  .kpi .lbl{ color:#527083; }
+  .tbl-wrap{ background:#fff; border:0; border-left:5px solid var(--dds-cyan); border-radius:0; box-shadow:0 12px 30px rgba(15,54,83,.08); }
+  th{ background:var(--dds-navy); color:#fff; }
+  th,td{ border-color:#dce8ec; padding:13px 16px; }
+  td.time{ color:#087d98; font-weight:700; }
+  .callout{ border:0; border-left:5px solid var(--dds-amber); border-radius:0; padding:22px 24px; background:#fff6df; box-shadow:none; }
+  .callout .t{ color:#865600; }
+  .callout .d{ color:#523c15; }
+  .split{ gap:54px; align-items:center; }
+  .finding{ grid-template-columns:64px 1fr; gap:18px; padding:18px 0; border-color:#cae2e7; }
+  .finding-idx{ width:48px; height:48px; display:grid; place-items:center; background:var(--dds-navy); color:#fff; border-radius:50%; font-size:15px; }
+  .finding-title{ color:var(--dds-navy); font-size:19px; }
+  .finding-body{ color:#4a6879; font-size:16px; }
+  .tag{ background:#e0f6f5; color:#087d98; border-radius:0; }
+  .tag-warn{ background:#fff0c9; color:#8a5d00; }
+  ul.list li{ border-color:#cae2e7; color:#405a6c; padding-left:28px; }
+  ul.list li::before{ content:"◆"; color:var(--dds-cyan); }
+  .code{ border-radius:0; border-left:5px solid var(--dds-cyan); box-shadow:0 14px 28px rgba(12,31,51,.20); }
+  .block-demo{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-demo::before{ width:34vw; height:34vw; right:-18vw; top:-11vw; background:var(--dds-mint); opacity:.35; transform:rotate(45deg); }
+  .script li::before{ background:var(--dds-navy); border-color:var(--dds-navy); color:#fff; }
+  .script li:not(:last-child)::after{ background:#61c9d0; }
+  .script b{ color:var(--dds-navy); }
+  .script span{ color:#456579; }
+  .sees{ border:0; border-top:6px solid var(--dds-amber); border-radius:0; box-shadow:0 10px 28px rgba(15,54,83,.09); }
+  .sees .t{ color:#8a5d00; }
+  .block-exercise{ background:linear-gradient(115deg,#102f5d 0%,#15507e 66%,#0c889d 100%); color:#fff; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-exercise h2{ color:#fff; }
+  .block-exercise .kicker,.block-exercise .lede{ color:#b7edf0; }
+  .block-exercise::before{ width:40vw; height:40vw; right:-22vw; bottom:-20vw; background:#36d3d4; opacity:.19; transform:rotate(33deg); }
+  .block-exercise .ex-card{ background:#fff; border:0; border-radius:0; box-shadow:0 14px 34px rgba(0,0,0,.18); color:#1b3850; }
+  .block-exercise .ex-card .t{ color:#087d98; }
+  .block-exercise .code{ border-left-color:var(--dds-amber); }
+  .block-compliance{ background:#fff6df; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-compliance .question{ color:var(--dds-navy); font-size:clamp(38px,5.5vw,68px); max-width:15ch; }
+  .block-compliance .concept{ border-top:4px solid var(--dds-amber); padding-top:22px; }
+  .block-compliance .concept .k{ color:#896000; }
+  .block-compliance .concept .v{ color:#433c2f; }
+  .block-appendix{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .name-card{ background:#fff; border:0; border-top:4px solid var(--dds-cyan); border-radius:0; padding:18px; box-shadow:0 8px 18px rgba(15,54,83,.06); }
+  .name-card dt{ color:var(--dds-navy); font-size:17px; }
+  .name-card dd{ color:#4a6879; }
+  .block-references{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-references h2{ color:#fff; }
+  .block-references .kicker,.block-references h3{ color:#72d8d8; }
+  .block-references ul.list li{ border-color:rgba(255,255,255,.17); color:#d5e5ea; }
+  .block-references ul.list li b{ color:#fff; }
+  .block-references a{ color:#72d8d8; }
+  footer{ background:#0b2447; border:0; color:#c7e1e6; }
+  th .mono,th code,#regles .mono,#regles code,.block-references .mono,.block-references code{ color:#9be4e8; }
+  /* S2 specifics (same visual language as S1; decorations are CSS or local SVG, no photos). */
+  #repro::before{ width:260px; height:260px; border-radius:50%; right:5%; top:18%; background:radial-gradient(circle at 35% 35%,#39d2d1,#1674b7 60%,#102f5d 61%); opacity:.95; box-shadow:0 16px 40px rgba(15,54,83,.17); }
+  #repro .split{ max-width:760px; }
+  #repro::after{ content:'='; width:260px; height:260px; right:5%; top:18%; display:grid; place-items:center; color:#fff; font:700 130px var(--font-display); line-height:1; z-index:0; }
+  #literate::before{ width:420px; height:420px; right:-130px; top:70px; background:conic-gradient(from 45deg,#23c2ca 0 25%,#1674b7 0 50%,#102f5d 0 75%,#72d8d8 0); transform:rotate(45deg); opacity:.82; }
+  #literate .split{ max-width:800px; }
+  #rmarkdown{ min-height:calc(100vh - var(--topbar-h)); padding-right:42%; }
+  #rmarkdown::before{ inset:0 0 0 52%; background:linear-gradient(90deg,#f8fbfc 0%,rgba(248,251,252,0) 12%),url('assets/s2-knit-pipeline.svg') center right/cover no-repeat; z-index:-1; }
+  #rmarkdown .code{ max-width:620px; }
+  #rmarkdown .lede{ max-width:47ch; }
+  #regles{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  #regles h2{ color:#fff; }
+  #regles .kicker,#regles .lede{ color:#aee6e8; }
+  #regles .finding{ border-color:rgba(255,255,255,.22); }
+  #regles .finding-idx{ background:#23c2ca; color:#102f5d; }
+  #regles .finding-title{ color:#fff; }
+  #regles .finding-body{ color:#c5dde1; }
+  #chunks .tbl-wrap{ border-left-color:#f5b544; }
+  #anuncis .finding-idx{ background:var(--dds-amber); color:#102f5d; }
+  @media (max-width:760px){ .slide{ padding:62px 0; } .hero{ padding-left:24px;padding-right:24px; } .block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references{ padding-left:24px;padding-right:24px; } #rmarkdown{ padding-right:0; } #rmarkdown::before{ opacity:.12; inset:0; } #repro::before,#repro::after,#literate::before{ opacity:.12; } .hero h1{ font-size:clamp(38px,11vw,54px); } .hero::before{ background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.95) 100%),url('assets/s2-hero-reproducible.svg') center/cover; } }
+  .ex-card .mono, .script .mono, .finding-body .mono{ overflow-wrap:anywhere; }
+  .hero .mono,.block-exercise h2 .mono,.block-exercise .lede .mono{ color:#9be4e8; }
+  @media print{ body{ background:#fff; } .slide{ padding:0; min-height:auto; } #rmarkdown{ min-height:auto; } th,td{ padding:8px 14px; } .hero,.block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#regles{ margin-left:0;margin-right:0;padding-left:0;padding-right:0; } .hero::before{ background:#102f5d; } }
 </style>
 </head>
 <body>
@@ -318,7 +424,7 @@
     <div class="meta-row">
       <div class="meta-item"><div class="k">Data</div><div class="v">dilluns 30/11/2026</div></div>
       <div class="meta-item"><div class="k">Horari</div><div class="v">18:30–21:30</div></div>
-      <div class="meta-item"><div class="k">Docent</div><div class="v">Arnau</div></div>
+      <div class="meta-item"><div class="k">Docent</div><div class="v">Humbert</div></div>
       <div class="meta-item"><div class="k">Competència</div><div class="v">C.E.3 · informes reproduïbles</div></div>
     </div>
   </section>
@@ -447,11 +553,11 @@ Hi ha `r nrow(cve.nist)` CVE a la taula.</pre>
   <section class="slide block-exercise" id="ex1a">
     <div class="kicker">Bloc 3 · Exercici 1a</div>
     <h2>El teu primer <span class="mono">.Rmd</span></h2>
-    <p class="lede">Del README de <span class="mono">mitre</span> a un informe que teixeix.</p>
+    <p class="lede">La plantilla ja teixeix. Ara fes-la teva.</p>
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Enunciat</div>
-        <p>Parteix de la plantilla. Posa en un chunk <span class="mono">hist(mitre::cve.nist$cvss3.score)</span>, millora'l (títol, eixos, amplada de barra) i escriu dues frases que interpretin la forma. Les xifres del text, amb codi en línia. Quants CVE no tenen puntuació v3?</p>
+        <p>Copia la plantilla, posa-hi el teu nom i fes <i>Knit</i> sense tocar res més. Després canvia l'amplada de barra de l'histograma (<span class="mono">binwidth</span>), torna a teixir i escriu dues frases que interpretin la forma. Les xifres del text, amb codi en línia. Quants CVE no tenen puntuació v3, i què en fa <span class="mono">hist(mitre::cve.nist$cvss3.score)</span>?</p>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Temps</div><div class="ex-time">15 min<small>individual</small></div></div>
@@ -523,17 +629,19 @@ cve |&gt;
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Enunciat</div>
-        <p>Afegeix al teu <span class="mono">.Rmd</span>: (1) CVE per any de <span class="mono">published.date</span>, en gràfic i en taula; (2) el top 10 de CWE a partir de <span class="mono">problem.type</span>, amb <span class="mono">knitr::kable()</span>; (3) els dos CVE del cas (<span class="mono">CVE-2021-44228</span>, <span class="mono">CVE-2017-5645</span>); (4) tres limitacions de l'informe.</p>
+        <p>Afegeix al teu <span class="mono">.Rmd</span>: (1) CVE per any de <span class="mono">published.date</span> (en UTC), en gràfic i en taula; (2) el top 10 de CWE a partir de <span class="mono">problem.type</span>, amb el nom de cada CWE i <span class="mono">knitr::kable()</span>; (3) els dos CVE del cas (<span class="mono">CVE-2021-44228</span>, <span class="mono">CVE-2017-5645</span>); (4) tres limitacions de l'informe.</p>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Temps</div><div class="ex-time">30 min<small>individual</small></div></div>
-        <div class="ex-card"><div class="t">Lliurable</div><p><span class="mono">.Rmd</span> + <span class="mono">.html</span>, amb <i>commit</i>.</p></div>
+        <div class="ex-card"><div class="t">Lliurable</div><p><span class="mono">.Rmd</span> + <span class="mono">.html</span>, amb <i>commit</i>. Fins dimecres 02/12, 23:59.</p></div>
       </div>
     </div>
     <h3>Punt de partida</h3>
-<pre class="code">lubridate::year(cve.nist$published.date)                         <span class="c"># any de cada CVE</span>
-stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE-\\d+"</span>) |&gt;   <span class="c"># llista, un vector per CVE</span>
-  unlist() |&gt; table() |&gt; sort(decreasing = TRUE) |&gt; head(10)</pre>
+<pre class="code">lubridate::year(lubridate::with_tz(cve.nist$published.date, <span class="k">"UTC"</span>))   <span class="c"># any de cada CVE, igual a tot arreu</span>
+taula &lt;- stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE-\\d+"</span>) |&gt;   <span class="c"># llista, un vector per CVE</span>
+  unlist() |&gt; table() |&gt; sort(decreasing = TRUE)
+tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <span class="c"># el nom del CWE: un join (S3)</span>
+  left_join(mitre::cwe.weaknesses |&gt; transmute(cwe = paste0(<span class="k">"CWE-"</span>, ID), nom = Name), by = <span class="k">"cwe"</span>)</pre>
   </section>
 
   <!-- ===== Bloc 6: preguntes de la posada en comú ===== -->
@@ -560,6 +668,18 @@ stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE-\\d+"</span
     </div>
   </section>
 
+  <!-- ===== Anuncis per a la S3 ===== -->
+  <section class="slide block-content" id="anuncis">
+    <div class="kicker">Tancament · Anuncis</div>
+    <h2>Abans de la S3, que és demà</h2>
+    <p class="lede">Dimarts 01/12 treballem amb l'inventari de programari del teu portàtil. Tres coses per deixar fetes.</p>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Executa l'script d'inventari abans de classe<span class="tag">S3 · 01/12</span></div><div class="finding-body"><span class="mono">03-S3/tools/collect-software.ps1</span>, amb les instruccions de <span class="mono">03-S3/tools/README.md</span>. Només llegeix i no demana permisos d'administrador. L'inventari es queda al teu portàtil; si no el vols executar, hi ha una mostra anònima.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Lliura l'exercici 1: dimecres 02/12, 23:59<span class="tag tag-warn">Lliurament</span></div><div class="finding-body"><span class="mono">.Rmd</span> + <span class="mono">.html</span> al teu repo personal, amb el docent com a col·laborador i l'enllaç al <i>commit</i> per correu. És el 20 % de la Pràctica 1. Per a demà n'hi ha prou que teixeixi.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Posa un <span class="mono">.gitignore</span> al teu repo personal<span class="tag">Privadesa</span></div><div class="finding-body">Copia <span class="mono">templates/personal-repo.gitignore</span> amb el nom <span class="mono">.gitignore</span> abans del proper <i>commit</i>: evita pujar inventaris per error.</div></div></div>
+    </div>
+  </section>
+
   <!-- ===== Apèndix ===== -->
   <section class="slide block-appendix" id="apendice">
     <div class="kicker">Apèndix</div>
@@ -583,7 +703,7 @@ stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE-\\d+"</span
         <h3>Material de la sessió</h3>
         <ul class="list">
           <li><b>Plantilla <span class="mono">.Rmd</span></b> — <span class="mono">templates/dds-template.Rmd</span></li>
-          <li><b>Enunciat de l'exercici 1</b> — repositori d'alumnes, carpeta S2</li>
+          <li><b>Enunciat de l'exercici 1</b> — repositori d'alumnes, <span class="mono">02-S2/exercici-1/</span></li>
           <li><b>Instal·lació de <span class="mono">mitre</span></b> — <span class="mono">01-S1/guia-instalacio.md</span></li>
         </ul>
       </div>
@@ -592,6 +712,7 @@ stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE-\\d+"</span
         <ul class="list">
           <li><b>mitre</b> — <a href="https://github.com/DDS-MCSM/mitre">github.com/DDS-MCSM/mitre</a>, branca <span class="mono">dds-2026</span> (projecte original: <a href="https://github.com/motherhack3r/mitre">motherhack3r/mitre</a>)</li>
           <li><b>R Markdown: The Definitive Guide</b> — Xie, Allaire, Grolemund</li>
+          <li><b>R Markdown: full de referència</b> — <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
           <li><b>Cas</b> — <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">CVE-2021-44228</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-5645">CVE-2017-5645</a></li>
         </ul>
       </div>

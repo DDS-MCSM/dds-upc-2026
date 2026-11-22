@@ -1,0 +1,88 @@
+---
+title: "Data Driven Security — Ejercicio"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nombre del equipo"
+  sessio: "S2"
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opciones globales: se muestra el código, se ocultan avisos y mensajes.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(mitre)
+library(tidyverse)
+```
+
+<!-- Sesión: `r params$sessio`. Sustituye cada texto en cursiva por tu contenido y borra lo que no uses. -->
+
+## Objetivo
+
+*Una frase: qué pregunta de seguridad responde este análisis y para quién.*
+
+Ejemplo: describir cómo se distribuye la gravedad (CVSS v3) de las vulnerabilidades publicadas en NVD.
+
+## Datos
+
+*De dónde salen los datos (paquete, tabla, archivo) y la fecha en que los has obtenido.*
+
+Fuente: paquete `mitre` (versión `dds-2026`), tabla `cve.nist` (CVE de NVD hasta abril de 2025, con los del caso `CVE-2021-44228` y `CVE-2017-5645`). Fecha de ejecución: `r format(Sys.Date(), '%d/%m/%Y')`.
+
+```{r dades}
+cve.nist <- mitre::cve.nist
+dim(cve.nist)
+```
+
+## Análisis
+
+*Los pasos del análisis, en orden, cada uno con una frase que explique qué hace y por qué.*
+
+Ejemplo mínimo: histograma de la puntuación CVSS v3 (los CVE sin puntuación v3 se excluyen).
+
+```{r analisi}
+cvss <- cve.nist %>%
+  filter(!is.na(cvss3.score))
+
+ggplot(cvss, aes(x = cvss3.score)) +
+  geom_histogram(binwidth = 0.5, boundary = 0, fill = "grey40", colour = "white") +
+  labs(x = "CVSS v3 base score", y = "Number of CVEs",
+       title = "Distribution of CVSS v3 scores in NVD")
+```
+
+## Resultados
+
+*Los hallazgos, en tablas (`knitr::kable`) y figuras, cada uno con una frase de interpretación.*
+
+```{r resultats}
+# Resumen numérico de la puntuación.
+cvss %>%
+  summarise(n = n(),
+            mitjana = mean(cvss3.score),
+            mediana = median(cvss3.score),
+            p90 = quantile(cvss3.score, 0.9)) %>%
+  knitr::kable(digits = 2, caption = "Resumen de cvss3.score")
+```
+
+## Limitaciones y preguntas abiertas
+
+*Qué no cubre el análisis, qué sesgos tienen los datos y qué quedaría por responder.*
+
+- Solo se cuentan los CVE con puntuación CVSS v3; los anteriores o sin puntuar quedan fuera.
+- La puntuación mide gravedad técnica, no riesgo para una organización concreta.
+- Los datos llegan hasta abril de 2025: no incluyen ningún CVE posterior.
+
+## Procedencia
+
+*Versión del paquete y del entorno, para que otra persona pueda reproducir el resultado.*
+
+```{r procedencia}
+cat("mitre", as.character(packageVersion("mitre")), "\n")
+cat("Parámetros: equip =", params$equip, "| sessio =", params$sessio, "\n")
+sessionInfo()
+```
