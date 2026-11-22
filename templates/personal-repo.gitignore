@@ -1,0 +1,23 @@
+# .gitignore per al teu repositori personal (Data Driven Security, UPC 2026).
+# Copia aquest fitxer a l'arrel del teu repositori amb el nom ".gitignore".
+
+# R / RStudio
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*_files/
+*_cache/
+
+# Inventaris i dades personals: no es pugen mai
+outputs/
+runs/
+*.json
+inventory*.csv
+# La mostra anònima de l'exercici 2 (S3) sí que es pot pujar
+!**/data-sample/*.json
+!inventory-sample.json
+
+# Sistema
+.DS_Store
+Thumbs.db

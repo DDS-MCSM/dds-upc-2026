@@ -318,7 +318,7 @@
     <div class="meta-row">
       <div class="meta-item"><div class="k">Data</div><div class="v">dimarts 01/12/2026</div></div>
       <div class="meta-item"><div class="k">Horari</div><div class="v">18:30–21:30</div></div>
-      <div class="meta-item"><div class="k">Docent</div><div class="v">Arnau</div></div>
+      <div class="meta-item"><div class="k">Docent</div><div class="v">Humbert</div></div>
       <div class="meta-item"><div class="k">Competència</div><div class="v">C.E.1, C.E.2 · estàndards d'amenaça</div></div>
     </div>
   </section>
@@ -338,8 +338,8 @@
           <tr><td class="time">19:20–19:45</td><td>3. Exercici 2a: de l'inventari JSON a un data frame tidy</td><td><span class="pill pill-p">P</span></td></tr>
           <tr class="break"><td class="time">19:45–20:00</td><td>Pausa</td><td></td></tr>
           <tr><td class="time">20:00–20:30</td><td>4. <span class="mono">tidyr</span> i <span class="mono">dplyr</span> sobre <span class="mono">cve.nist</span> i <span class="mono">cpe.nist</span></td><td><span class="pill pill-t">T</span><span class="pill pill-p">P</span></td></tr>
-          <tr><td class="time">20:30–21:00</td><td>5. Exercici 2b: Log4Shell i els seus veïns; casar l'inventari amb CPE</td><td><span class="pill pill-p">P</span></td></tr>
-          <tr><td class="time">21:00–21:20</td><td>6. Posada en comú, formació d'equips i bloc compliance</td><td><span class="pill pill-t">T</span></td></tr>
+          <tr><td class="time">20:30–21:00</td><td>5. Formació d'equips i exercici 2b: Log4Shell i els seus veïns; casar l'inventari amb CPE</td><td><span class="pill pill-p">P</span></td></tr>
+          <tr><td class="time">21:00–21:20</td><td>6. Posada en comú i bloc compliance</td><td><span class="pill pill-t">T</span></td></tr>
           <tr><td class="time">21:20–21:30</td><td>Tancament</td><td></td></tr>
         </tbody>
       </table>
@@ -586,6 +586,27 @@ cve |&gt; filter(cve.id == "CVE-2021-44228") |&gt; select(cve.id, cvss2.score, c
     </div>
   </section>
 
+  <!-- ===== Formació d'equips ===== -->
+  <section class="slide block-content" id="equips">
+    <div class="kicker">Bloc 5 · Formació d'equips</div>
+    <h2>Els equips de les sessions següents</h2>
+    <p class="lede">Equips de 3–4 persones. Els fem ara, perquè el 2b ja és per equip i el hackathon de la S8 serà amb ells.</p>
+    <div class="split">
+      <div class="body" style="margin-top:0">
+        <ul>
+          <li><b>3 o 4 persones</b> per equip; si en sobren, un equip de 4.</li>
+          <li>Perfils barrejats: algú còmode amb R, algú amb seguretat, algú amb la documentació.</li>
+          <li>Cada equip tria un <b>nom</b> i <b>com contactar</b> (un canal).</li>
+          <li>Apunteu-vos a la plantilla d'equips que es reparteix a classe.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <div class="t">Una regla</div>
+        <div class="d">L'inventari de cadascú es queda al seu portàtil. Dins de l'equip es comparteixen <b>agregats</b>, no el JSON.</div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Exercici 2b ===== -->
   <section class="slide block-exercise" id="ex2b">
     <div class="kicker">Bloc 5 · Exercici 2b</div>
@@ -594,11 +615,11 @@ cve |&gt; filter(cve.id == "CVE-2021-44228") |&gt; select(cve.id, cvss2.score, c
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Enunciat</div>
-        <p>(1) Filtra <span class="mono">cve.nist</span> a <span class="mono">CVE-2021-44228</span> i <span class="mono">CVE-2017-5645</span>: CWE amb el seu nom, entrades <span class="mono">apache:log4j</span> i CVSS. (2) <span class="mono">left_join</span> del teu inventari amb <span class="mono">distinct(cpe.nist, vendor, product)</span>: quin % de files casa?</p>
+        <p>(1) Filtra <span class="mono">cve.nist</span> a <span class="mono">CVE-2021-44228</span> i <span class="mono">CVE-2017-5645</span>: CWE amb el seu nom, entrades <span class="mono">apache:log4j</span> i CVSS. (2) <span class="mono">left_join</span> del teu inventari amb <span class="mono">distinct(cpe.nist, vendor, product)</span>: quin % de files casa? Cada membre el teixeix amb el seu inventari al seu portàtil; a l'informe de l'equip hi van només els percentatges.</p>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Temps</div><div class="ex-time">30 min<small>per equip</small></div></div>
-        <div class="ex-card"><div class="t">Lliurable</div><p>La taula del cas i el % de files casades, al mateix <span class="mono">.Rmd</span>.</p></div>
+        <div class="ex-card"><div class="t">Lliurable</div><p>Un <span class="mono">.Rmd</span> + <span class="mono">.html</span> per equip, al repo d'un membre: la taula del cas i el % de files casades. Fins diumenge 06/12, 23:59.</p></div>
       </div>
     </div>
     <h3>Punt de partida</h3>
@@ -617,27 +638,6 @@ distinct(cpe.nist, vendor, product)                       <span class="c"># ~140
       <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Molts títols no són productes<span class="tag tag-warn">Cobertura</span></div><div class="finding-body">Controladors, biblioteques d'execució, SDK, noms interns d'instal·lador.</div></div></div>
       <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">L'editor sí que casa; el producte, no<span class="tag">Diagnòstic</span></div><div class="finding-body">Trobar l'empresa és fàcil. El problema és trobar <b>el producte</b>.</div></div></div>
       <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Això és la S6<span class="tag">Pont</span></div><div class="finding-body">Casar un títol de programari amb un CPE és el problema que la S6 ataca amb un model. Avui en mesurem el fracàs.</div></div></div>
-    </div>
-  </section>
-
-  <!-- ===== Formació d'equips ===== -->
-  <section class="slide block-content" id="equips">
-    <div class="kicker">Bloc 6 · Formació d'equips</div>
-    <h2>Els equips de les sessions següents</h2>
-    <p class="lede">Equips de 3–4 persones. Els fem ara, perquè el 2b ja és per equip i el hackathon de la S8 serà amb ells.</p>
-    <div class="split">
-      <div class="body" style="margin-top:0">
-        <ul>
-          <li><b>3 o 4 persones</b> per equip; si en sobren, un equip de 4.</li>
-          <li>Perfils barrejats: algú còmode amb R, algú amb seguretat, algú amb la documentació.</li>
-          <li>Cada equip tria un <b>nom</b> i <b>com contactar</b> (un canal).</li>
-          <li>Apunteu-vos a la plantilla d'equips que es reparteix a classe.</li>
-        </ul>
-      </div>
-      <div class="callout">
-        <div class="t">Una regla</div>
-        <div class="d">L'inventari de cadascú es queda al seu portàtil. Dins de l'equip es comparteixen <b>agregats</b>, no el JSON.</div>
-      </div>
     </div>
   </section>
 

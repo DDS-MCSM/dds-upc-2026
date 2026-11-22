@@ -31,9 +31,31 @@ Entre S4 i S5 hi ha un exercici-pont (festiu 07–08/12, lliurament el 09/12).
 ## Com es lliura cada exercici
 
 1. Parteix de la plantilla [`templates/dds-template.Rmd`](templates/dds-template.Rmd) i copia-la al teu repositori personal.
-2. Escriu l'anàlisi al `.Rmd` i genera'n l'`.html` (*Knit*).
-3. Puja al teu repositori personal el **`.Rmd` i l'`.html`**, amb un *commit* amb missatge clar.
-4. Lliura l'enllaç al *commit* pel canal que indiqui el docent a la sessió.
+2. Abans del primer *commit*, copia [`templates/personal-repo.gitignore`](templates/personal-repo.gitignore) al teu repositori amb el nom `.gitignore`: evita que hi pugis inventaris o resultats per error.
+3. Escriu l'anàlisi al `.Rmd` i genera'n l'`.html` (*Knit*).
+4. Puja al repositori el **`.Rmd` i l'`.html`**, amb un *commit* amb missatge clar.
+5. El repositori és **privat**: afegeix-hi el docent (`motherhack3r`) com a col·laborador.
+6. Envia l'enllaç al *commit* per correu al docent (l'adreça del correu de benvinguda), amb l'assumpte `[DDS] S<sessió>-E<exercici> Nom Cognom`; per exemple, `[DDS] S2-E1 Nom Cognom`. Als exercicis d'equip, el nom de l'equip.
+
+Els exercicis **individuals** van al teu repositori personal. Els **d'equip** (des de la S3) van al repositori d'un dels membres, que hi afegeix la resta de l'equip i el docent: és «el repo de l'equip».
+
+### Lliuraments i avaluació
+
+Tres pràctiques (20 %, 25 % i 25 %) i un examen (30 %); cal un mínim de 5 a cada part.
+
+| Sessió | Exercici | Qui | Pràctica | Pes dins la pràctica | Data límit |
+|---|---|---|---|---|---|
+| S1 | Exercici 0 · entorn | individual | no s'avalua | — | — |
+| S2 | Exercici 1 · primer informe reproduïble | individual | P1 | 20 % | dc 02/12, 23:59 |
+| S3 | Exercici 2 · l'inventari i el cas | 2a individual, 2b equip | P1 | 30 % | dg 06/12, 23:59 |
+| S4 | Exercici 3 · exploració visual del cas | equip | P1 | 20 % | dc 09/12, 23:59 |
+| S4 → S5 | Exercici-pont · el graf del cas | equip | P1 | 30 % | dc 09/12, 23:59 |
+| S5 | Exercici 1 de la S5 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
+| S6 | Exercici 2 de la S6 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
+| S7 | Exercici 3 de la S7 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
+| S8 | Hackathon | equip | P3 | 100 % | a l'aula, dj 17/12 |
+
+Els exercicis de S5–S7 tornen a numerar-se de l'1 al 3: anomena'ls sempre amb la sessió («exercici 1 de la S5»).
 
 ## Dades i privadesa
 

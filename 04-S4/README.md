@@ -1,6 +1,6 @@
 # S4 — Exploració, gràfics i ML
 
-Dijous 03/12/2026 · Docent: Arnau
+Dijous 03/12/2026 · Docent: Humbert
 
 | Fitxer | Què |
 |---|---|
@@ -10,3 +10,5 @@ Dijous 03/12/2026 · Docent: Arnau
 | [`pont/plantilla-pont.Rmd`](pont/plantilla-pont.Rmd) | Plantilla del pont, amb el Pas 0 ja escrit |
 
 Plantilla de l'informe: [`templates/dds-template.Rmd`](../templates/dds-template.Rmd). La guia de LM Studio per a la S5 es publicarà a [`05-S5/`](../05-S5/).
+
+Lliurament de l'exercici 3 i del pont: dimecres 09/12/2026, 23:59 (Pràctica 1), al repo de l'equip.

@@ -16,7 +16,7 @@ L'script no necessita res instal·lat. **Només llegeix**: no modifica res del s
 L'inventari de programari és un perfil de la teva màquina i de tu (què fas servir, quines versions, quines rutes). Per això:
 
 - el fitxer `outputs\raw-software.json` **es queda al teu portàtil**: no el pugis al repo, ni el comparteixis, ni el posis al lliurable;
-- el `.gitignore` del repo exclou `outputs/` i `*.json` (llevat de la mostra anònima) perquè no es pugi per error;
+- el `.gitignore` del repositori d'alumnes exclou `outputs/` i `*.json` (llevat de la mostra anònima) perquè no es pugi per error; **el teu repo personal no en té cap**: copia-hi `templates/personal-repo.gitignore` amb el nom `.gitignore`;
 - al lliurable només hi van **agregats** (recomptes, percentatges) i una **mostra de 20 títols triats per tu**.
 
 ## Com s'executa (Windows, PowerShell 5.1 o 7)

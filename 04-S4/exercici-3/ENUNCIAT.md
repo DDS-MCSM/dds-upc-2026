@@ -1,7 +1,7 @@
 # Exercici 3 — Exploració visual del cas
 
 **Sessió 4 · Per equip (3–4 persones) · 20 min a classe, la resta a casa**
-**Lliurable:** un fitxer `.Rmd` i el seu `.html` al repo de l'equip, amb un `commit` que els contingui. Es lliura el mateix dia que el pont (09/12, 23:59).
+**Lliurable:** un fitxer `.Rmd` i el seu `.html` al repo de l'equip (el d'un dels membres, el mateix del 2b), amb un `commit` que els contingui. Es lliura el mateix dia que el pont (09/12, 23:59).
 
 ## Què has de fer
 
@@ -69,4 +69,10 @@ Una frase per gràfic, en dues parts: **què es veu** i **què no es pot conclou
 | Lectura: per gràfic, què es veu i què no es pot concloure; xifres amb codi en línia | 15 % |
 | Reproduïbilitat i versionat: sense rutes absolutes ni xifres escrites a mà, amb `commit` | 10 % |
 
-Pot formar part d'una pràctica si l'avaluació ho preveu: el pes dins l'avaluació s'anunciarà a classe. Aquest lliurable continua el 2b i prepara el pont.
+## Lliurament i avaluació
+
+- **Data límit:** dimecres 09/12/2026 (el mateix dia que el pont), 23:59.
+- **Com:** segueix «Com es lliura cada exercici» del README del repositori d'alumnes (repo privat, docent com a col·laborador, enllaç al *commit* per correu amb l'assumpte `[DDS] S4-E3 Nom de l'equip`).
+- **Avaluació:** aquest exercici és el 20 % de la **Pràctica 1**, que val el 20 % de l'assignatura. La Pràctica 1 la formen l'exercici 1 (S2, 20 %), l'exercici 2 (S3, 30 %), l'exercici 3 (S4, 20 %) i l'exercici-pont (30 %).
+
+Aquest lliurable continua el 2b i prepara el pont.

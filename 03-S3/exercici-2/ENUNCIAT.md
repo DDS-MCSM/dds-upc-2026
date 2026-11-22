@@ -1,7 +1,8 @@
 # Exercici 2 — L'inventari i el cas
 
 **Sessió 3 · 2a individual, 2b per equip (3–4 persones) · 2a: 25 min a classe · 2b: 30 min a classe, la resta a casa**
-**Lliurable:** un fitxer `.Rmd` i el seu `.html` al teu repo personal, amb un `commit` que els contingui.
+**Lliurable:** dos informes, cadascun amb el seu `.Rmd`, el seu `.html` i un `commit`: el **2a** al teu repo personal; el **2b**, un per equip, al repo d'un dels membres (el «repo de l'equip»).
+**Lliurament:** diumenge 06/12/2026, 23:59 · Pràctica 1 (vegeu «Lliurament i avaluació» al final).
 
 ## Què has de fer
 
@@ -10,7 +11,7 @@ Dues feines amb dades diferents i una conclusió comuna:
 - **2a (individual).** Convertir l'inventari de programari del teu portàtil (un JSON) en un data frame **tidy**.
 - **2b (per equip).** Descriure Log4Shell i el seu CVE de control amb les dades de `mitre`, i després **casar el teu inventari amb els CPE** i mesurar quant en queda sense casar.
 
-L'informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R nova, com a l'exercici 1.
+Cada informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R nova, com a l'exercici 1.
 
 ## Punt de partida
 
@@ -20,7 +21,7 @@ L'informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R nov
   1. **El teu inventari (recomanat):** executa `03-S3/tools/collect-software.ps1` al teu portàtil Windows abans de classe. Les instruccions, què recull i què no, i la regla de privadesa són a [`03-S3/tools/README.md`](../tools/README.md). Resultat: `outputs\raw-software.json`.
   2. **La mostra anònima** (82 programes d'un PC Windows): `03-S3/tools/data-sample/inventory-sample.json`. És la via si tens macOS o Linux, o no vols executar res.
 
-**Regla: el JSON no es puja enlloc.** L'inventari és un perfil de la teva màquina i de tu. El fitxer es queda al teu portàtil (el `.gitignore` l'exclou). Al lliurable només hi van **agregats** (recomptes, percentatges) i **una mostra de 20 files triades per tu**; mai els títols crus sencers.
+**Regla: el JSON no es puja enlloc.** L'inventari és un perfil de la teva màquina i de tu. El fitxer es queda al teu portàtil. El `.gitignore` del repositori d'alumnes l'exclou, però **el teu repo personal no en té cap fins que l'hi posis**: copia-hi `templates/personal-repo.gitignore` amb el nom `.gitignore` abans del primer `commit`. Al lliurable només hi van **agregats** (recomptes, percentatges) i **una mostra de 20 files triades per tu**; mai els títols crus sencers.
 
 Posa la ruta de l'inventari en un paràmetre del YAML (`params: inventari: ...`) i fes-la **relativa**: així canviar de la mostra al teu inventari és canviar una línia, i el projecte continua portable (cap `C:\...`, cap `setwd()`).
 
@@ -57,6 +58,8 @@ Filtra `cve.nist` a `CVE-2021-44228` i `CVE-2017-5645`.
 
 ### L'inventari i `cpe.nist`
 
+El 2b és **un sol informe per equip**, però cada inventari es queda al portàtil del seu amo. L'informe de l'equip parteix del codi del 2a d'un dels membres (copieu-ne els *chunks* de lectura i neteja) i ha de teixir amb la **mostra pública** (`params$inventari` hi apunta per defecte). Després, cada membre el teixeix al seu portàtil amb el seu inventari i aporta a l'equip **només els seus dos percentatges**; l'informe els recull en una taula (un `tibble` escrit a mà, una fila per membre). Són les úniques xifres de l'informe que no surten del codi: digueu-ho al text.
+
 `cpe.nist` té 1,39 milions de files (una per versió) i ocupa uns 400 MB a memòria. **No hi facis el join directament.**
 
 1. Redueix-la a parells únics: `distinct(cpe.nist, vendor, product)` (uns 140.000).
@@ -76,8 +79,8 @@ Filtra `cve.nist` a `CVE-2021-44228` i `CVE-2017-5645`.
 
 | Apartat | Contingut |
 |---|---|
-| (a) | El data frame tidy: **estructura** (`str()` o `glimpse()`), recomptes i una **mostra de 20 files triades per tu** (amb una línia de per què les has triades). Cap taula amb tot l'inventari |
-| (b) | La taula del cas (CVE, CWE amb nom, plataformes, CVSS) i el % de files casades amb CPE |
+| 2a (individual) | El data frame tidy: **estructura** (`str()` o `glimpse()`), recomptes i una **mostra de 20 files triades per tu** (amb una línia de per què les has triades). Cap taula amb tot l'inventari |
+| 2b (per equip) | La taula del cas (CVE, CWE amb nom, plataformes, CVSS) i el % de files casades amb CPE: calculat amb la mostra, més la taula amb els percentatges de cada membre |
 | Text | Les respostes de dalt, amb limitacions honestes |
 | Procedència | `sessionInfo()` amb la versió de `mitre`; `params$inventari` sense ruta absoluta |
 
@@ -87,7 +90,7 @@ El lliurable **no inclou** els títols crus de l'inventari, ni el JSON, ni el no
 
 | Regla | Comprovació |
 |---|---|
-| El JSON no es puja | `git status` no mostra `outputs/` ni cap `.json` d'inventari |
+| El JSON no es puja | `git status` no mostra `outputs/` ni cap `.json` d'inventari; el repo té el `.gitignore` de `templates/personal-repo.gitignore` |
 | Només agregats i 20 files triades | Cap `print(inventari)` ni taula sencera al `.html` |
 | Cap ruta absoluta | `params$inventari` és relatiu; cap ruta d'unitat de disc ni de carpeta d'usuari al text |
 
@@ -108,4 +111,10 @@ El lliurable **no inclou** els títols crus de l'inventari, ni el JSON, ni el no
 | Interpretació: per què casen tan poques i què diu l'inventari de tu | 10 % |
 | Privadesa i versionat: sense JSON ni títols crus, sense rutes absolutes, amb `commit` | 10 % |
 
-Pot formar part d'una pràctica si l'avaluació ho preveu: el pes dins l'avaluació s'anunciarà a classe. Aquest lliurable és l'entrada de la S4 i del pont.
+## Lliurament i avaluació
+
+- **Data límit:** diumenge 06/12/2026, 23:59.
+- **Com:** segueix «Com es lliura cada exercici» del README del repositori d'alumnes (repo privat, docent com a col·laborador, enllaç al *commit* per correu amb l'assumpte `[DDS] S3-E2 Nom Cognom` per al 2a i `[DDS] S3-E2 Nom de l'equip` per al 2b).
+- **Avaluació:** aquest exercici és el 30 % de la **Pràctica 1**, que val el 20 % de l'assignatura. La Pràctica 1 la formen l'exercici 1 (S2, 20 %), l'exercici 2 (S3, 30 %), l'exercici 3 (S4, 20 %) i l'exercici-pont (30 %).
+
+Aquest lliurable és l'entrada de la S4 i del pont.

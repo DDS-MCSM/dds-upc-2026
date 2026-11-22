@@ -35,4 +35,5 @@
 ## Qui entrega què
 
 - **2a**: cadascú, amb el seu inventari (o la mostra).
-- **2b**: un `.Rmd` + `.html` per equip, al repo d'una de les persones; la resta ho enllaça des del seu.
+- **2b, exercici 3 (S4) i pont**: un `.Rmd` + `.html` per equip, al repo d'un dels membres, que hi afegeix la resta de l'equip i el docent com a col·laboradors. Aquest és «el repo de l'equip» fins a la S8.
+- Al 2b, cada membre teixeix l'informe al seu portàtil amb el seu inventari i aporta a l'equip només els seus percentatges.
