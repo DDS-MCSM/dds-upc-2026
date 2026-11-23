@@ -14,6 +14,7 @@ L'informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R nov
 ## Punt de partida
 
 - Plantilla: `plantilla-pont.Rmd` (feta a partir de `templates/dds-template.Rmd`). Té el Pas 0 ja escrit i la resta d'apartats amb *chunks* marcats `eval = FALSE`: hi escrius el codi i treus `eval = FALSE`.
+- Per consultar la sintaxi d'R Markdown (capçalera YAML, *chunks*, opcions), tens el [full de referència de Posit](https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf).
 - `mitre` de la branca `dds-2026` (`packageVersion("mitre")` ha de donar `1.0.0.9100`). Paquets: `tidyverse` i `igraph` (ve amb `mitre`).
 - **Memòria.** `build_network()` amb les taules completes triga ≈ 8 s i arriba a ≈ 1,5 GB de memòria (mesurat a Windows, R 4.6, a l'equip del docent). Tanca el que no facis servir; amb menys de 4 GB lliures pot fallar. Si falla per memòria, digues-ho al docent: no és un problema del teu codi.
 

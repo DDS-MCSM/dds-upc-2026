@@ -12,6 +12,7 @@ L'informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R nov
 ## Punt de partida
 
 - Plantilla de l'assignatura (`templates/dds-template.Rmd`) i `mitre` de la branca `dds-2026` (`packageVersion("mitre")` ha de donar `1.0.0.9100`). Paquets: `tidyverse` (porta `ggplot2`, `dplyr`, `tidyr`, `stringr`) i `lubridate`.
+- Per consultar la sintaxi d'R Markdown (capçalera YAML, *chunks*, opcions), tens el [full de referència de Posit](https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf).
 - **La taula del cas del 2b.** Copia al teu `.Rmd` els *chunks* `cas` i `plataformes` de l'exercici 2b (filtrar `cve.nist` a `CVE-2021-44228` i `CVE-2017-5645`, i comptar les entrades `apache:log4j` amb `str_count()`). És el punt d'entrada: aquí no es refà.
 - **Columnes que faràs servir** (totes són a `cve.nist`):
 

@@ -1,0 +1,151 @@
+---
+title: "Bridge exercise S4 → S5"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Team name"
+  sessio: "S4-pont"
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Global options: the code is shown, warnings and messages are hidden.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(mitre)
+library(tidyverse)
+```
+
+<!-- Bridge exercise template (plantilla-pont.en.Rmd), made from templates/dds-template.Rmd.
+     The chunks marked `eval = FALSE` are yours: write the code in them and remove `eval = FALSE`.
+     Replace each italic text with your own content and delete the comments. -->
+
+## Objective
+
+*One sentence: which question this report answers and for whom. Say explicitly that the answers come from the graph only.*
+
+## Data
+
+*Package and version of `mitre`, tables that go into the `standards` list, and date of the data (18/04/2025).*
+
+## Step 0 — The case's `standards` list
+
+*Copy the code **as it is** (do not modify it; its comments are in Catalan): it filters only CVEs and CPEs; the other families go in complete. If you copy it with changes, the graph will not be the graph of the case.*
+
+```{r pas0-inici, include=FALSE}
+t_inici <- proc.time()[["elapsed"]]
+invisible(gc(reset = TRUE))
+```
+
+```{r pas0}
+library(mitre)
+cve <- dplyr::filter(cve.nist, cve.id %in% c("CVE-2021-44228", "CVE-2017-5645") |
+                     grepl("log4j", description, ignore.case = TRUE))
+# Sentinelles: build_cve2cwe_edges() (dds-2026) buida TOTES les arestes CVE-CWE si el conjunt
+# no té cap 'NVD-CWE-noinfo' ni cap 'NVD-CWE-Other'. Les sentinelles no tenen arestes i el graf les descarta.
+sent <- cve.nist[cve.nist$problem.type %in% c('["NVD-CWE-noinfo"]', '["NVD-CWE-Other"]') &
+                 !cve.nist$cve.id %in% cve$cve.id, ]
+cve <- rbind(cve, sent[!duplicated(sent$problem.type), ])
+cpe <- dplyr::filter(cpe.nist, product == "log4j")
+s <- list(
+  cpe   = list(cpe.nist = cpe),
+  cve   = list(cve.nist = cve),
+  cwe   = list(cwe.views = cwe.views, cwe.categories = cwe.categories, cwe.weaknesses = cwe.weaknesses),
+  capec = list(capec.views = capec.views, capec.categories = capec.categories,
+               capec.patterns = capec.patterns, capec.relations = capec.relations),
+  attck = list(attck.tactics = attck.tactics, attck.techniques = attck.techniques,
+               attck.mitigations = attck.mitigations, attck.groups = attck.groups,
+               attck.software = attck.software, attck.data_component = attck.data_component,
+               attck.data_relations = attck.data_relations, attck.relations = attck.relations),
+  shield = list(shield.tactics = shield.tactics, shield.techniques = shield.techniques,
+                shield.procedures = shield.procedures, shield.use_cases = shield.use_cases,
+                shield.opportunities = shield.opportunities, shield.relations = shield.relations),
+  engage = list(engage.goals = engage.goals, engage.approaches = engage.approaches,
+                engage.activities = engage.activities, engage.av = engage.av, engage.relations = engage.relations),
+  car = list(car.analytics = car.analytics, car.model = car.model, car.coverage = car.coverage,
+             car.implementations = car.implementations, car.sensors = car.sensors, car.relations = car.relations)
+)
+# build_capec_nodes() i build_cwe2cwe_edges() (dds-2026) llegeixen el 'standards' del paquet (la mostra)
+# i no l'argument: sense això, CAPEC i CWE-CWE surten de la mostra i la cadena es trenca.
+utils::assignInNamespace("standards", s, ns = "mitre")
+net <- build_network(standards = s, as_igraph = TRUE)
+```
+
+```{r pas0-fi, include=FALSE}
+t_fi <- proc.time()[["elapsed"]]
+gg <- gc()
+```
+
+*Check: the graph must have 4,145 nodes and 30,230 edges. If not, stop: the list is not the one of the case.*
+
+```{r comprovacio}
+library(igraph)
+stopifnot(vcount(net) == 4145, ecount(net) == 30230)
+cat("Temps (s):", round(t_fi - t_inici, 1), "| heap d'R màxim (MB):", round(sum(gg[, 6])), "
+")
+```
+
+## The subgraph of the case (a)
+
+*Build the subgraph with the two CVEs and what reaches them in three steps (`igraph::neighborhood()`, `induced_subgraph()`). Remember that the identifier of a node is `V(net)$label`, not `name`.*
+
+```{r subgraf, eval = FALSE}
+cas <- c("CVE-2021-44228", "CVE-2017-5645")
+# TODO: node_cas(), neighborhood(), induced_subgraph(); nodes and edges of the subgraph, by family
+```
+
+## The lists found (b)
+
+*The CWEs, the CAPECs and the techniques that the CVE → CWE → CAPEC → ATT&CK chain finds, for each CVE (outgoing direction).*
+
+```{r llistes, eval = FALSE}
+# TODO: one function per hop (outgoing neighbours filtered by V(net)$group and V(net)$type) and one table per CVE
+```
+
+## The five questions (c)
+
+*For each CVE and each question: the graph's answer (how many and which) and **whether the graph gets there**. With the graph only: do not query `cve.nist` or any other table to answer.*
+
+| # | Question | Which hop of the graph? |
+|---|---|---|
+| 1 | Which CWEs does the CVE have? | *?* |
+| 2 | Which CAPEC patterns demonstrate those CWEs? | *?* |
+| 3 | Which ATT&CK techniques implement those patterns? | *?* |
+| 4 | Which CPE products/platforms are affected? | *?* |
+| 5 | Which mitigations or defences are linked? | *?* |
+
+```{r preguntes, eval = FALSE}
+# TODO: the answers. Hint for 3: if the graph does not get there through the chain, measure the minimum
+# distance with igraph::distances() and look at which way the path goes (igraph::shortest_paths()).
+# Hint for 5: the defences may hang from the techniques in the incoming direction (mode = "in").
+```
+
+```{r taula-base, eval = FALSE}
+# TODO: the baseline table, one row per CVE and question, with the columns (names stay in Catalan)
+# cve | pregunta | n | el graf hi arriba? | elements
+# The object is called taula_pont; it is reused in S5 (exercise 1) and in S7 (comparison with KGCS).
+# Save it next to the .Rmd: the S5 and S7 templates read it with this name.
+# readr::write_csv(taula_pont, "taula_pont.csv")
+```
+
+## Reading
+
+*Per question: what the graph says and what **cannot** be concluded. All figures with inline code (no number typed by hand). If a CVE does not reach a technique through the chain, say by which other path it gets there, or that it does not.*
+
+## Limitations and open questions
+
+*What the graph does not cover (data sample, exact links, direction of the edges), what bias the data have and what would remain to be answered.*
+
+## Provenance
+
+```{r procedencia}
+cat("mitre", as.character(packageVersion("mitre")), "
+")
+cat("Paràmetres: equip =", params$equip, "| sessio =", params$sessio, "
+")
+sessionInfo()
+```

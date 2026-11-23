@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ca" data-theme="dark">
+<html lang="ca" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S4 · Exploració, gràfics i ML</title>
 <script>
-  // Theme before first paint. Dark is the default; only "light" is stored.
+  // Theme before first paint. This visual deck is designed light: light is the default.
   (function () {
     var t = null;
     try { t = localStorage.getItem("dds-deck-theme"); } catch (e) {}
-    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
   })();
 </script>
 <style>
@@ -274,8 +274,93 @@
   }
   /* ============ END TEMPLATE CORE ============ */
 
-  /* DECK: deck-specific CSS goes here, and only here. */
-  .ex-card .mono, .script .mono{ overflow-wrap:anywhere; }
+  /* Visual redesign: visual language inspired by DDS 2023. */
+  :root{
+    --dds-navy:#102f5d; --dds-blue:#1674b7; --dds-cyan:#23c2ca;
+    --dds-mint:#72d8d8; --dds-amber:#f5b544; --dds-pale:#edf8fa;
+  }
+  body{ background:#f8fbfc; color:#12213a; }
+  .topbar{ background:rgba(248,251,252,.90); border-color:#dce8ec; }
+  .brand{ color:var(--dds-navy); }
+  .brand-mark{ background:var(--dds-cyan); border-radius:0; }
+  .brand-name{ letter-spacing:.04em; }
+  nav.jump a{ color:#416074; }
+  nav.jump a:hover,nav.jump a[aria-current="true"]{ color:#087d98; }
+  .ctl{ color:#254257; border-color:#b9d4dc; background:#fff; border-radius:0; }
+  .ctl:hover{ color:#fff; background:var(--dds-navy); border-color:var(--dds-navy); }
+  .counter{ color:#416074; }
+  .wrap{ max-width:1180px; }
+  .slide{ min-height:calc(100vh - var(--topbar-h)); padding:72px 0; border:0; position:relative; overflow:hidden; }
+  .slide::before,.slide::after{ content:""; position:absolute; pointer-events:none; z-index:-1; }
+  .slide h2{ color:var(--dds-navy); font-size:clamp(34px,4vw,50px); line-height:1.04; max-width:20ch; }
+  .kicker,.eyebrow{ color:#058aa0; font-weight:700; letter-spacing:.12em; }
+  .lede{ color:#405a6c; font-size:19px; max-width:58ch; }
+  .body{ color:#294355; }
+  .mono,code{ color:#0c6380; }
+  .hero{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); color:#fff; isolation:isolate; }
+  .hero::before{ inset:0; background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.91) 42%,rgba(7,32,66,.14) 75%),url('assets/s4-hero-explore.svg') center/cover; z-index:-2; }
+  .hero::after{ width:72vw; height:18vh; left:-8vw; bottom:-12vh; background:#23c2ca; opacity:.18; transform:rotate(-7deg); z-index:-1; }
+  .hero h1{ font-size:clamp(54px,7vw,82px); color:#fff; max-width:13ch; letter-spacing:-.045em; }
+  .hero .eyebrow,.hero .subtitle{ color:#bcecf0; }
+  .hero .subtitle{ max-width:600px; }
+  .hero .eyebrow .dot{ background:var(--dds-amber); }
+  .hero .meta-row{ border-top:1px solid rgba(255,255,255,.35); padding-top:18px; max-width:720px; }
+  .hero .meta-item .k{ color:#9bdbe1; }
+  .hero .meta-item .v{ color:#fff; }
+  .kpis{ background:transparent; border:0; border-radius:0; gap:18px; overflow:visible; }
+  .kpi{ background:#fff; border-top:5px solid var(--dds-cyan); padding:23px; box-shadow:0 10px 28px rgba(11,50,74,.08); }
+  .kpi .num{ color:var(--dds-navy); font-size:40px; }
+  .kpi .lbl{ color:#527083; }
+  .tbl-wrap{ background:#fff; border:0; border-left:5px solid var(--dds-cyan); border-radius:0; box-shadow:0 12px 30px rgba(15,54,83,.08); }
+  th{ background:var(--dds-navy); color:#fff; }
+  th,td{ border-color:#dce8ec; padding:13px 16px; }
+  td.time{ color:#087d98; font-weight:700; }
+  .callout{ border:0; border-left:5px solid var(--dds-amber); border-radius:0; padding:22px 24px; background:#fff6df; box-shadow:none; }
+  .callout .t{ color:#865600; }
+  .callout .d{ color:#523c15; }
+  .split{ gap:54px; align-items:center; }
+  .finding{ grid-template-columns:64px 1fr; gap:18px; padding:18px 0; border-color:#cae2e7; }
+  .finding-idx{ width:48px; height:48px; display:grid; place-items:center; background:var(--dds-navy); color:#fff; border-radius:50%; font-size:15px; }
+  .finding-title{ color:var(--dds-navy); font-size:19px; }
+  .finding-body{ color:#4a6879; font-size:16px; }
+  .tag{ background:#e0f6f5; color:#087d98; border-radius:0; }
+  .tag-warn{ background:#fff0c9; color:#8a5d00; }
+  ul.list li{ border-color:#cae2e7; color:#405a6c; padding-left:28px; }
+  ul.list li::before{ content:"◆"; color:var(--dds-cyan); }
+  .code{ border-radius:0; border-left:5px solid var(--dds-cyan); box-shadow:0 14px 28px rgba(12,31,51,.20); }
+  .block-demo{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-demo::before{ width:34vw; height:34vw; right:-18vw; top:-11vw; background:var(--dds-mint); opacity:.35; transform:rotate(45deg); }
+  .script li::before{ background:var(--dds-navy); border-color:var(--dds-navy); color:#fff; }
+  .script li:not(:last-child)::after{ background:#61c9d0; }
+  .script b{ color:var(--dds-navy); }
+  .script span{ color:#456579; }
+  .sees{ border:0; border-top:6px solid var(--dds-amber); border-radius:0; box-shadow:0 10px 28px rgba(15,54,83,.09); }
+  .sees .t{ color:#8a5d00; }
+  .block-exercise{ background:linear-gradient(115deg,#102f5d 0%,#15507e 66%,#0c889d 100%); color:#fff; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-exercise h2{ color:#fff; }
+  .block-exercise .kicker,.block-exercise .lede{ color:#b7edf0; }
+  .block-exercise::before{ width:40vw; height:40vw; right:-22vw; bottom:-20vw; background:#36d3d4; opacity:.19; transform:rotate(33deg); }
+  .block-exercise .ex-card{ background:#fff; border:0; border-radius:0; box-shadow:0 14px 34px rgba(0,0,0,.18); color:#1b3850; }
+  .block-exercise .ex-card .t{ color:#087d98; }
+  .block-exercise .code{ border-left-color:var(--dds-amber); }
+  .block-compliance{ background:#fff6df; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-compliance .question{ color:var(--dds-navy); font-size:clamp(38px,5.5vw,68px); max-width:15ch; }
+  .block-compliance .concept{ border-top:4px solid var(--dds-amber); padding-top:22px; }
+  .block-compliance .concept .k{ color:#896000; }
+  .block-compliance .concept .v{ color:#433c2f; }
+  .block-appendix{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .name-card{ background:#fff; border:0; border-top:4px solid var(--dds-cyan); border-radius:0; padding:18px; box-shadow:0 8px 18px rgba(15,54,83,.06); }
+  .name-card dt{ color:var(--dds-navy); font-size:17px; }
+  .name-card dd{ color:#4a6879; }
+  .block-references{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-references h2{ color:#fff; }
+  .block-references .kicker,.block-references h3{ color:#72d8d8; }
+  .block-references ul.list li{ border-color:rgba(255,255,255,.17); color:#d5e5ea; }
+  .block-references ul.list li b{ color:#fff; }
+  .block-references a{ color:#72d8d8; }
+  footer{ background:#0b2447; border:0; color:#c7e1e6; }
+  th .mono,th code,#ml-tradeoffs .mono,#ml-tradeoffs code,.block-references .mono,.block-references code{ color:#9be4e8; }
+  /* S4 deck CSS (phase A), unchanged. */
   .fig{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px; margin:14px 0 0; }
   .fig img{ display:block; width:100%; height:auto; border-radius:6px; }
   .fig figcaption{ font-size:12.5px; color:#5B6472; padding:6px 8px 2px; }
@@ -297,6 +382,31 @@
     .callout{ padding:10px 14px; }
     .tbl-wrap{ margin-top:12px; }
     th, td{ padding:4px 10px; }
+  }
+  /* S4 specifics (same visual language as S1/S2/S3; decorations are CSS or local SVG, no photos). */
+  #connexio::before{ width:260px; height:260px; border-radius:50%; right:5%; top:18%; background:radial-gradient(circle at 35% 35%,#39d2d1,#1674b7 60%,#102f5d 61%); opacity:.95; box-shadow:0 16px 40px rgba(15,54,83,.17); }
+  #connexio::after{ content:'f(x)'; width:260px; height:260px; right:5%; top:18%; display:grid; place-items:center; color:#fff; font:700 72px var(--font-display); line-height:1; z-index:0; }
+  #connexio .findings,#connexio .lede{ max-width:760px; }
+  #km-idea::before{ width:420px; height:420px; right:-130px; top:70px; background:conic-gradient(from 45deg,#23c2ca 0 25%,#1674b7 0 50%,#102f5d 0 75%,#72d8d8 0); transform:rotate(45deg); opacity:.82; }
+  #km-idea .script-wrap,#km-idea .callout,#km-idea .lede{ max-width:800px; }
+  #ml-pas{ min-height:calc(100vh - var(--topbar-h)); padding-right:42%; }
+  #ml-pas::before{ inset:0 0 0 58%; background:linear-gradient(90deg,#f8fbfc 0%,rgba(248,251,252,0) 12%),url('assets/s4-model-function.svg') center/contain no-repeat; z-index:-1; }
+  #ml-pas .lede{ max-width:47ch; }
+  #ml-tradeoffs{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  #ml-tradeoffs h2{ color:#fff; }
+  #ml-tradeoffs .kicker,#ml-tradeoffs .lede{ color:#aee6e8; }
+  #ml-tradeoffs .finding{ border-color:rgba(255,255,255,.22); }
+  #ml-tradeoffs .finding-idx{ background:#23c2ca; color:#102f5d; }
+  #ml-tradeoffs .finding-title{ color:#fff; }
+  #ml-tradeoffs .finding-body{ color:#c5dde1; }
+  #features .tbl-wrap,#graf-recomptes .tbl-wrap{ border-left-color:#f5b544; }
+  #anuncis .finding-idx{ background:var(--dds-amber); color:#102f5d; }
+  .block-exercise h3{ color:#fff; }
+  @media (max-width:760px){ .slide{ padding:62px 0; } .hero{ padding-left:24px;padding-right:24px; } .block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#ml-tradeoffs{ padding-left:24px;padding-right:24px; } #ml-pas{ padding-right:0; } #ml-pas::before{ opacity:.12; inset:0; } #connexio::before,#connexio::after,#km-idea::before{ opacity:.12; } .hero h1{ font-size:clamp(38px,11vw,54px); } .hero::before{ background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.95) 100%),url('assets/s4-hero-explore.svg') center/cover; } .kpi .num{ font-size:30px; } }
+  .ex-card .mono, .script .mono, .finding-body .mono{ overflow-wrap:anywhere; }
+  .hero .mono,.block-exercise h2 .mono,.block-exercise .lede .mono{ color:#9be4e8; }
+  @media print{ body{ background:#fff; } .slide{ padding:0; min-height:auto; } #ml-pas{ min-height:auto; padding-right:0; } #ml-pas::before{ opacity:.1; } th,td{ padding:5px 14px; } .lede{ margin-bottom:10px; } .slide h2{ font-size:38px; line-height:1.1; } .finding{ padding-top:12px; padding-bottom:12px; } .hero,.block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#ml-tradeoffs{ margin-left:0;margin-right:0;padding-left:0;padding-right:0; } .hero::before{ background:#102f5d; } #graf-ajustos h2,#graf-recomptes h2{ font-size:28px; } #gg-explo h2{ font-size:32px; } #gg-explo .finding{ padding-top:8px; padding-bottom:8px; } #graf-ajustos .finding{ padding-top:6px; padding-bottom:6px; } #graf-ajustos .finding-title{ font-size:16px; } #graf-ajustos .finding-body,#graf-ajustos .callout .d,#graf-recomptes .callout .d{ font-size:13.5px; line-height:1.45; } #graf-recomptes th,#graf-recomptes td{ padding:2px 14px; font-size:12.5px; } #graf-recomptes .tbl-wrap{ margin-top:8px; } #graf-recomptes .kpi{ padding:8px 12px; } #graf-recomptes .kpi .num{ font-size:20px; } #graf-ajustos .callout,#graf-recomptes .callout{ padding:10px 14px; } }
+ 10px; }
   }
 </style>
 </head>
@@ -1067,6 +1177,7 @@ V(net)$title[tec[which.min(d)]]             <span class="c"># "Path Interception
           <li><b>mitre</b> — <a href="https://github.com/DDS-MCSM/mitre">github.com/DDS-MCSM/mitre</a>, branca <span class="mono">dds-2026</span></li>
           <li><b>igraph per a R</b> — <a href="https://r.igraph.org">r.igraph.org</a></li>
           <li><b>R for Data Science</b> — Wickham, Çetinkaya-Rundel, Grolemund (visualització, cap. 1)</li>
+          <li><b>R Markdown: full de referència</b> — <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
           <li><b>Triar el gràfic</b> — data-to-viz.com · datavizcatalogue.com</li>
         </ul>
       </div>
