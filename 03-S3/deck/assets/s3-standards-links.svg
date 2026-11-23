@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 780" width="640" height="780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<!-- S3 standards links: CVE -> CWE, CVE -> CPE, CWE -> CAPEC (text inside columns, no foreign keys). Original artwork written for this course. Labels are standard names only. -->
+<rect width="640" height="780" fill="#f8fbfc"/>
+<path d="M320 170 L180 330" stroke="#102f5d" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/>
+<path d="M320 170 L460 330" stroke="#102f5d" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/>
+<path d="M180 410 L180 590" stroke="#102f5d" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/>
+<polygon points="180,330 168,310 192,310" fill="#102f5d"/>
+<polygon points="460,330 448,310 472,310" fill="#102f5d"/>
+<polygon points="180,590 168,570 192,570" fill="#102f5d"/>
+<rect x="200" y="90" width="240" height="84" rx="14" fill="#102f5d" stroke="#102f5d" stroke-width="4"/>
+<text x="320.0" y="144.6" font-size="36" fill="#ffffff" font-family="IBM Plex Mono, Consolas, Menlo, monospace" font-weight="700" text-anchor="middle">CVE</text>
+<rect x="80" y="330" width="200" height="80" rx="14" fill="#23c2ca" stroke="#102f5d" stroke-width="4"/>
+<text x="180.0" y="382.6" font-size="36" fill="#102f5d" font-family="IBM Plex Mono, Consolas, Menlo, monospace" font-weight="700" text-anchor="middle">CWE</text>
+<rect x="360" y="330" width="200" height="80" rx="14" fill="#ffffff" stroke="#1674b7" stroke-width="4"/>
+<text x="460.0" y="382.6" font-size="36" fill="#102f5d" font-family="IBM Plex Mono, Consolas, Menlo, monospace" font-weight="700" text-anchor="middle">CPE</text>
+<rect x="80" y="590" width="200" height="80" rx="14" fill="#fff6df" stroke="#f5b544" stroke-width="4"/>
+<text x="180.0" y="641.2" font-size="32" fill="#102f5d" font-family="IBM Plex Mono, Consolas, Menlo, monospace" font-weight="700" text-anchor="middle">CAPEC</text>
+<rect x="202" y="236" width="68" height="28" rx="6" fill="#fff6df" stroke="#f5b544" stroke-width="3"/>
+<path d="M218 245 v10 M226 245 v10 M246 245 v10 M254 245 v10" stroke="#865600" stroke-width="3" stroke-linecap="round"/>
+<rect x="370" y="236" width="68" height="28" rx="6" fill="#fff6df" stroke="#f5b544" stroke-width="3"/>
+<path d="M386 245 v10 M394 245 v10 M414 245 v10 M422 245 v10" stroke="#865600" stroke-width="3" stroke-linecap="round"/>
+<rect x="146" y="486" width="68" height="28" rx="6" fill="#fff6df" stroke="#f5b544" stroke-width="3"/>
+<path d="M162 495 v10 M170 495 v10 M190 495 v10 M198 495 v10" stroke="#865600" stroke-width="3" stroke-linecap="round"/>
+</svg>

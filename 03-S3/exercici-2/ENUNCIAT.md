@@ -16,6 +16,7 @@ Cada informe ha de teixir-se (`knit`) d'una sola passada, des d'una sessió d'R 
 ## Punt de partida
 
 - Plantilla de l'assignatura (`templates/dds-template.Rmd`) i `mitre` de la branca `dds-2026` (`packageVersion("mitre")` ha de donar `1.0.0.9100`). El mateix kit de l'exercici 1.
+- Per consultar la sintaxi d'R Markdown (capçalera YAML, *chunks*, opcions), tens el [full de referència de Posit](https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf).
 - Paquets: `jsonlite`, `tidyr`, `dplyr`, `stringr` (tot això ve amb `tidyverse`, més `jsonlite`).
 - **L'inventari.** Dues opcions:
   1. **El teu inventari (recomanat):** executa `03-S3/tools/collect-software.ps1` al teu portàtil Windows abans de classe. Les instruccions, què recull i què no, i la regla de privadesa són a [`03-S3/tools/README.md`](../tools/README.md). Resultat: `outputs\raw-software.json`.
