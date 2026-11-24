@@ -948,6 +948,7 @@ table(real = feat$critic[prova], predit = p)
     <div class="split">
 <pre class="code">library(nnet)
 fs &lt;- feat |&gt; mutate(across(AV:A, ~ .x / max(.x)))     <span class="c"># 0–1 scaling</span>
+set.seed(2026)                                         <span class="c"># fixed seed</span>
 nn &lt;- nnet(critic ~ AV + AC + PR + UI + S + C + I + A,
            data = fs[-prova, ], size = 4, decay = 1e-3, maxit = 300)
 pn &lt;- predict(nn, fs[prova, ]) &gt; 0.5
