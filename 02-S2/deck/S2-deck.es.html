@@ -378,6 +378,51 @@
   #regles .finding-body{ color:#c5dde1; }
   #chunks .tbl-wrap{ border-left-color:#f5b544; }
   #anuncis .finding-idx{ background:var(--dds-amber); color:#102f5d; }
+  /* S2 additions (29/11): sources, own images from the 2023 deck, exercise steps. */
+  .src{ margin:12px 0 0; font-size:13.5px; color:#4a6572; }
+  .src a{ color:#0f6f8f; }
+  .ex-card ol.steps{ margin:0; padding-left:1.3em; }
+  .ex-card ol.steps li{ margin:0 0 3px; }
+  .ex-card p.intro{ margin:0 0 6px; }
+  .ex-card .t.with-src{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .ex-card .t .src{ margin:0; font:500 11.5px var(--font-mono); text-transform:none; letter-spacing:0; color:#0f6f8f; }
+  .code-fig{ display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:18px; align-items:stretch; }
+  .code-fig > pre{ margin:0; min-width:0; }
+  .code-fig figure{ margin:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  .code-fig figure img{ display:block; max-width:100%; max-height:230px; height:auto; }
+  .code-fig figcaption{ font:500 11.5px var(--font-mono); color:#4a6572; }
+  #r2 .code-fig{ grid-template-columns:minmax(0,1fr) 340px; }
+  #literate .code{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  #rmarkdown .book-row{ display:flex; gap:18px; align-items:flex-start; margin-top:14px; max-width:590px; }
+  #rmarkdown .book-row .lede{ margin:0; flex:1; }
+  #rmarkdown .book img{ display:block; height:96px; width:auto; border-radius:4px; box-shadow:0 6px 18px rgba(15,54,83,.25); }
+  #chunks .src{ position:absolute; top:76px; right:0; margin:0; }
+  #regles .src-box{ position:absolute; top:72px; right:max(28px,calc((100vw - 1124px)/2)); width:300px; color:#c5dde1; font-size:13.5px; line-height:1.5; }
+  #regles .src-box img{ display:block; height:44px; width:auto; border-radius:4px; margin-bottom:10px; }
+  #regles .src-box a{ color:#9be4e8; }
+  #regles .src-box div + div{ margin-top:4px; }
+  @media (max-width:980px){ .code-fig, #r2 .code-fig{ grid-template-columns:1fr; } #regles .src-box{ position:static; width:auto; margin-top:20px; } #chunks .src{ position:static; margin-top:12px; } }
+  @media print{ #regles .src-box{ top:0; right:0; } #chunks .src{ top:0; } }
+  #compliance .src-box{ position:absolute; top:72px; right:max(28px,calc((100vw - 1124px)/2)); width:300px; color:#433c2f; font-size:13.5px; line-height:1.5; }
+  #compliance .src-box a{ color:#7a5600; }
+  #anuncis .src-box{ position:absolute; top:72px; right:0; width:300px; color:#4a6572; font-size:13.5px; line-height:1.5; border-left:3px solid var(--dds-amber); padding-left:14px; }
+  #anuncis .src-box a{ color:#0f6f8f; }
+  @media (max-width:980px){ #compliance .src-box, #anuncis .src-box{ position:static; width:auto; margin-top:20px; } }
+  @media print{ #compliance .src-box, #anuncis .src-box{ top:0; right:0; } }
+  /* S2 additions (29/11, second pass): candidate references per slide. */
+  .src-box div + div{ margin-top:4px; }
+  #repro .src-box, #comu .src-box{ position:absolute; right:0; width:330px; color:#4a6572; font-size:13px; line-height:1.5; border-left:3px solid #23c2ca; padding-left:14px; }
+  #repro .src-box{ bottom:72px; }
+  #comu .src-box{ top:72px; }
+  #repro .src-box a, #comu .src-box a{ color:#0f6f8f; }
+  #ex1a .src-box, #ex1b .src-box{ position:absolute; top:72px; right:max(28px,calc((100vw - 1124px)/2)); width:360px; color:#c5dde1; font-size:13px; line-height:1.5; }
+  #ex1a .src-box a, #ex1b .src-box a{ color:#9be4e8; }
+  #literate .src{ max-width:800px; margin-top:0; }
+  #rmarkdown .book-row{ margin-top:4px; }
+  #rmarkdown .book-row .bt{ flex:1; }
+  #rmarkdown .book-row .src{ margin:2px 0 0; font-size:12.5px; }
+  @media (max-width:980px){ #repro .src-box, #comu .src-box, #ex1a .src-box, #ex1b .src-box{ position:static; width:auto; margin-top:20px; } }
+  @media print{ #comu .src-box, #ex1a .src-box, #ex1b .src-box{ top:0; right:0; } #repro .src-box{ bottom:0; } }
   @media (max-width:760px){ .slide{ padding:62px 0; } .hero{ padding-left:24px;padding-right:24px; } .block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references{ padding-left:24px;padding-right:24px; } #rmarkdown{ padding-right:0; } #rmarkdown::before{ opacity:.12; inset:0; } #repro::before,#repro::after,#literate::before{ opacity:.12; } .hero h1{ font-size:clamp(38px,11vw,54px); } .hero::before{ background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.95) 100%),url('assets/s2-hero-reproducible.svg') center/cover; } }
   .ex-card .mono, .script .mono, .finding-body .mono{ overflow-wrap:anywhere; }
   .hero .mono,.block-exercise h2 .mono,.block-exercise .lede .mono{ color:#9be4e8; }
@@ -469,6 +514,7 @@
         <div class="d">Cierra el entorno, ábrelo de nuevo y haz <i>Knit</i>. Si el resultado no es el mismo, el informe no es reproducible.</div>
       </div>
     </div>
+    <aside class="src-box"><div><b>Referencias</b></div><div><a href="https://www.isi.edu/results/publications/74686/measuring-ease-of-reuse-for-security-research-artifacts-with-results-reproduced-badges/">Reuse of security research artifacts (USC ISI)</a> · <a href="https://cise.ufl.edu/~butler/pubs/ccs23-olszewski.pdf">Olszewski et al. (CCS ’23)</a> · <a href="https://arxiv.org/pdf/2608.09567">Chen (arXiv 2608.09567)</a></div></aside>
   </section>
 
   <!-- ===== Bloque 1: las 4 reglas ===== -->
@@ -482,6 +528,7 @@
       <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Resultados conectados con el texto</div><div class="finding-body">Una cifra en el texto es código en línea (<span class="mono">`r nrow(x)`</span>), no un número copiado.</div></div></div>
       <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Control de versiones</div><div class="finding-body">El <span class="mono">.Rmd</span> y el <span class="mono">.html</span> viven en git, con un <i>commit</i> por cada cambio que importa.</div></div></div>
     </div>
+    <aside class="src-box"><a href="https://simplystatistics.org/posts/2014-06-06-the-real-reason-reproducible-research-is-important/"><img src="assets/s2-ref-simplystats.png" alt="Simply Statistics"></a><div><b>Fuente</b> · <a href="https://simplystatistics.org/posts/2014-06-06-the-real-reason-reproducible-research-is-important/">The Real Reason Reproducible Research is Important</a> (Simply Statistics, 2014)</div><div><b>Libro</b> · <a href="https://www.amazon.com/dp/1466561599"><i>Implementing Reproducible Research</i></a> (Stodden, Leisch, Peng)</div><div><b>Artículo</b> · <a href="https://doi.org/10.1371/journal.pcbi.1003285"><i>Ten Simple Rules for Reproducible Computational Research</i></a> (Sandve et al., 2013)</div></aside>
   </section>
 
   <!-- ===== Bloque 2: literate programming ===== -->
@@ -497,15 +544,16 @@
           <li><b>Markdown</b>: formato mínimo (títulos, listas, <i>cursiva</i>, <b>negrita</b>) que se convierte a HTML y a otros formatos.</li>
         </ul>
       </div>
-<pre class="code"><span class="c"># Título de nivel 1</span>
+<pre class="code"># Título de nivel 1
 ## Sección
 Texto con *cursiva* y **negrita**.
 
 - elemento de lista
 - otro más
 
-[enlace](https://github.com/motherhack3r/mitre)</pre>
+[enlace](https://cve.org)</pre>
     </div>
+    <p class="src">Referencias: <a href="https://doi.org/10.1093/comjnl/27.2.97">Knuth (1984), <i>Literate Programming</i></a></p>
   </section>
 
   <!-- ===== Bloque 2: R Markdown y knitr ===== -->
@@ -526,7 +574,7 @@ hist(cve.nist$cvss3.score)
 <span class="k">```</span>
 
 Hay `r nrow(cve.nist)` CVE en la tabla.</pre>
-    <p class="lede" style="margin-top:14px">En RStudio, el botón <i>Knit</i>; desde R, <span class="mono">rmarkdown::render("informe.Rmd")</span>. La plantilla de la asignatura es <span class="mono">templates/dds-template.es.Rmd</span>.</p>
+    <div class="book-row"><div class="bt"><p class="lede">En RStudio, el botón <i>Knit</i>; desde R, <span class="mono">rmarkdown::render("informe.Rmd")</span>. La plantilla de la asignatura es <span class="mono">templates/dds-template.es.Rmd</span>.</p><p class="src">Diagrama del proceso: <a href="https://pkg.yihui.org/rmarkdown-cookbook/rmarkdown-process"><i>R Markdown Cookbook</i> §2.1</a></p></div><a class="book" href="https://bookdown.org/yihui/rmarkdown/" title="R Markdown: The Definitive Guide"><img src="assets/s2-ref-rmarkdown-book.png" alt="R Markdown: The Definitive Guide (Xie, Allaire, Grolemund)"></a></div>
   </section>
 
   <!-- ===== Bloque 2: opciones de chunk ===== -->
@@ -547,6 +595,7 @@ Hay `r nrow(cve.nist)` CVE en la tabla.</pre>
         </tbody>
       </table>
     </div>
+    <p class="src">Documentación: <a href="https://yeonghoey.com/r/markdown/">yeonghoey.com/r/markdown</a></p>
   </section>
 
   <!-- ===== Ejercicio 1a ===== -->
@@ -556,8 +605,8 @@ Hay `r nrow(cve.nist)` CVE en la tabla.</pre>
     <p class="lede">La plantilla ya se teje. Ahora hazla tuya.</p>
     <div class="ex-grid">
       <div class="ex-card">
-        <div class="t">Enunciado</div>
-        <p>Copia la plantilla, ponle tu nombre y haz <i>Knit</i> sin tocar nada más. Después cambia el ancho de barra del histograma (<span class="mono">binwidth</span>), vuelve a tejer y escribe dos frases que interpreten la forma. Las cifras del texto, con código en línea. ¿Cuántos CVE no tienen puntuación v3, y qué hace con ellos <span class="mono">hist(mitre::cve.nist$cvss3.score)</span>?</p>
+        <div class="t with-src"><span>Enunciado</span><a class="src" href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/02-S2/exercici-1/ENUNCIAT.es.md"><span class="mono">02-S2/exercici-1/ENUNCIAT.es.md</span> ↗</a></div>
+        <ol class="steps"><li>Copia la plantilla, ponle tu nombre y haz <i>Knit</i> sin tocar nada más.</li><li>Cambia el ancho de barra del histograma (<span class="mono">binwidth</span>) y vuelve a tejer.</li><li>¿Cuántos CVE no tienen puntuación v3, y qué hace con ellos <span class="mono">hist(mitre::cve.nist$cvss3.score)</span>?</li><li>Escribe dos frases que interpreten la forma, con las cifras en código en línea.</li></ol>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Tiempo</div><div class="ex-time">15 min<small>individual</small></div></div>
@@ -567,6 +616,7 @@ Hay `r nrow(cve.nist)` CVE en la tabla.</pre>
     <h3>Antes de empezar</h3>
 <pre class="code">packageVersion("mitre")   <span class="c"># 1.0.0.9100 (si sale 1.0.0, es el de CRAN: no sirve)</span>
 nrow(mitre::cve.nist)     <span class="c"># 210804</span></pre>
+    <aside class="src-box"><div><b>Referencias</b> · <a href="https://www.first.org/cvss/v3-1/cvss-v31-user-guide_r1.pdf">CVSS v3.1 User Guide §2.1 (FIRST): <i>CVSS Measures Severity, not Risk</i></a></div></aside>
   </section>
 
   <!-- ===== Bloque 4: R básico (1) ===== -->
@@ -574,6 +624,7 @@ nrow(mitre::cve.nist)     <span class="c"># 210804</span></pre>
     <div class="kicker">Bloque 4 · R básico (1 de 3)</div>
     <h2>Vectores, tipos, <span class="mono">NA</span>, factores y fechas</h2>
     <p class="lede">Todo en R es un vector. Un vector solo tiene un tipo; si los mezclas, R elige uno (coerción).</p>
+<div class="code-fig">
 <pre class="code">sev <span class="k">&lt;-</span> c(9.8, 7.5, NA, 5.3)       <span class="c"># numeric; NA = valor que falta</span>
 is.na(sev)                       <span class="c"># FALSE FALSE TRUE FALSE</span>
 mean(sev, na.rm = TRUE)          <span class="c"># 7.533: sin na.rm, el resultado sería NA</span>
@@ -585,6 +636,7 @@ table(nivell)                    <span class="c"># cuenta por categoría</span>
 
 d <span class="k">&lt;-</span> as.Date("2021-12-10")       <span class="c"># una fecha, no un texto</span>
 format(d, "%Y")                  <span class="c"># "2021"</span></pre>
+<figure><img src="assets/s2-r-data-structures.png" alt="Estructuras de datos de R: vector, matriz, array, data frame y listas"></figure></div>
     <div class="callout" style="margin-top:14px"><div class="d"><b>Trampa habitual:</b> una columna que parece numérica pero es texto. Compruébalo con <span class="mono">class()</span> o <span class="mono">str()</span> antes de calcular nada.</div></div>
   </section>
 
@@ -593,6 +645,7 @@ format(d, "%Y")                  <span class="c"># "2021"</span></pre>
     <div class="kicker">Bloque 4 · R básico (2 de 3)</div>
     <h2>Listas, data frames y subsetting</h2>
     <p class="lede">Una lista mezcla tipos; un data frame es una lista de columnas de la misma longitud. <span class="mono">cve.nist</span> es un data frame.</p>
+<div class="code-fig">
 <pre class="code">x <span class="k">&lt;-</span> list(id = "CVE-2021-44228", cwe = c("CWE-20", "CWE-400", "CWE-502"))
 x$cwe[3]                         <span class="c"># "CWE-502"</span>
 x[["id"]]                        <span class="c"># "CVE-2021-44228"</span>
@@ -602,6 +655,7 @@ nrow(cve); ncol(cve)             <span class="c"># filas y columnas</span>
 cve$cvss3.score[1:5]             <span class="c"># una columna, cinco primeros valores</span>
 cve[cve$cve.id == "CVE-2021-44228", c("cve.id", "cvss3.score")]   <span class="c"># fila(s), columnas</span>
 mean(cve$cvss3.score &gt;= 9, na.rm = TRUE)   <span class="c"># operación vectorizada: sin bucle</span></pre>
+<figure><a href="https://www.jstatsoft.org/article/view/v040i01"><img src="assets/s2-r-subsetting.png" alt="Subsetting por dimensiones"></a><figcaption>jstatsoft.org · v40 i01</figcaption></figure></div>
     <div class="callout" style="margin-top:14px"><div class="d"><span class="mono">[</span> devuelve el mismo tipo de objeto; <span class="mono">[[</span> y <span class="mono">$</span> sacan un elemento. Dentro del corchete: <span class="mono">filas, columnas</span>.</div></div>
   </section>
 
@@ -628,8 +682,8 @@ cve |&gt;
     <p class="lede">CVE por año, debilidades más frecuentes y el caso del curso.</p>
     <div class="ex-grid">
       <div class="ex-card">
-        <div class="t">Enunciado</div>
-        <p>Añade a tu <span class="mono">.Rmd</span>: (1) CVE por año de <span class="mono">published.date</span> (en UTC), en gráfico y en tabla; (2) el top 10 de CWE a partir de <span class="mono">problem.type</span>, con el nombre de cada CWE y <span class="mono">knitr::kable()</span>; (3) los dos CVE del caso (<span class="mono">CVE-2021-44228</span>, <span class="mono">CVE-2017-5645</span>); (4) tres limitaciones del informe.</p>
+        <div class="t with-src"><span>Enunciado</span><a class="src" href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/02-S2/exercici-1/ENUNCIAT.es.md"><span class="mono">02-S2/exercici-1/ENUNCIAT.es.md</span> ↗</a></div>
+        <p class="intro">Añade a tu <span class="mono">.Rmd</span>:</p><ol class="steps"><li>CVE por año de <span class="mono">published.date</span> (en UTC), en gráfico y en tabla.</li><li>El top 10 de CWE a partir de <span class="mono">problem.type</span>, con el nombre de cada CWE y <span class="mono">knitr::kable()</span>.</li><li>Los dos CVE del caso (<span class="mono">CVE-2021-44228</span>, <span class="mono">CVE-2017-5645</span>).</li><li>Tres limitaciones del informe.</li></ol>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Tiempo</div><div class="ex-time">30 min<small>individual</small></div></div>
@@ -642,6 +696,7 @@ taula &lt;- stringr::str_extract_all(cve.nist$problem.type, <span class="k">"CWE
   unlist() |&gt; table() |&gt; sort(decreasing = TRUE)
 tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <span class="c"># el nombre del CWE: un join (S3)</span>
   left_join(mitre::cwe.weaknesses |&gt; transmute(cwe = paste0(<span class="k">"CWE-"</span>, ID), nom = Name), by = <span class="k">"cwe"</span>)</pre>
+    <aside class="src-box"><div><b>Ejemplo de informe reproducible</b> · <a href="https://motherhacker.me/kgcs/case-studies/log4j-cve-2021-44228/index.html">KGCS: caso Log4j</a> (material propio)</div><div><b>Referencias</b> · <a href="https://access.redhat.com/security/cve/cve-2017-5645">Red Hat: CVE-2017-5645</a> · <a href="https://cwe.mitre.org/top25/archive/2025/2025_methodology.html">CWE Top 25 (2025): metodología</a> · <a href="https://faculty.cc.gatech.edu/~frankli/papers/li_patches_login.pdf">Li y Paxson (2017)</a></div></aside>
   </section>
 
   <!-- ===== Bloque 6: preguntas de la puesta en común ===== -->
@@ -655,6 +710,7 @@ tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <sp
       <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">El top 10 cuenta menciones, no CVE<span class="tag">Definición</span></div><div class="finding-body">Un CVE puede citar varios CWE. Log4Shell cita tres.</div></div></div>
       <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Un 39 % de los CVE no tienen CWE concreto<span class="tag tag-warn">Cobertura</span></div><div class="finding-body">Llevan <span class="mono">{}</span>, <span class="mono">NVD-CWE-noinfo</span> o <span class="mono">NVD-CWE-Other</span>. Quedan fuera del recuento.</div></div></div>
     </div>
+    <aside class="src-box"><div><b>Referencias</b></div><div><a href="https://x.com/JGamblin/status/2123552262173696071">Jerry Gamblin (X, 2026)</a> · <a href="https://www.nist.gov/node/1910421">NIST: NVD operations (2026)</a> · <a href="https://avleonov.com/?p=2694">Leonov: CWEs in NVD CVE feed</a> · <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-nvd-enrichment-overhaul-20260429-csa/">CSA: NVD Triage Overhaul (2026)</a></div></aside>
   </section>
 
   <!-- ===== Compliance ===== -->
@@ -666,6 +722,7 @@ tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <sp
       <div class="k">Concepto</div><div class="v">La reproducibilidad es la base de la auditoría: si un tercero puede regenerar la cifra, puede discutirla; si no, solo puede creérsela o descartarla.</div>
       <div class="k">Enlace</div><div class="v">La procedencia (S7): de dónde sale cada número del informe, de qué fuente, con qué versión y en qué fecha.</div>
     </div>
+    <aside class="src-box"><div><b>Lectura</b> · <a href="https://thepatchlesswindow.com/">The Patchless Window</a>: cuánto tiempo está público un parche de código abierto antes de que se emita el CVE.</div></aside>
   </section>
 
   <!-- ===== Anuncios para la S3 ===== -->
@@ -678,6 +735,7 @@ tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <sp
       <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Entrega el ejercicio 1: miércoles 02/12, 23:59<span class="tag tag-warn">Entrega</span></div><div class="finding-body"><span class="mono">.Rmd</span> + <span class="mono">.html</span> en tu repo personal, con el docente como colaborador y el enlace al <i>commit</i> por correo. Es el 20 % de la Práctica 1. Para mañana basta con que se teja.</div></div></div>
       <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Pon un <span class="mono">.gitignore</span> en tu repo personal<span class="tag">Privacidad</span></div><div class="finding-body">Copia <span class="mono">templates/personal-repo.gitignore</span> con el nombre <span class="mono">.gitignore</span> antes del próximo <i>commit</i>: evita subir inventarios por error.</div></div></div>
     </div>
+    <aside class="src-box"><div><b>Extra avanzado</b> · opcional</div><div><a href="https://github.com/DDS-MCSM/win-audit-lab"><span class="mono">win-audit-lab</span></a>: la auditoría de solo lectura que se presentó en la S1, para conocer tu equipo. El ejercicio 2 no la usa.</div></aside>
   </section>
 
   <!-- ===== Apéndice ===== -->
@@ -702,16 +760,16 @@ tibble(cwe = names(taula)[1:10], mencions = as.integer(taula[1:10])) |&gt;   <sp
       <div>
         <h3>Material de la sesión</h3>
         <ul class="list">
-          <li><b>Plantilla <span class="mono">.Rmd</span></b> — <span class="mono">templates/dds-template.es.Rmd</span></li>
-          <li><b>Enunciado del ejercicio 1</b> — repositorio de alumnos, <span class="mono">02-S2/exercici-1/</span></li>
-          <li><b>Instalación de <span class="mono">mitre</span></b> — <span class="mono">01-S1/guia-instalacio.es.md</span></li>
+          <li><b>Plantilla <span class="mono">.Rmd</span></b> — <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/templates/dds-template.es.Rmd"><span class="mono">templates/dds-template.es.Rmd</span></a></li>
+          <li><b>Enunciado del ejercicio 1</b> — repositorio de alumnos, <a href="https://github.com/DDS-MCSM/dds-upc-2026/tree/main/02-S2/exercici-1"><span class="mono">02-S2/exercici-1/</span></a></li>
+          <li><b>Instalación de <span class="mono">mitre</span></b> — <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/01-S1/guia-instalacio.es.md"><span class="mono">01-S1/guia-instalacio.es.md</span></a></li>
         </ul>
       </div>
       <div>
         <h3>Referencias</h3>
         <ul class="list">
           <li><b>mitre</b> — <a href="https://github.com/DDS-MCSM/mitre">github.com/DDS-MCSM/mitre</a>, rama <span class="mono">dds-2026</span> (proyecto original: <a href="https://github.com/motherhack3r/mitre">motherhack3r/mitre</a>)</li>
-          <li><b>R Markdown: The Definitive Guide</b> — Xie, Allaire, Grolemund</li>
+          <li><b>R Markdown: The Definitive Guide</b> — <a href="https://bookdown.org/yihui/rmarkdown/">Xie, Allaire, Grolemund</a></li>
           <li><b>R Markdown: hoja de referencia</b> — <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
           <li><b>Caso</b> — <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">CVE-2021-44228</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-5645">CVE-2017-5645</a></li>
         </ul>
