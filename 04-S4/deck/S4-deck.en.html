@@ -406,8 +406,39 @@
   .ex-card .mono, .script .mono, .finding-body .mono{ overflow-wrap:anywhere; }
   .hero .mono,.block-exercise h2 .mono,.block-exercise .lede .mono{ color:#9be4e8; }
   @media print{ body{ background:#fff; } .slide{ padding:0; min-height:auto; } #ml-pas{ min-height:auto; padding-right:0; } #ml-pas::before{ opacity:.1; } th,td{ padding:5px 14px; } .lede{ margin-bottom:10px; } .slide h2{ font-size:38px; line-height:1.1; } .finding{ padding-top:12px; padding-bottom:12px; } .hero,.block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#ml-tradeoffs{ margin-left:0;margin-right:0;padding-left:0;padding-right:0; } .hero::before{ background:#102f5d; } #graf-ajustos h2,#graf-recomptes h2{ font-size:28px; } #gg-explo h2{ font-size:32px; } #gg-explo .finding{ padding-top:8px; padding-bottom:8px; } #graf-ajustos .finding{ padding-top:6px; padding-bottom:6px; } #graf-ajustos .finding-title{ font-size:16px; } #graf-ajustos .finding-body,#graf-ajustos .callout .d,#graf-recomptes .callout .d{ font-size:13.5px; line-height:1.45; } #graf-recomptes th,#graf-recomptes td{ padding:2px 14px; font-size:12.5px; } #graf-recomptes .tbl-wrap{ margin-top:8px; } #graf-recomptes .kpi{ padding:8px 12px; } #graf-recomptes .kpi .num{ font-size:20px; } #graf-ajustos .callout,#graf-recomptes .callout{ padding:10px 14px; } }
- 10px; }
+  /* ==== CORRECCIÓ VISUAL S4 · 03/12/2026 · inici ====
+     Només presentació: cap text, cap codi R i cap imatge canvien.
+     Origen: 20261203.S4/revisio-visual-20261202.md, blocs A, B i D (parcials).
+     Ajornats i NO inclosos: bloc C (escala per alçada amb zoom) i bloc E (gràfics més grans). */
+  /* A — pàgina: sense scroll horitzontal (els blocs de fons complet fan servir 50vw) */
+  main{ overflow-x:clip; }
+  /* B — pantalla: diapositives que no cabien a 1920x1080, codi de ml-nn i rombe de km-idea */
+  @media screen and (min-width:761px){
+    #gg-facets .fig img{ width:auto; max-width:100%; max-height:352px; margin:0 auto; }
+    #graf-llista .code{ font-size:12px; line-height:1.5; padding:12px 18px; }
+    #graf-recomptes th,#graf-recomptes td{ padding:7px 16px; }
+    #graf-ajustos .finding{ padding:12px 0; }
+    #ml-nn .code{ font-size:12px; }
+    #km-idea::before{ right:-190px; }
   }
+  /* D — impressió: gràfics dins de la seva columna i rombe de km-idea atenuat */
+  @media print{
+    .split > .fig img{ max-width:100%; height:auto; }
+    #km-idea::before{ opacity:.12; }
+  }
+  /* ==== CORRECCIÓ VISUAL S4 · 03/12/2026 · final ==== */
+  /* ==== NOTES HUMBERT S4 · 03/12/2026 (tarda) · inici ====
+     21 ml-funcio: dos exemples en dues files de tres caixes; 31 ml-classif: nota sense linia orfe;
+     39 graf-recomptes: files mes compactes per fer lloc als salts de linia de la nota;
+     br.s4br: salts de linia nomes a pantalla (la impressio queda igual); enllacos. */
+  #gg-temes .finding-body a, .ex-card .t a{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+  #ml-classif .callout .d{ text-wrap:balance; }
+  @media screen and (min-width:761px){
+    #ml-funcio .kpis{ grid-template-columns:repeat(3,1fr); }
+    #graf-recomptes th,#graf-recomptes td{ padding:4px 16px; }
+  }
+  @media print{ #ml-funcio .kpis{ grid-template-columns:repeat(3,1fr); gap:10px; } br.s4br{ display:none; } }
+  /* ==== NOTES HUMBERT S4 · 03/12/2026 (tarda) · final ==== */
 </style>
 </head>
 <body>
@@ -646,7 +677,6 @@ dev.off()              <span class="c"># 4. close it: without this, the file sta
         </tbody>
       </table>
     </div>
-    <div class="callout" style="margin-top:14px"><div class="d">In old materials you will see <span class="mono">qplot()</span>, the quick interface. It is no longer recommended (deprecated since <span class="mono">ggplot2</span> 3.4): here we always use <span class="mono">ggplot()</span>. The examples are no longer <span class="mono">mpg</span> but <span class="mono">cve.nist</span>.</div></div>
   </section>
 
   <section class="slide block-content" id="gg-capa">
@@ -756,7 +786,7 @@ ggplot(top, aes(n, etiqueta)) +
       <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Scales and stats<span class="tag">Transform</span></div><div class="finding-body">Each <i>geom</i> comes with a default <i>stat</i> (<span class="mono">count</span> in <span class="mono">geom_bar</span>, <span class="mono">bin</span> in <span class="mono">geom_histogram</span>). <i>Scales</i> change how it is read: <span class="mono">scale_y_log10()</span>, <span class="mono">scale_fill_manual()</span>, <span class="mono">scale_x_date()</span>.</div></div></div>
       <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Themes<span class="tag">Look</span></div><div class="finding-body">Everything that is not data: <span class="mono">theme_minimal()</span>, <span class="mono">theme(legend.position = "bottom")</span>, <span class="mono">labs()</span> for titles and axes with units.</div></div></div>
       <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Saving it<span class="tag">Output</span></div><div class="finding-body"><span class="mono">ggsave("cvss.png", width = 7, height = 4)</span> saves the last plot. Inside an <span class="mono">.Rmd</span> you do not need it: it goes into the <span class="mono">.html</span>.</div></div></div>
-      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Catalogues and <i>cheat sheet</i><span class="tag">Reference</span></div><div class="finding-body">The “Data visualization with ggplot2” <i>cheat sheet</i> (Posit). And, to choose the plot for your data: <span class="mono">data-to-viz.com</span> and <span class="mono">datavizcatalogue.com</span>.</div></div></div>
+      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Catalogues and <i>cheat sheet</i><span class="tag">Reference</span></div><div class="finding-body">The “Data visualization with ggplot2” <i>cheat sheet</i> (Posit). And, to choose the plot for your data: <a href="https://www.data-to-viz.com/" target="_blank" rel="noopener"><span class="mono">data-to-viz.com</span></a> and <a href="https://datavizcatalogue.com/" target="_blank" rel="noopener"><span class="mono">datavizcatalogue.com</span></a>.</div></div></div>
     </div>
   </section>
 
@@ -767,8 +797,8 @@ ggplot(top, aes(n, etiqueta)) +
     <p class="lede">Per team. You start from the case table of 2b; you do not redo it.</p>
     <div class="ex-grid">
       <div class="ex-card">
-        <div class="t">Brief</div>
-        <p>At least <b>three plots</b> with <span class="mono">ggplot2</span> on <span class="mono">cve.nist</span>: (1) the CVSS of Log4Shell against the global distribution; (2) the CVEs that share CWEs with the case; (3) the timeline of the CVEs with <span class="mono">log4j</span> in the <span class="mono">description</span>. For each plot, one sentence: <b>what you see</b> and <b>what cannot be concluded</b>.</p>
+        <div class="t">Brief · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/04-S4/exercici-3/ENUNCIAT.en.md" target="_blank" rel="noopener">ENUNCIAT.en.md ↗</a></div>
+        <p>At least <b>three plots</b> with <span class="mono">ggplot2</span> on <span class="mono">cve.nist</span>:<br>(1) the CVSS of Log4Shell against the global distribution;<br>(2) the CVEs that share CWEs with the case;<br>(3) the timeline of the CVEs with <span class="mono">log4j</span> in the <span class="mono">description</span>.<br>For each plot, one sentence: <b>what you see</b> and <b>what cannot be concluded</b>.</p>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">Time</div><div class="ex-time">20 min<small>in class, the rest at home</small></div></div>
@@ -807,7 +837,9 @@ ggplot(top, aes(n, etiqueta)) +
       <div class="kpi"><div class="num">$13,441</div><div class="lbl">input</div></div>
       <div class="kpi"><div class="num">MODEL</div><div class="lbl">abstraction</div></div>
       <div class="kpi"><div class="num">5.71</div><div class="lbl">answer (regression)</div></div>
-      <div class="kpi"><div class="num">URL → MODEL → yes</div><div class="lbl">input → answer (classification: <i>phishing</i>)</div></div>
+      <div class="kpi"><div class="num">URL</div><div class="lbl">input</div></div>
+      <div class="kpi"><div class="num">MODEL</div><div class="lbl">abstraction</div></div>
+      <div class="kpi"><div class="num">yes</div><div class="lbl">answer (classification: <i>phishing</i>)</div></div>
     </div>
     <p class="question" style="font-family:var(--font-display);font-weight:600;font-size:clamp(28px,5vw,48px);margin-top:34px">f (input) = answer</p>
   </section>
@@ -1006,10 +1038,10 @@ round(km$centers, 2)
     <div class="kicker">Block 5 · Reading the groups</div>
     <h2>What is in each group: you read the centres</h2>
     <div class="findings">
-      <div class="finding"><div class="finding-idx">3</div><div><div class="finding-title">Total impact (high C, I and A)<span class="tag">68,210 CVEs</span></div><div class="finding-body">This is where <b>the two CVEs of the case</b> are. Median CVSS 8.8.</div></div></div>
       <div class="finding"><div class="finding-idx">1</div><div><div class="finding-title">Denial of service (A only)<span class="tag">26,124 CVEs</span></div><div class="finding-body">You have to read the centres, not the group numbers: the numbering can change with the seed.</div></div></div>
-      <div class="finding"><div class="finding-idx">4</div><div><div class="finding-title">User interaction required, scope changed<span class="tag">30,365 CVEs</span></div><div class="finding-body">Often <i>cross-site scripting</i>: the user clicks.</div></div></div>
       <div class="finding"><div class="finding-idx">2</div><div><div class="finding-title">Information leak (C)<span class="tag">37,974 CVEs</span></div><div class="finding-body">Partial confidentiality; it does not touch integrity or availability.</div></div></div>
+      <div class="finding"><div class="finding-idx">3</div><div><div class="finding-title">Total impact (high C, I and A)<span class="tag">68,210 CVEs</span></div><div class="finding-body">This is where <b>the two CVEs of the case</b> are. Median CVSS 8.8.</div></div></div>
+      <div class="finding"><div class="finding-idx">4</div><div><div class="finding-title">User interaction required, scope changed<span class="tag">30,365 CVEs</span></div><div class="finding-body">Often <i>cross-site scripting</i>: the user clicks.</div></div></div>
     </div>
     <div class="callout" style="margin-top:14px"><div class="d"><b>You choose K.</b> With K = 4 the groups make sense in security terms; with 3 or 7 they would make a different sense. K-means does <b>not</b> tell you how many there are. The data are <b>on the same scale</b> because otherwise <span class="mono">AV</span> (0–3) would weigh more than <span class="mono">AC</span> (0–1).</div></div>
   </section>
@@ -1101,7 +1133,7 @@ net &lt;- build_network(standards = s, as_igraph = TRUE)</pre>
         </tbody>
       </table>
     </div>
-    <div class="callout" style="margin-top:14px"><div class="d"><b><span class="mono">igraph</span> nodes do not carry the identifier in <span class="mono">name</span> but in <span class="mono">label</span></b>: <span class="mono">name</span> is an internal number. A CVE is looked up with <span class="mono">V(net)[label == "CVE-2021-44228"]</span>. Edges: <b>22</b> CVE → CWE, <b>14</b> CVE → CPE, <b>1,212</b> CWE → CAPEC, <b>271</b> CAPEC → ATT&amp;CK.</div></div>
+    <div class="callout" style="margin-top:14px"><div class="d"><b><span class="mono">igraph</span> nodes do not carry the identifier in <span class="mono">name</span> but in <span class="mono">label</span></b>: <span class="mono">name</span> is an internal number. <br class="s4br">A CVE is looked up with <span class="mono">V(net)[label == "CVE-2021-44228"]</span>. <br class="s4br">Edges: <b>22</b> CVE → CWE, <b>14</b> CVE → CPE, <b>1,212</b> CWE → CAPEC, <b>271</b> CAPEC → ATT&amp;CK.</div></div>
   </section>
 
   <section class="slide block-content" id="graf-igraph">
@@ -1121,7 +1153,7 @@ p &lt;- shortest_paths(net, from = cas, to = tec[which.min(d)], mode = "out")$vp
 V(net)$label[p]
 <span class="c"># "CVE-2021-44228" "CWE-20" "CAPEC-13" "T1574.007"</span>
 V(net)$title[tec[which.min(d)]]             <span class="c"># "Path Interception by PATH Environment Variable"</span></pre>
-    <div class="callout" style="margin-top:14px"><div class="d"><b>The shortest path is not the most meaningful one:</b> CWE-20 is a very broad category. And the control CVE, <span class="mono">CVE-2017-5645</span> (CWE-502 only), reaches no technique in fewer than <b>5</b> steps, and it does so through the CWE hierarchy (<span class="mono">CWE-502 → CWE-913 → CWE-664</span>), not through the attack pattern that describes it. That the graph “gets there” does not mean the answer is good.</div></div>
+    <div class="callout" style="margin-top:14px"><div class="d"><b>The shortest path is not the most meaningful one:</b> CWE-20 is a very broad category. <br class="s4br">And the control CVE, <span class="mono">CVE-2017-5645</span> (CWE-502 only), reaches no technique in fewer than <b>5</b> steps, and it does so through the CWE hierarchy (<span class="mono">CWE-502 → CWE-913 → CWE-664</span>), not through the attack pattern that describes it. <br class="s4br">That the graph “gets there” does not mean the answer is good.</div></div>
   </section>
 
   <section class="slide block-exercise" id="pont">
@@ -1130,8 +1162,8 @@ V(net)$title[tec[which.min(d)]]             <span class="c"># "Path Interception
     <p class="lede">Per team, during the week of 7/12. Submission: <b>Wednesday 09/12, 23:59</b>. Brief and template in <span class="mono">04-S4/pont/</span>.</p>
     <div class="ex-grid">
       <div class="ex-card">
-        <div class="t">Step 0 · and then</div>
-        <p><b>Step 0:</b> build the case’s <span class="mono">standards</span> list (CVEs and CPEs filtered, the other tables complete). The default <span class="mono">build_network()</span> is not used. <b>Then:</b> (a) the subgraph of the case, (b) the list of CWEs, CAPECs and techniques found, (c) the <b>5 questions</b> below, <b>answered with the graph only</b>, and for each one <b>whether the graph gets there or not</b>. For <span class="mono">CVE-2021-44228</span> and <span class="mono">CVE-2017-5645</span>.</p>
+        <div class="t">Step 0 · and then · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/04-S4/pont/ENUNCIAT.en.md" target="_blank" rel="noopener">ENUNCIAT.en.md ↗</a></div>
+        <p><b>Step 0:</b> build the case’s <span class="mono">standards</span> list (CVEs and CPEs filtered, the other tables complete). The default <span class="mono">build_network()</span> is not used.<br><b>Then:</b><br>(a) the subgraph of the case,<br>(b) the list of CWEs, CAPECs and techniques found,<br>(c) the <b>5 questions</b> below, <b>answered with the graph only</b>, and for each one <b>whether the graph gets there or not</b>.<br>For <span class="mono">CVE-2021-44228</span> and <span class="mono">CVE-2017-5645</span>.</p>
       </div>
       <div class="ex-side">
         <div class="ex-card"><div class="t">The 5 questions</div><p>1. Which CWEs does the CVE have?<br>2. Which attack patterns (CAPEC) demonstrate those CWEs?<br>3. Which ATT&amp;CK techniques implement those patterns?<br>4. Which products or platforms (CPE) are affected?<br>5. Which mitigations or defences are linked?</p></div>
