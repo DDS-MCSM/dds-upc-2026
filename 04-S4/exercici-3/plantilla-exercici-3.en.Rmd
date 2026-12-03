@@ -1,0 +1,97 @@
+---
+title: "Exercise 3 — Visual exploration of the case"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Team name"
+  sessio: "S4-E3"
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Global options: code is shown, warnings and messages are hidden.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(mitre)
+library(tidyverse)
+```
+
+<!-- Exercise 3 template (plantilla-exercici-3.en.Rmd), built from templates/dds-template.en.Rmd.
+     Chunks marked `eval = FALSE` are yours: write the code and remove `eval = FALSE`.
+     Replace every text in italics with your own content and delete the comments.
+     The full brief is in ENUNCIAT.en.md. -->
+
+## Goal
+
+*One sentence: what this report looks at and for whom.*
+
+## Input — the case (from exercise 2b)
+
+*Paste here the `cas` and `plataformes` chunks from your exercise 2b, as they are. Do not rebuild the table.*
+
+```{r cas, eval = FALSE}
+# The `cas` chunk from 2b: cve.nist filtered to CVE-2021-44228 and CVE-2017-5645.
+```
+
+```{r plataformes, eval = FALSE}
+# The `plataformes` chunk from 2b: count of apache:log4j entries with str_count().
+```
+
+## Plot 1 — The CVSS of Log4Shell against the global distribution
+
+*Hint: one quantitative variable. Drop the `NA` values before plotting and say how many there are. Mark where the two CVEs of the case fall.*
+
+```{r grafic1, eval = FALSE}
+# Distribution of cvss3.score for all scored CVEs, with the two CVEs of the case marked.
+# Title and axes with units.
+```
+
+**What you see:** *one sentence. How many CVEs have exactly the score of Log4Shell? What % have 9.0 or more? Figures with inline code.*
+
+**What cannot be concluded:** *one sentence.*
+
+## Plot 2 — The CVEs that share CWEs with the case
+
+*Hint: `problem.type` is a string. Turn it into one row per CVE–CWE pair (the regular expression from 2b and `tidyr::unnest_longer()`) before grouping.*
+
+```{r grafic2, eval = FALSE}
+# CVSS score of the CVEs of each Log4Shell CWE, with the two CVEs of the case highlighted.
+```
+
+**What you see:** *one sentence. How many CVEs share at least one CWE with Log4Shell? How many share all three?*
+
+**What cannot be concluded:** *one sentence.*
+
+## Plot 3 — The timeline of the CVEs that mention `log4j`
+
+*Hint: filter `description` with `grepl("log4j", description, ignore.case = TRUE)`. The date, in UTC.*
+
+```{r grafic3, eval = FALSE}
+# CVEs with log4j in the description, by publication date; score on the Y axis; the two CVEs of the case labelled.
+```
+
+**What you see:** *one sentence. How many CVEs mention `log4j`? How many were published between December 2021 and January 2022?*
+
+**What cannot be concluded:** *one sentence. Are they all there because they affect Log4j?*
+
+## Plot 4 (optional)
+
+*If you make a fourth one, here. Otherwise delete this section.*
+
+## One open question
+
+*One question that the plot that surprised you most leaves open.*
+
+## Limitations
+
+*What these data do not cover (data as of 18/04/2025) and what you could not check.*
+
+## Provenance
+
+```{r procedencia}
+sessionInfo()
+```

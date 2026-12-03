@@ -1,0 +1,97 @@
+---
+title: "Exercici 3 — Exploració visual del cas"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nom de l'equip"
+  sessio: "S4-E3"
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opcions globals: es mostra el codi, s'amaguen avisos i missatges.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(mitre)
+library(tidyverse)
+```
+
+<!-- Plantilla de l'exercici 3 (plantilla-exercici-3.Rmd), feta a partir de templates/dds-template.Rmd.
+     Els chunks marcats `eval = FALSE` són teus: escriu-hi el codi i treu `eval = FALSE`.
+     Substitueix cada text en cursiva pel teu contingut i esborra els comentaris.
+     L'enunciat complet és a ENUNCIAT.md. -->
+
+## Objectiu
+
+*Una frase: què mira aquest informe i per a qui.*
+
+## Entrada — el cas (de l'exercici 2b)
+
+*Enganxa aquí els chunks `cas` i `plataformes` del teu exercici 2b, tal com els tens. No refacis la taula.*
+
+```{r cas, eval = FALSE}
+# El chunk `cas` del 2b: cve.nist filtrat a CVE-2021-44228 i CVE-2017-5645.
+```
+
+```{r plataformes, eval = FALSE}
+# El chunk `plataformes` del 2b: recompte d'entrades apache:log4j amb str_count().
+```
+
+## Gràfic 1 — El CVSS de Log4Shell contra la distribució global
+
+*Pista: una variable quantitativa. Treu els `NA` abans de dibuixar i digues quants són. Marca el lloc dels dos CVE del cas.*
+
+```{r grafic1, eval = FALSE}
+# Distribució de cvss3.score de tots els CVE amb nota, amb els dos CVE del cas marcats.
+# Títol i eixos amb unitats.
+```
+
+**Què es veu:** *una frase. Quants CVE tenen exactament la nota de Log4Shell? Quin % en té 9,0 o més? Les xifres, amb codi en línia.*
+
+**Què no es pot concloure:** *una frase.*
+
+## Gràfic 2 — Els CVE que comparteixen CWE amb el cas
+
+*Pista: `problem.type` és una cadena. Passa-la a una fila per parella CVE–CWE (l'expressió regular del 2b i `tidyr::unnest_longer()`) abans d'agrupar.*
+
+```{r grafic2, eval = FALSE}
+# Nota CVSS dels CVE de cada CWE de Log4Shell, amb els dos CVE del cas ressaltats.
+```
+
+**Què es veu:** *una frase. Quants CVE comparteixen almenys un CWE amb Log4Shell? Quants els tres?*
+
+**Què no es pot concloure:** *una frase.*
+
+## Gràfic 3 — La línia temporal dels CVE que parlen de `log4j`
+
+*Pista: filtra `description` amb `grepl("log4j", description, ignore.case = TRUE)`. La data, en UTC.*
+
+```{r grafic3, eval = FALSE}
+# CVE amb log4j a la descripció, per data de publicació; la nota a l'eix Y; els dos CVE del cas etiquetats.
+```
+
+**Què es veu:** *una frase. Quants CVE mencionen `log4j`? Quants es publiquen entre desembre de 2021 i gener de 2022?*
+
+**Què no es pot concloure:** *una frase. Hi són tots perquè afecten Log4j?*
+
+## Gràfic 4 (opcional)
+
+*Si en fas un quart, aquí. Si no, esborra aquesta secció.*
+
+## Una pregunta oberta
+
+*Una pregunta que el gràfic que més t'ha sorprès et deixi oberta.*
+
+## Limitacions
+
+*Què no cobreixen aquestes dades (data de les dades: 18/04/2025) i què no has pogut comprovar.*
+
+## Procedència
+
+```{r procedencia}
+sessionInfo()
+```

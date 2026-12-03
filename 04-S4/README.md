@@ -6,6 +6,7 @@ Dijous 03/12/2026 · Docent: Humbert
 |---|---|
 | [`deck/S4-deck.html`](deck/S4-deck.html) | Presentació de la sessió |
 | [`exercici-3/ENUNCIAT.md`](exercici-3/ENUNCIAT.md) | Exercici 3: exploració visual del cas |
+| [`exercici-3/plantilla-exercici-3.Rmd`](exercici-3/plantilla-exercici-3.Rmd) | Plantilla de l'exercici 3, amb les seccions i els chunks buits |
 | [`pont/ENUNCIAT.md`](pont/ENUNCIAT.md) | **Exercici-pont S4 → S5** (per equip; lliurament dimecres 09/12, 23:59) |
 | [`pont/plantilla-pont.Rmd`](pont/plantilla-pont.Rmd) | Plantilla del pont, amb el Pas 0 ja escrit |
 
@@ -19,6 +20,7 @@ Lliurament de l'exercici 3 i del pont: dimecres 09/12/2026, 23:59 (Pràctica 1),
 |---|---|
 | [`deck/S4-deck.en.html`](deck/S4-deck.en.html) | Session slides |
 | [`exercici-3/ENUNCIAT.en.md`](exercici-3/ENUNCIAT.en.md) | Exercise 3: visual exploration of the case |
+| [`exercici-3/plantilla-exercici-3.en.Rmd`](exercici-3/plantilla-exercici-3.en.Rmd) | Exercise 3 template, with the sections and empty chunks |
 | [`pont/ENUNCIAT.en.md`](pont/ENUNCIAT.en.md) | **Bridge exercise S4 → S5** (per team; submission Wednesday 09/12, 23:59) |
 | [`pont/plantilla-pont.en.Rmd`](pont/plantilla-pont.en.Rmd) | Bridge exercise template, with Step 0 already written |
 
@@ -32,6 +34,7 @@ Submission of exercise 3 and of the bridge exercise: Wednesday 09/12/2026, 23:59
 |---|---|
 | [`deck/S4-deck.es.html`](deck/S4-deck.es.html) | Presentación de la sesión |
 | [`exercici-3/ENUNCIAT.es.md`](exercici-3/ENUNCIAT.es.md) | Ejercicio 3: exploración visual del caso |
+| [`exercici-3/plantilla-exercici-3.es.Rmd`](exercici-3/plantilla-exercici-3.es.Rmd) | Plantilla del ejercicio 3, con las secciones y los chunks vacíos |
 | [`pont/ENUNCIAT.es.md`](pont/ENUNCIAT.es.md) | **Ejercicio-puente S4 → S5** (por equipo; entrega miércoles 09/12, 23:59) |
 | [`pont/plantilla-pont.es.Rmd`](pont/plantilla-pont.es.Rmd) | Plantilla del puente, con el Paso 0 ya escrito |
 
