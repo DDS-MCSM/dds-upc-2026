@@ -34,8 +34,8 @@ Entre S4 i S5 hi ha un exercici-pont (festiu 07–08/12, lliurament el 09/12).
 2. Abans del primer *commit*, copia [`templates/personal-repo.gitignore`](templates/personal-repo.gitignore) al teu repositori amb el nom `.gitignore`: evita que hi pugis inventaris o resultats per error.
 3. Escriu l'anàlisi al `.Rmd` i genera'n l'`.html` (*Knit*).
 4. Puja al repositori el **`.Rmd` i l'`.html`**, amb un *commit* amb missatge clar.
-5. El repositori és **privat**: afegeix-hi el docent (`motherhack3r`) com a col·laborador.
-6. Envia l'enllaç al *commit* per correu al docent (l'adreça del correu de benvinguda), amb l'assumpte `[DDS] S<sessió>-E<exercici> Nom Cognom`; per exemple, `[DDS] S2-E1 Nom Cognom`. Als exercicis d'equip, el nom de l'equip.
+5. El repositori és **privat**: afegeix-hi el docent com a col·laborador, amb l'usuari de GitHub `humbertcostas` (*Settings > Collaborators > Add people*).
+6. Envia l'enllaç al *commit* al docent amb un missatge del campus (My_Tech_Space > Missatges), amb l'assumpte `[DDS] S<sessió>-E<exercici> Nom Cognom`; per exemple, `[DDS] S2-E1 Nom Cognom`. Als exercicis d'equip, el nom de l'equip.
 
 Els exercicis **individuals** van al teu repositori personal. Els **d'equip** (des de la S3) van al repositori d'un dels membres, que hi afegeix la resta de l'equip i el docent: és «el repo de l'equip».
 

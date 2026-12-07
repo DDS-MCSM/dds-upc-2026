@@ -86,5 +86,5 @@ Before submitting, check that your report meets them:
 ## Submission and assessment
 
 - **Deadline:** Wednesday 02/12/2026, 23:59.
-- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent by email with the subject `[DDS] S2-E1 Name Surname`).
+- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent as a campus message (My_Tech_Space > Missatges) with the subject `[DDS] S2-E1 Name Surname`).
 - **Assessment:** this exercise is 20 % of **Practical 1**, which is worth 20 % of the course. Practical 1 is made up of exercise 1 (S2, 20 %), exercise 2 (S3, 30 %), exercise 3 (S4, 20 %) and the bridge exercise (30 %).

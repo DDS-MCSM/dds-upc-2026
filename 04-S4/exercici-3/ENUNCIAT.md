@@ -73,7 +73,7 @@ Una frase per gràfic, en dues parts: **què es veu** i **què no es pot conclou
 ## Lliurament i avaluació
 
 - **Data límit:** dimecres 09/12/2026 (el mateix dia que el pont), 23:59.
-- **Com:** segueix «Com es lliura cada exercici» del README del repositori d'alumnes (repo privat, docent com a col·laborador, enllaç al *commit* per correu amb l'assumpte `[DDS] S4-E3 Nom de l'equip`).
+- **Com:** segueix «Com es lliura cada exercici» del README del repositori d'alumnes (repo privat, docent com a col·laborador, enllaç al *commit* per missatge del campus (My_Tech_Space > Missatges) amb l'assumpte `[DDS] S4-E3 Nom de l'equip`).
 - **Avaluació:** aquest exercici és el 20 % de la **Pràctica 1**, que val el 20 % de l'assignatura. La Pràctica 1 la formen l'exercici 1 (S2, 20 %), l'exercici 2 (S3, 30 %), l'exercici 3 (S4, 20 %) i l'exercici-pont (30 %).
 
 Aquest lliurable continua el 2b i prepara el pont.

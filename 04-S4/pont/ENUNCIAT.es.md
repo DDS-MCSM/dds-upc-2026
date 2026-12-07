@@ -134,7 +134,7 @@ No vale responder «no» porque el código no ha dado nada sin mirar por qué.
 ## Entrega y evaluación
 
 - **Fecha límite:** miércoles 09/12/2026, 23:59.
-- **Cómo:** sigue «Com es lliura cada exercici» del README del repositorio de alumnos (el README está en catalán; en resumen: repo privado, el docente como colaborador y el enlace al *commit* por correo con el asunto `[DDS] S4-PONT Nombre del equipo`).
+- **Cómo:** sigue «Com es lliura cada exercici» del README del repositorio de alumnos (el README está en catalán; en resumen: repo privado, el docente como colaborador y el enlace al *commit* por mensaje del campus (My_Tech_Space > Missatges) con el asunto `[DDS] S4-PONT Nombre del equipo`).
 - **Evaluación:** este ejercicio es el 30 % de la **Práctica 1**, que vale el 20 % de la asignatura. La Práctica 1 la forman el ejercicio 1 (S2, 20 %), el ejercicio 2 (S3, 30 %), el ejercicio 3 (S4, 20 %) y el ejercicio-puente (30 %).
 
 El ejercicio 3 (S4) lo prepara; el ejercicio 1 de la S5 lo retoma.

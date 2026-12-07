@@ -115,7 +115,7 @@ The deliverable **does not include** the raw titles of the inventory, the JSON, 
 ## Submission and assessment
 
 - **Deadline:** Sunday 06/12/2026, 23:59.
-- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent by email with the subject `[DDS] S3-E2 Name Surname` for 2a and `[DDS] S3-E2 Team name` for 2b).
+- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent as a campus message (My_Tech_Space > Missatges) with the subject `[DDS] S3-E2 Name Surname` for 2a and `[DDS] S3-E2 Team name` for 2b).
 - **Assessment:** this exercise is 30 % of **Practical 1**, which is worth 20 % of the course. Practical 1 is made up of exercise 1 (S2, 20 %), exercise 2 (S3, 30 %), exercise 3 (S4, 20 %) and the bridge exercise (30 %).
 
 This deliverable is the input for S4 and for the bridge exercise.

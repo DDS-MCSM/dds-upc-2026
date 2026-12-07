@@ -73,7 +73,7 @@ One sentence per plot, in two parts: **what you see** and **what cannot be concl
 ## Submission and assessment
 
 - **Deadline:** Wednesday 09/12/2026 (the same day as the bridge exercise), 23:59.
-- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent by email with the subject `[DDS] S4-E3 Team name`).
+- **How:** follow “Com es lliura cada exercici” in the README of the student repository (the README is in Catalan; in short: private repo, the lecturer as a collaborator, and the link to the *commit* sent as a campus message (My_Tech_Space > Missatges) with the subject `[DDS] S4-E3 Team name`).
 - **Assessment:** this exercise is 20 % of **Practical 1**, which is worth 20 % of the course. Practical 1 is made up of exercise 1 (S2, 20 %), exercise 2 (S3, 30 %), exercise 3 (S4, 20 %) and the bridge exercise (30 %).
 
 This deliverable continues 2b and prepares the bridge exercise.

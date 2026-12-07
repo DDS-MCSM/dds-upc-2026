@@ -115,7 +115,7 @@ El entregable **no incluye** los títulos crudos del inventario, ni el JSON, ni 
 ## Entrega y evaluación
 
 - **Fecha límite:** domingo 06/12/2026, 23:59.
-- **Cómo:** sigue «Com es lliura cada exercici» del README del repositorio de alumnos (el README está en catalán; en resumen: repo privado, el docente como colaborador y el enlace al *commit* por correo con el asunto `[DDS] S3-E2 Nombre Apellido` para el 2a y `[DDS] S3-E2 Nombre del equipo` para el 2b).
+- **Cómo:** sigue «Com es lliura cada exercici» del README del repositorio de alumnos (el README está en catalán; en resumen: repo privado, el docente como colaborador y el enlace al *commit* por mensaje del campus (My_Tech_Space > Missatges) con el asunto `[DDS] S3-E2 Nombre Apellido` para el 2a y `[DDS] S3-E2 Nombre del equipo` para el 2b).
 - **Evaluación:** este ejercicio es el 30 % de la **Práctica 1**, que vale el 20 % de la asignatura. La Práctica 1 la forman el ejercicio 1 (S2, 20 %), el ejercicio 2 (S3, 30 %), el ejercicio 3 (S4, 20 %) y el ejercicio-puente (30 %).
 
 Este entregable es la entrada de la S4 y del puente.
