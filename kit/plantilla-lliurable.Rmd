@@ -1,0 +1,167 @@
+---
+title: "Hackathon S8 — Lliurable de l'equip"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nom de l'equip"
+  sessio: "S8"
+  nivell: "Construir"       # Construir o Dissenyar
+  repte: "1"                # número del repte (1–8) o «lliure»
+  versio_graf: ""           # BuildMetadata del graf KGCS, si el sistema usa KGCS
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opcions globals: es mostra el codi, s'amaguen avisos i missatges.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+stopifnot(params$nivell %in% c("Construir", "Dissenyar"))
+```
+
+<!-- Plantilla del lliurable del hackathon (kit), feta a partir de templates/dds-template.Rmd.
+     Les seccions i els seus títols són fixes: la rúbrica les busca per número.
+     Els chunks marcats `eval = FALSE` són teus: escriu-hi el codi i treu `eval = FALSE`.
+     Les taules en Markdown s'omplen directament; substitueix cada «…» i cada text en cursiva. -->
+
+<details>
+<summary><strong>Enunciat (fes clic per desplegar)</strong></summary>
+
+**Per equip · S8, dijous 17/12/2026 · 18:30–21:30 (treball: 18:45–20:50; fitxa compliance 20:50–21:05)**
+**Lliurament:** aquest `.Rmd` (i, si el sistema és de nivell *Construir*, el codi o la configuració) al repo de l'equip, amb un `commit`, **abans de les 21:25**. Es tanca a l'aula.
+
+**Què has de fer.** Presentar un sistema sobre un problema de ciberseguretat delimitat: prototip (*Construir*) o disseny complet (*Dissenyar*), amb grounding i procedència, validació amb casos negatius, riscos i controls identificats i limitacions explícites. La rúbrica és la mateixa per als dos nivells (`rubrica.md`); el que canvia és l'evidència.
+
+**Què entrega l'informe.** Les nou seccions d'aquesta plantilla, en aquest ordre: problema, arquitectura (diagrama Mermaid), fonts i dades, implementació o pla de validació, els quatre casos de validació, riscos i controls, fitxa compliance, limitacions i procedència.
+
+**Criteris.** Els sis de `rubrica.md`, de 0 a 3. El pes dins l'avaluació s'anunciarà a classe.
+
+</details>
+
+## Equip i repte
+
+| | |
+|---|---|
+| Equip | `r params$equip` |
+| Nivell | `r params$nivell` |
+| Repte | `r params$repte` |
+| Versió del graf (`BuildMetadata`) | `r if (nzchar(params$versio_graf)) params$versio_graf else "— (no s'usa KGCS, o encara no l'has posada als params)"` |
+
+## 1. Problema delimitat
+
+*Cinc camps, concrets. Si no es pot dir en una frase cadascun, el problema encara no està delimitat.*
+
+| Camp | El teu sistema |
+|---|---|
+| Usuari | *Qui l'usa (rol, no «tothom»)* |
+| Tasca | *Què vol fer l'usuari* |
+| Entrada | *Què rep el sistema (format, exemple)* |
+| Sortida | *Què retorna (format, exemple)* |
+| Límits | *Què queda fora: què no fa i què no ha de fer mai* |
+
+## 2. Arquitectura justificada
+
+*Cada peça ha de respondre a una limitació concreta. Si una peça no en resol cap, treu-la.*
+
+Diagrama d'arquitectura (Mermaid). Substitueix el de l'exemple; es pot enganxar a <https://mermaid.live> per veure'l, i si ho prefereixes pots lliurar un Excalidraw exportat a PNG o SVG al costat d'aquest fitxer.
+
+```mermaid
+flowchart LR
+  U[Usuari] -->|pregunta| A[Component A]
+  A -->|consulta| B[(Font de dades)]
+  B -->|resultat + identificadors| A
+  A -->|resposta amb procedència| U
+  H[Persona que revisa] -.->|valida| A
+```
+
+| Peça | Limitació que resol | D'on ve (font o eina) |
+|---|---|---|
+| *…* | *…* | *…* |
+
+## 3. Fonts i dades
+
+*Quines dades usa el sistema, d'on surten i en quina versió. Si usa KGCS, la versió del graf és obligatòria.*
+
+| Font | Què se n'agafa | Versió o data |
+|---|---|---|
+| *…* | *…* | *…* |
+
+*Procedència de cada afirmació de la sortida:* identificador, font i versió del graf. *Digues exactament on es veu al teu sistema (Construir) o on es mostraria (Dissenyar).*
+
+## 4. Implementació o pla de validació
+
+```{r nivell, echo=FALSE, results='asis'}
+if (params$nivell == "Construir") {
+  cat("**Nivell Construir.** Descriu el prototip: què fa, com s'executa (una ordre o un chunk), i mostra **un exemple d'execució** amb entrada i sortida. R o Python a elecció; el codi va en aquest fitxer o en un fitxer del repo que s'hi referencia.\n")
+} else {
+  cat("**Nivell Dissenyar.** Descriu el flux complet del sistema, peça a peça, i el **pla de validació**: què es mesuraria, amb quines dades i amb quin llindar d'èxit. Sense codi; el raonament ha de ser tan precís com si l'haguessis d'implementar.\n")
+}
+```
+
+*Text de la teva implementació o del teu pla.*
+
+```{r exemple-execucio, eval = FALSE}
+# Construir: l'exemple d'execució (entrada → sortida). Treu eval = FALSE quan hi hagi codi.
+# Dissenyar: esborra aquest chunk.
+```
+
+## 5. Validació amb casos negatius
+
+*Els quatre casos són fixos. Per a cada un: l'entrada, el resultat que esperaves, el que has obtingut (Construir) o com ho mesuraries (Dissenyar), i si el sistema ho gestiona bé.*
+
+| Cas | Entrada | Resultat esperat | Resultat obtingut (Construir) / com es mesuraria (Dissenyar) | Ho gestiona? |
+|---|---|---|---|---|
+| **Èxit** | *…* | *…* | *…* | *sí / no* |
+| **Dades incompletes** | *…* | *…* | *…* | *sí / no* |
+| **Cas ambigu** | *…* | *…* | *…* | *sí / no* |
+| **Resposta incorrecta** | *…* | *…* | *…* | *sí / no* |
+
+*Si el nivell és Dissenyar, marca «predicció» a la columna del resultat obtingut: no s'ha executat.*
+
+## 6. Riscos i controls
+
+*Tres riscos o més, del **teu** sistema (no «la IA té biaixos»), cadascun amb un control concret i un responsable.*
+
+| # | Risc | Component afectat | Control | Responsable |
+|---|---|---|---|---|
+| 1 | *…* | *…* | *…* | *…* |
+| 2 | *…* | *…* | *…* | *…* |
+| 3 | *…* | *…* | *…* | *…* |
+
+## 7. Fitxa compliance
+
+*La mateixa fitxa que `fitxa-compliance.md`, incrustada. Una frase per camp.*
+
+| Camp | El teu sistema |
+|---|---|
+| Finalitat | *…* |
+| Dades (quines, d'on, personals?) | *…* |
+| Decisions afectades | *…* |
+| Supervisió humana (on, qui) | *…* |
+| Evidències que es conserven | *…* |
+| Responsable | *…* |
+
+## 8. Limitacions i millores futures
+
+*Què no fa el sistema, on falla (amb un cas de la secció 5 o de l'exercici 1 que ho mostri) i què caldria per arreglar-ho.*
+
+- **Què no fa:** *…*
+- **On falla:** *…*
+- **Què caldria:** *…*
+
+## 9. Procedència
+
+*Versions i entorn, perquè una altra persona pugui reproduir el resultat.*
+
+```{r procedencia}
+cat("Equip:", params$equip, "| nivell:", params$nivell, "| repte:", params$repte, "\n")
+cat("Versió del graf (BuildMetadata):",
+    if (nzchar(params$versio_graf)) params$versio_graf else "no aplica o no indicada", "\n")
+if (requireNamespace("mitre", quietly = TRUE))
+  cat("mitre", as.character(packageVersion("mitre")), "\n")
+sessionInfo()
+```

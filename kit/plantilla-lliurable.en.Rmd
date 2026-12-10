@@ -1,0 +1,167 @@
+---
+title: "Hackathon S8: Team deliverable"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Team name"
+  sessio: "S8"
+  nivell: "Construir"       # Construir (build) or Dissenyar (design)
+  repte: "1"                # challenge number (1–8) or "lliure" (free choice)
+  versio_graf: ""           # BuildMetadata of the KGCS graph, if the system uses KGCS
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Global options: the code is shown, warnings and messages are hidden.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+stopifnot(params$nivell %in% c("Construir", "Dissenyar"))
+```
+
+<!-- Template for the hackathon deliverable (kit), built from templates/dds-template.Rmd.
+     The sections and their titles are fixed: the rubric looks them up by number.
+     The chunks marked `eval = FALSE` are yours: write your code in them and remove `eval = FALSE`.
+     The Markdown tables are filled in directly; replace every "…" and every italic text. -->
+
+<details>
+<summary><strong>Brief (click to expand)</strong></summary>
+
+**By team · S8, Thursday 17/12/2026 · 18:30–21:30 (work: 18:45–20:50; compliance sheet 20:50–21:05)**
+**Deliverable:** this `.Rmd` (and, if the system is *Construir* (build) level, the code or configuration) in the team repo, with a `commit`, **before 21:25**. It closes in class.
+
+**What you have to do.** Present a system for a bounded cybersecurity problem: a prototype (*Construir*, build) or a full design (*Dissenyar*, design), with grounding and provenance, validation with negative cases, identified risks and controls, and explicit limitations. The rubric is the same for both levels (`rubrica.md`); what changes is the evidence.
+
+**What the report delivers.** The nine sections of this template, in this order: problem, architecture (Mermaid diagram), sources and data, implementation or validation plan, the four validation cases, risks and controls, compliance sheet, limitations and provenance.
+
+**Criteria.** The six in `rubrica.md`, from 0 to 3. The weight within the assessment will be announced in class.
+
+</details>
+
+## Team and challenge
+
+| | |
+|---|---|
+| Team | `r params$equip` |
+| Level | `r params$nivell` |
+| Challenge | `r params$repte` |
+| Graph version (`BuildMetadata`) | `r if (nzchar(params$versio_graf)) params$versio_graf else "n/a (KGCS is not used, or you have not put it in the params yet)"` |
+
+## 1. Bounded problem
+
+*Five fields, concrete. If each cannot be said in one sentence, the problem is not bounded yet.*
+
+| Field | Your system |
+|---|---|
+| User | *Who uses it (a role, not “everyone”)* |
+| Task | *What the user wants to do* |
+| Input | *What the system receives (format, example)* |
+| Output | *What it returns (format, example)* |
+| Limits | *What is left out: what it does not do and must never do* |
+
+## 2. Justified architecture
+
+*Every piece must answer a concrete limitation. If a piece solves none, remove it.*
+
+Architecture diagram (Mermaid). Replace the example one; you can paste it into <https://mermaid.live> to see it, and if you prefer you can deliver an Excalidraw exported to PNG or SVG next to this file.
+
+```mermaid
+flowchart LR
+  U[User] -->|question| A[Component A]
+  A -->|query| B[(Data source)]
+  B -->|result + identifiers| A
+  A -->|answer with provenance| U
+  H[Reviewer] -.->|validates| A
+```
+
+| Piece | Limitation it solves | Where it comes from (source or tool) |
+|---|---|---|
+| *…* | *…* | *…* |
+
+## 3. Sources and data
+
+*Which data the system uses, where it comes from and in which version. If it uses KGCS, the graph version is required.*
+
+| Source | What is taken from it | Version or date |
+|---|---|---|
+| *…* | *…* | *…* |
+
+*Provenance of every claim in the output:* identifier, source and graph version. *Say exactly where it is visible in your system (Construir) or where it would be shown (Dissenyar).*
+
+## 4. Implementation or validation plan
+
+```{r nivell, echo=FALSE, results='asis'}
+if (params$nivell == "Construir") {
+  cat("**Construir level (build).** Describe the prototype: what it does, how it runs (one command or one chunk), and show **one example run** with input and output. R or Python, your choice; the code goes in this file or in a file of the repo that it references.\n")
+} else {
+  cat("**Dissenyar level (design).** Describe the full flow of the system, piece by piece, and the **validation plan**: what would be measured, with which data and with which success threshold. No code; the reasoning must be as precise as if you had to implement it.\n")
+}
+```
+
+*Text of your implementation or your plan.*
+
+```{r exemple-execucio, eval = FALSE}
+# Construir: the example run (input → output). Remove eval = FALSE when there is code.
+# Dissenyar: delete this chunk.
+```
+
+## 5. Validation with negative cases
+
+*The four cases are fixed. For each one: the input, the result you expected, what you got (Construir) or how you would measure it (Dissenyar), and whether the system handles it well.*
+
+| Case | Input | Expected result | Actual result (Construir) / how it would be measured (Dissenyar) | Handles it? |
+|---|---|---|---|---|
+| **Success** | *…* | *…* | *…* | *yes / no* |
+| **Incomplete data** | *…* | *…* | *…* | *yes / no* |
+| **Ambiguous case** | *…* | *…* | *…* | *yes / no* |
+| **Wrong answer** | *…* | *…* | *…* | *yes / no* |
+
+*If the level is Dissenyar, mark “prediction” in the actual result column: it has not been run.*
+
+## 6. Risks and controls
+
+*Three risks or more, from **your** system (not “AI has biases”), each with a concrete control and an owner.*
+
+| # | Risk | Affected component | Control | Owner |
+|---|---|---|---|---|
+| 1 | *…* | *…* | *…* | *…* |
+| 2 | *…* | *…* | *…* | *…* |
+| 3 | *…* | *…* | *…* | *…* |
+
+## 7. Compliance sheet
+
+*The same sheet as `fitxa-compliance.en.md`, embedded. One sentence per field.*
+
+| Field | Your system |
+|---|---|
+| Purpose | *…* |
+| Data (which, from where, personal?) | *…* |
+| Decisions affected | *…* |
+| Human oversight (where, who) | *…* |
+| Evidence kept | *…* |
+| Responsible | *…* |
+
+## 8. Limitations and future improvements
+
+*What the system does not do, where it fails (with a case from section 5 or from exercise 1 that shows it) and what would be needed to fix it.*
+
+- **What it does not do:** *…*
+- **Where it fails:** *…*
+- **What would be needed:** *…*
+
+## 9. Provenance
+
+*Versions and environment, so someone else can reproduce the result.*
+
+```{r procedencia}
+cat("Team:", params$equip, "| level:", params$nivell, "| challenge:", params$repte, "\n")
+cat("Graph version (BuildMetadata):",
+    if (nzchar(params$versio_graf)) params$versio_graf else "not applicable or not given", "\n")
+if (requireNamespace("mitre", quietly = TRUE))
+  cat("mitre", as.character(packageVersion("mitre")), "\n")
+sessionInfo()
+```

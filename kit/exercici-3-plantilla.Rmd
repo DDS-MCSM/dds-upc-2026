@@ -1,0 +1,208 @@
+---
+title: "Exercici 3 (S7) — Amb i sense grounding"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nom de l'equip"
+  sessio: "S7"
+  versio_graf: ""                 # BuildMetadata del graf KGCS (obligatori: es mostra al graf)
+  acces: "MCP"                    # MCP, Neo4j Browser o dump local
+  pont: "taula_pont.csv"          # taula del pont (CSV)
+  ex1: "taula-errors.csv"         # taula d'errors de l'exercici 1 (CSV)
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opcions globals: es mostra el codi, s'amaguen avisos i missatges.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+LOG4SHELL <- "CVE-2021-44228"
+CONTROL   <- "CVE-2017-5645"
+```
+
+<!-- Plantilla de l'exercici 3 (kit), feta a partir de templates/dds-template.Rmd.
+     Els chunks marcats `eval = FALSE` són teus: escriu-hi el codi i treu `eval = FALSE`.
+     L'informe teixeix sol encara que no hi hagi dades: els apartats d'anàlisi s'activen quan existeix `kgcs`. -->
+
+<details>
+<summary><strong>Enunciat (fes clic per desplegar)</strong></summary>
+
+**Per equip (3–4 persones) · S7, dimarts 15/12 · 35 min a classe (20:30–21:05); debat 21:05–21:20**
+**Lliurament:** aquest `.Rmd` i el seu `.html` al repo de l'equip, amb un `commit`, **abans de la S8 (dijous 17/12, 18:30)**: les tres taules d'evidència (S5, S6, S7) són el punt de partida del hackathon.
+
+**Què has de fer.** Les **mateixes cinc preguntes** del pont i de l'exercici 1, ara contra el graf **KGCS** (via MCP amb Cypher que genera l'assistent, o Neo4j Browser). Per a cada pregunta i cada CVE: la resposta del graf, la **consulta usada** i els **identificadors** retornats. Després, les poses al costat de la travessia manual (el vostre pont) i del model sol (la vostra taula d'errors).
+
+**Què entrega l'informe.**
+
+1. La **versió del graf** (`BuildMetadata`) amb què heu treballat.
+2. La **taula de tres columnes** —travessia manual (`mitre`) / LLM sol / KGCS— per pregunta i per CVE.
+3. **Un cas on el graf no respon**, i per què (candidat natural: les mitigacions de CWE-917).
+4. **Una consulta on l'assistent ha inventat una etiqueta o relació**, si n'hi ha hagut; si no, digueu-ho i explica què heu mirat.
+5. Lectura: què guanya el graf i què no resol. Limitacions.
+
+**Criteris.**
+
+| Criteri | Pes |
+|---|---|
+| Teixeix sense errors des d'una sessió nova | 10 % |
+| Versió del graf (`BuildMetadata`) i procedència: cada resposta de KGCS amb identificadors i consulta | 20 % |
+| Taula de tres columnes completa: cinc preguntes × dos CVE | 25 % |
+| Cas on el graf no respon: la pregunta, què retorna i per què (cobertura, enllaç absent, actualitat…) | 20 % |
+| Consulta inventada (o per què no n'hi ha hagut) | 10 % |
+| Lectura: què guanya el graf, què no resol; xifres amb codi en línia | 10 % |
+| Reproduïbilitat: sense credencials ni rutes absolutes, amb `commit` | 5 % |
+
+Forma part de la **Pràctica 2** (25 % de l'assignatura), amb els exercicis de la S5 i la S6.
+
+</details>
+
+## Objectiu
+
+*Una frase: què compara aquest informe i amb quines fonts. Digues explícitament que el graf dona el que les fonts han enllaçat, no «la veritat».*
+
+## Versió del graf i accés
+
+```{r versio, results = "asis"}
+if (nzchar(params$versio_graf)) {
+  cat("**Graf KGCS, versió (`BuildMetadata`):** ", params$versio_graf, " · accés: ", params$acces, "\n", sep = "")
+} else {
+  cat("**Falta la versió del graf.** Posa el valor de `BuildMetadata` a `params$versio_graf` (YAML). Sense això, cap resposta de KGCS és citable.\n")
+}
+```
+
+*Com has obtingut el valor de `BuildMetadata` (la consulta o la pantalla). **Cap credencial** en aquest fitxer ni al repo.*
+
+**Esquema de referència** (el de la S7): `Vulnerability` –`CAUSED_BY`→ `Weakness` –`DEMONSTRATED_BY`→ `AttackPattern` –`IMPLEMENTS`→ `Technique` –`MITIGATED_BY`→ `DefensiveTechnique`; `HAS_KEV_ENTRY`, `HAS_EPSS`, `HAS_SSVC`; plataformes per quatre salts: `HAS_CONFIGURATION` → `VulnerabilityConfiguration` –`HAS_NODE`→ `VulnerabilityConfigurationNode` –`MATCHES_CRITERIA`→ `PlatformConfiguration` –`MATCHES_PLATFORM`→ `Platform` (camí curt `AFFECTS` → `PlatformConfiguration`); claus `cveId`, `cweId`, `capecId`, `attackId`, `d3fendId`; mòdul ATLAS.
+
+## Les cinc preguntes
+
+```{r preguntes}
+preguntes <- tibble(
+  pregunta_n = c("1", "2", "3", "4", "5"),
+  pregunta = c("Quins CWE té el CVE?",
+               "Quins patrons d'atac (CAPEC) demostren aquests CWE?",
+               "Quines tècniques ATT&CK implementen aquests patrons?",
+               "Quins productes/plataformes (CPE) són afectats?",
+               "Quines mitigacions o defenses hi ha enllaçades?"))
+knitr::kable(preguntes)
+```
+
+## Columna 1 — Travessia manual (`mitre`, el pont)
+
+```{r pont, results = "asis"}
+pont_ok <- file.exists(params$pont)
+if (pont_ok) {
+  pont <- readr::read_csv(params$pont, show_col_types = FALSE) %>%
+    mutate(pregunta_n = str_extract(pregunta, "^[0-9]+b?")) %>%
+    filter(pregunta_n %in% preguntes$pregunta_n) %>%
+    transmute(cve, pregunta_n,
+              mitre = paste0(`el graf hi arriba?`, " (n = ", n, "): ", coalesce(elements, "—")))
+  knitr::kable(pont, caption = "Travessia manual: taula del pont")
+} else {
+  cat("**No s'ha trobat `", params$pont, "`.** Posa-hi la taula del pont (CSV amb `cve, pregunta, n, el graf hi arriba?, elements`).\n", sep = "")
+}
+```
+
+## Columna 2 — LLM sol (la taula d'errors de l'exercici 1)
+
+```{r ex1, results = "asis"}
+ex1_ok <- file.exists(params$ex1)
+if (ex1_ok) {
+  llm <- readr::read_csv(params$ex1, show_col_types = FALSE) %>%
+    mutate(pregunta_n = as.character(pregunta_n)) %>%
+    group_by(cve, pregunta_n) %>%
+    summarise(llm = paste0(n(), " afirmacions: ", sum(verdict == "cert"), " cert, ",
+                           sum(verdict == "fals"), " fals, ", sum(verdict == "no verificable"),
+                           " no verificable"), .groups = "drop")
+  knitr::kable(llm, caption = "LLM sol: resum de la taula d'errors")
+} else {
+  cat("**No s'ha trobat `", params$ex1, "`.** Posa-hi la taula d'errors de l'exercici 1 (`taula-errors.csv`).\n", sep = "")
+}
+```
+
+## Columna 3 — KGCS
+
+*Una fila per CVE i pregunta (10 files). `resposta`: què retorna el graf, en una frase. `n`: quants elements. `identificadors`: els que retorna (CWE-…, CAPEC-…, T…). `consulta`: la consulta Cypher **exacta** que s'ha executat, també si l'ha generat l'assistent. `cap_resposta`: `sí` si el graf no respon.*
+
+```{r kgcs, eval = FALSE}
+# Treu eval = FALSE quan hi hagi les 10 files. Les files d'exemple (EXEMPLE) s'han d'esborrar.
+kgcs <- tribble(
+  ~cve, ~pregunta_n, ~resposta, ~n, ~identificadors, ~consulta, ~cap_resposta,
+  "CVE-2021-44228", "1", "EXEMPLE: esborra aquesta fila", 0L, "", "MATCH (v:Vulnerability {cveId: 'CVE-…'}) RETURN …", "no"
+)
+```
+
+```{r kgcs-validacio, eval = exists("kgcs"), results = "asis"}
+if (any(grepl("EXEMPLE", kgcs$resposta))) cat("**Queden files d'exemple (`EXEMPLE`) a la taula: esborra-les.**\n\n")
+mancants <- anti_join(crossing(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n),
+                      kgcs %>% mutate(pregunta_n = as.character(pregunta_n)), by = c("cve", "pregunta_n"))
+if (nrow(mancants)) { cat("**Falten files per a:**\n\n"); print(knitr::kable(mancants)) }
+```
+
+## Taula de tres columnes
+
+*Travessia manual / LLM sol / KGCS, per pregunta i per CVE.*
+
+```{r tres-columnes, eval = exists("kgcs") && pont_ok && ex1_ok}
+taula <- kgcs %>%
+  mutate(pregunta_n = as.character(pregunta_n),
+         KGCS = paste0(resposta, " [", identificadors, "]")) %>%
+  select(cve, pregunta_n, KGCS) %>%
+  left_join(pont, by = c("cve", "pregunta_n")) %>%
+  left_join(llm,  by = c("cve", "pregunta_n")) %>%
+  mutate(llm = coalesce(llm, "cap afirmació")) %>%
+  left_join(preguntes, by = "pregunta_n") %>%
+  arrange(cve, pregunta_n) %>%
+  select(cve, pregunta, `travessia manual (mitre)` = mitre, `LLM sol` = llm, KGCS)
+knitr::kable(taula, caption = "Tres maneres de respondre la mateixa pregunta")
+```
+
+*Lectura: per pregunta, on coincideixen les tres columnes i on no. Quina és la cosa que el graf té i el model no (identificadors, relacions, procedència)? I al revés?*
+
+## Un cas on el graf no respon
+
+*Almenys un. Candidat natural: les mitigacions o els patrons CAPEC de CWE-917. Digues la pregunta, què retorna el graf (res? una resposta parcial?) i **per què**: falta cobertura de la font, l'enllaç no existeix, les dades no són actuals, la consulta demana una cosa que l'esquema no modela…*
+
+```{r sense-resposta, eval = FALSE}
+sense_resposta <- tribble(
+  ~cve, ~pregunta_n, ~que_retorna, ~per_que_no_respon, ~consulta,
+  "CVE-2021-44228", "…", "…", "…", "…"
+)
+knitr::kable(sense_resposta)
+```
+
+## Una consulta on l'assistent ha inventat una etiqueta o relació
+
+*Si n'hi ha hagut: la consulta tal com la va escriure l'assistent, l'etiqueta o la relació que no existeix a l'esquema, què va passar en executar-la (error, resultat buit, resultat enganyós) i com l'heu corregida. Si no n'hi ha hagut: una fila amb `cap` i què heu mirat per saber-ho (p. ex. que heu comprovat les etiquetes amb `CALL db.labels()` i `CALL db.relationshipTypes()`).*
+
+```{r inventada, eval = FALSE}
+inventada <- tribble(
+  ~consulta_assistent, ~etiqueta_o_relacio_inventada, ~que_va_passar, ~correccio,
+  "…", "…", "…", "…"
+)
+knitr::kable(inventada)
+```
+
+## Lectura
+
+*Què guanya el graf (identificadors, relacions, procedència verificable) i què no resol (cobertura, actualitat, latència, cost). Totes les xifres, amb codi en línia (cap número escrit a mà).*
+
+## Limitacions i preguntes obertes
+
+*Què no cobreix aquesta comparació: un sol graf, una sola versió, cinc preguntes, dos CVE; la qualitat de les consultes depèn de l'assistent; el model de la taula d'errors era petit.*
+
+- *…*
+
+## Procedència
+
+```{r procedencia}
+cat("Equip:", params$equip, "| sessió:", params$sessio, "\n")
+cat("Graf KGCS, BuildMetadata:",
+    if (nzchar(params$versio_graf)) params$versio_graf else "NO INDICADA", "| accés:", params$acces, "\n")
+sessionInfo()
+```

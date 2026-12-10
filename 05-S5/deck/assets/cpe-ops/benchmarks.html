@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks — CPEgenerator v2</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --baseline: #c3c2b7; --ring: rgba(11,11,11,.10);
+  --s1: #2a78d6; --s2: #eb6834;          /* categòric: blau, taronja */
+  --seq-250: #86b6ef; --seq-350: #5598e7; --seq-450: #2a78d6; --seq-600: #184f95;
+  --good-text: #006300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19;
+    --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --baseline: #383835; --ring: rgba(255,255,255,.10);
+    --s1: #3987e5; --s2: #d95926;
+    --seq-250: #86b6ef; --seq-350: #5598e7; --seq-450: #3987e5; --seq-600: #184f95;
+    --good-text: #0ca30c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19;
+  --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --baseline: #383835; --ring: rgba(255,255,255,.10);
+  --s1: #3987e5; --s2: #d95926;
+  --seq-250: #86b6ef; --seq-350: #5598e7; --seq-450: #3987e5; --seq-600: #184f95;
+  --good-text: #0ca30c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 56px; }
+h1, h2 { font-family: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -.01em; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 2px; }
+.subtitle { color: var(--ink-2); margin: 0 0 6px; }
+.meta { color: var(--muted); font-size: .8rem; }
+code { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: .84em;
+       background: var(--surface); border: 1px solid var(--grid); border-radius: 4px; padding: 0 4px; }
+
+/* timeline de campanyes */
+.timeline { display: flex; gap: 2px; margin: 22px 0 30px; border-radius: 8px; overflow: hidden; }
+.tl { flex: 1; background: var(--surface); border: 1px solid var(--grid); padding: 8px 10px; min-width: 0; }
+.tl b { display: block; font-size: .78rem; }
+.tl span { display: block; color: var(--muted); font-size: .72rem; }
+
+/* KPI row */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 34px; }
+.kpi { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.kpi .v { font-size: 1.65rem; font-weight: 700; line-height: 1.15; }
+.kpi .l { color: var(--ink-2); font-size: .78rem; margin-top: 2px; }
+
+/* seccions i targetes */
+section { margin-bottom: 40px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px 20px 16px; margin-top: 12px; }
+.reading { color: var(--ink-2); font-size: .88rem; margin: 10px 0 0; }
+.reading b { color: var(--ink); }
+
+/* barres */
+.chart { display: grid; grid-template-columns: 190px 1fr; row-gap: 7px; align-items: center; margin-top: 8px; }
+.chart .lbl { font-size: .82rem; color: var(--ink-2); padding-right: 12px; text-align: right;
+              overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { position: relative; height: 18px; }
+.track + .track { margin-top: 2px; }               /* separador de 2px entre barres germanes */
+.pair { display: flex; flex-direction: column; }
+.bar { position: relative; height: 18px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar span { position: absolute; left: calc(100% + 7px); top: 50%; transform: translateY(-50%);
+            font-size: .76rem; color: var(--ink-2); white-space: nowrap;
+            font-variant-numeric: tabular-nums; }
+.bar.in span { left: auto; right: 7px; color: #fff; }
+.axis { grid-column: 2; border-top: 1px solid var(--baseline); margin-top: 4px;
+        display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; padding-top: 2px; }
+.legend { display: flex; gap: 18px; margin: 4px 0 10px; font-size: .78rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* taula */
+table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: 10px; }
+th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--baseline);
+     padding: 6px 10px 6px 0; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 6px 10px 6px 0; vertical-align: top; }
+td:first-child { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .74rem; white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+footer { margin-top: 36px; color: var(--muted); font-size: .76rem; border-top: 1px solid var(--grid); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Benchmarks — CPEgenerator v2</h1>
+<p class="subtitle">Setze arxius a <code>data/benchmarks/</code>, del 04/08 a l'01/09/2026. Tot local i offline; cada arxiu amb <code>PROVENANCE.md</code>.</p>
+<p class="meta">Generat l'01/09/2026 des dels arxius del repositori (branca <code>feature/cpe-ops</code>). Els números són els dels arxius, sense reelaborar.</p>
+
+<div class="timeline" aria-label="Campanyes">
+  <div class="tl"><b>Selecció de model</b><span>04–05/08 · gold-100 → gold-1k · 5 arxius</span></div>
+  <div class="tl"><b>WP1 sobre raw-10k</b><span>13/08 · canonicalització + rangs · 2 arxius</span></div>
+  <div class="tl"><b>cpe-ops: circuit</b><span>22–27/08 · smokes + paritat L0 · 4 arxius</span></div>
+  <div class="tl"><b>Gold humà i producció</b><span>30/08–01/09 · biaix, generació, calibratge · 5 arxius</span></div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">16</div><div class="l">arxius de benchmark amb provenança</div></div>
+  <div class="kpi"><div class="v">83,7%</div><div class="l">millor exactitud CPE al gold-1k (qwen3-8b, single)</div></div>
+  <div class="kpi"><div class="v">+58%</div><div class="l">M1x al raw-10k amb WP1 (671 → 1.061)</div></div>
+  <div class="kpi"><div class="v">1.057 = 1.057</div><div class="l">paritat M1x pipeline vell vs cpeops L0</div></div>
+  <div class="kpi"><div class="v" style="color:var(--good-text)">0</div><div class="l">CPE invàlids generats en tota la sèrie (I-10)</div></div>
+</div>
+
+<section>
+  <h2>1 · Selecció de model — exactitud CPE al gold-1k (05/08)</h2>
+  <p class="subtitle">Percentatge de CPE exactes sobre 1.000 títols gold. Quatre pilots previs sobre gold-100 (17 combos, incloent-hi 4 fine-tunes de domini) van triar aquests cinc finalistes.</p>
+  <div class="card">
+    <div class="legend"><span><i style="background:var(--s1)"></i>mode single (una crida)</span><span><i style="background:var(--s2)"></i>mode per-field (una crida per camp)</span></div>
+    <div class="chart">
+      <div class="lbl">qwen3-8b</div>
+      <div class="pair">
+        <div class="track"><div class="bar in" style="width:83.7%;background:var(--s1)" title="gold-1k · single · 837/1000 exactes · p50 1,9 s"><span>83,7%</span></div></div>
+        <div class="track"><div class="bar" style="width:55.8%;background:var(--s2)" title="gold-1k · per-field · 558/1000"><span>55,8%</span></div></div>
+      </div>
+      <div class="lbl">qwen3-4b-instruct-2507</div>
+      <div class="pair">
+        <div class="track"><div class="bar in" style="width:79.5%;background:var(--s1)" title="gold-1k · single · 795/1000 · p50 1,1 s"><span>79,5%</span></div></div>
+        <div class="track"><div class="bar" style="width:55.1%;background:var(--s2)" title="gold-1k · per-field · 551/1000"><span>55,1%</span></div></div>
+      </div>
+      <div class="lbl">qwen3-1.7b</div>
+      <div class="pair">
+        <div class="track"><div class="bar in" style="width:75.3%;background:var(--s1)" title="gold-1k · single · 753/1000 · p50 0,35 s"><span>75,3%</span></div></div>
+        <div class="track"><div class="bar" style="width:25.3%;background:var(--s2)" title="gold-1k · per-field · 253/1000"><span>25,3%</span></div></div>
+      </div>
+      <div class="lbl">qwen3.5-0.8b</div>
+      <div class="pair">
+        <div class="track"><div class="bar in" style="width:70.4%;background:var(--s1)" title="gold-1k · single · 704/1000 · p50 0,28 s"><span>70,4%</span></div></div>
+        <div class="track"><div class="bar" style="width:18%;background:var(--s2)" title="gold-1k · per-field · 180/1000"><span>18,0%</span></div></div>
+      </div>
+      <div class="lbl">qwen3-0.6b</div>
+      <div class="pair">
+        <div class="track"><div class="bar in" style="width:70.1%;background:var(--s1)" title="gold-1k · single · 701/1000 · p50 0,26 s"><span>70,1%</span></div></div>
+        <div class="track"><div class="bar" style="width:1%;background:var(--s2)" title="gold-1k · per-field · 0/1000 (54 errors d'extracció)"><span>0%</span></div></div>
+      </div>
+      <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> el mode single guanya sempre, i el per-field col·lapsa com més petit és el model (el 0.6b hi cau a 0%). Els fine-tunes de domini del pilot E6 (mistral-mitre 83, mitre_gemma3 82 sobre gold-100) no van superar els generalistes qwen. D'aquí surten les tries de D-11: <code>generate-b</code> → qwen3-4b-instruct-2507, <code>generate-c</code> → qwen3-8b.</p>
+  </div>
+</section>
+
+<section>
+  <h2>2 · WP1 sobre raw-10k — taxa M1x (13/08)</h2>
+  <p class="subtitle">Percentatge de títols de l'inventari raw-10k que arriben a M1x (coincidència amb versió). Codi determinista, sense inferència.</p>
+  <div class="card">
+    <div class="chart">
+      <div class="lbl" title="pipeline 2023, NER+LSTM">baseline 2023</div>
+      <div class="track"><div class="bar" style="width:9.8%;background:var(--seq-250)" title="taxa M1x de referència del pipeline 2023"><span>4,9%</span></div></div>
+      <div class="lbl">pre-WP1 (jul. 2026)</div>
+      <div class="track"><div class="bar" style="width:13.4%;background:var(--seq-350)" title="671 M1x / 10.000 files"><span>6,7%</span></div></div>
+      <div class="lbl" title="WP1: canonicalització">amb WP1</div>
+      <div class="track"><div class="bar" style="width:21.2%;background:var(--seq-450)" title="1.061 M1x / 10.000 files · 391 CPE reescrits · 0 degradacions · 0 errors ABNF"><span>10,6%</span></div></div>
+      <div class="axis"><span>0%</span><span>25%</span><span>50%</span></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> +390 M1x (×1,58) sense cap degradació i amb 0 errors ABNF sobre 391 CPE reescrits. El segon arxiu (rangs de versió) va deixar la distribució M intacta i va afegir el sidecar de 180.758 rangs: 233 files guanyen <code>version_source: range</code>.</p>
+  </div>
+</section>
+
+<section>
+  <h2>3 · cpe-ops — circuit verificat i paritat amb el pipeline vell (22–27/08)</h2>
+  <div class="card">
+    <div class="kpis" style="margin-bottom:0">
+      <div class="kpi"><div class="v">9/9</div><div class="l">respostes L2 vàlides a la primera (smoke LM Studio, <code>json_schema</code>)</div></div>
+      <div class="kpi"><div class="v">1.057 = 1.057</div><div class="l">M1x vell vs nou sobre els mateixos títols (paritat L0, raw-10k)</div></div>
+      <div class="kpi"><div class="v">9.739 / 9.979</div><div class="l">títols amb regla M idèntica; les 14 transicions, totes a millor</div></div>
+      <div class="kpi"><div class="v">3 + 3</div><div class="l">registres L1 amb cerca <code>session</code> (Cowork) i fetch real al PC</div></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> cap mesura de qualitat nova aquí — el que es va provar és que el circuit nou (registres, jobs, providers, replay) reprodueix exactament el comportament del pipeline congelat abans de construir-hi a sobre.</p>
+  </div>
+</section>
+
+<section>
+  <h2>4 · Gold humà — biaix, orígens i calibratge (30/08–01/09)</h2>
+
+  <div class="card">
+    <h2 style="font-size:.95rem">4a · Acord validació a cegues vs pipeline (gold-rawTFM, 30 veredictes)</h2>
+    <div class="chart">
+      <div class="lbl">version</div>
+      <div class="track"><div class="bar in" style="width:90%;background:var(--s1)" title="27/30 — la versió ve de l'input (I-3)"><span>90%</span></div></div>
+      <div class="lbl">part</div>
+      <div class="track"><div class="bar" style="width:16.7%;background:var(--s1)" title="5/30"><span>16,7%</span></div></div>
+      <div class="lbl">vendor</div>
+      <div class="track"><div class="bar" style="width:16.7%;background:var(--s1)" title="5/30"><span>16,7%</span></div></div>
+      <div class="lbl">product</div>
+      <div class="track"><div class="bar" style="width:13.3%;background:var(--s1)" title="4/30"><span>13,3%</span></div></div>
+      <div class="lbl">tripleta exacta</div>
+      <div class="track"><div class="bar" style="width:13.3%;background:var(--s1)" title="4/30 — vendor+product+version alhora"><span>13,3%</span></div></div>
+      <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> sobre títols SAP/tècnics durs, el pipeline sol només encerta la tripleta un 13% — per això existeix cpe-ops. Al carril assistit, accept-as-is 2,9% i <i>anchoring gap</i> −0,10: <b>cap senyal d'ancoratge</b> (l'anotador no es deixa arrossegar per la proposta).</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:.95rem">4b · Benchmark per origen — títols que no són programari (01/09)</h2>
+    <div class="chart">
+      <div class="lbl">rawPC (inventari SCCM)</div>
+      <div class="track"><div class="bar" style="width:31.7%;background:var(--seq-450)" title="26 NOT_APPLICABLE / 82 registres"><span>31,7% (26/82)</span></div></div>
+      <div class="lbl">rawTFM (catàleg)</div>
+      <div class="track"><div class="bar" style="width:1.2%;background:var(--seq-450)" title="1 NOT_APPLICABLE / 102 registres"><span>1% (1/102)</span></div></div>
+      <div class="axis"><span>0%</span><span>25%</span><span>50%</span></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> els dos orígens es comporten igual en mecànica de resolució (resolt-de-franc 0–2%, acord a cegues equiparable, cas B dominant), però el soroll d'entrada és de l'origen, no del pipeline. Va tancar D-9: <code>NOT_APPLICABLE</code> es queda tal com és.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:.95rem">4c · D-12 mesurada — consulta del títol sense la versió (gold-1k, 01/09)</h2>
+    <div class="legend"><span><i style="background:var(--seq-250)"></i>títol cru</span><span><i style="background:var(--seq-450)"></i>títol sense el token de versió</span></div>
+    <div class="chart">
+      <div class="lbl">taxa d'acceptació</div>
+      <div class="pair">
+        <div class="track"><div class="bar" style="width:45.6%;background:var(--seq-250)" title="456/1000 acceptats · precisió 98,2%"><span>45,6% · precisió 98,2%</span></div></div>
+        <div class="track"><div class="bar" style="width:60.5%;background:var(--seq-450)" title="605/1000 acceptats · precisió 99,0%"><span>60,5% · precisió 99,0%</span></div></div>
+      </div>
+      <div class="axis"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <p class="reading"><b>Lectura:</b> treure la versió de la clau Dice millora cobertura <b>i</b> precisió alhora (també a gold-100: 49→62% amb 93,9→95,2%). <b>Aparcada</b>: implementar-ho toca el motor de matching congelat — candidata per a després del merge de F10.8. El calibratge de llindars del mateix dia no va moure res: el carril a cegues té 4–7 títols per component sobre el llindar, massa pocs per a l'objectiu de precisió 0,95.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Els setze arxius</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Arxiu</th><th>Què mesura</th><th>Resultat clau</th></tr></thead>
+    <tbody>
+      <tr><td>20260804-pilot1-gold100</td><td>2 models × 2 modes, primera passada</td><td>single &gt; per-field; gemma-4-e4b i qwen3-1.7b empatats a 78</td></tr>
+      <tr><td>20260805-duel-gold100-pc</td><td>qwen3-4b vs qwen3.5-0.8b</td><td>87 vs 75 exactes; el 0.8b, 6× més ràpid</td></tr>
+      <tr><td>20260805-exp-e6-domini-gold100-pc</td><td>4 fine-tunes de domini (MITRE/NIST)</td><td>cap supera els generalistes (màx. 83)</td></tr>
+      <tr><td>20260805-pilot2-gold100-pc</td><td>10 models petits (0.5b–9b)</td><td>qwen3-8b 88; sota 1b el target_sw s'enfonsa</td></tr>
+      <tr><td>20260805-final-gold1k-pc</td><td>5 finalistes × 2 modes sobre 1.000 títols</td><td>qwen3-8b single 83,7%; per-field descartat</td></tr>
+      <tr><td>20260813-wp1-canonicalization-raw10k-cloud</td><td>canonicalització (WP1 pas 2)</td><td>M1x 671→1.061; 0 degradacions, 0 errors ABNF</td></tr>
+      <tr><td>20260813-wp1-version-ranges-raw10k-pc</td><td>rangs de versió + sidecar KGCS</td><td>233 files amb <code>version_source: range</code>; distribució M intacta</td></tr>
+      <tr><td>20260822-l2-smoke-lmstudio-pc</td><td>circuit L2 en viu (LM Studio)</td><td>9/9 respostes vàlides a la primera; replay reproduït</td></tr>
+      <tr><td>20260824-cpeops-l0-parity-raw10k-cloud</td><td>paritat L0 nou vs pipeline vell</td><td>M1x 1.057 = 1.057; 14 transicions, totes a millor</td></tr>
+      <tr><td>20260825-l1-smoke-session-cowork</td><td>cerca amb proveïdor <code>session</code></td><td>3 registres de cerca vàlids; fetch bloquejat per xarxa (esperat)</td></tr>
+      <tr><td>20260827-l1-fixtures-pc</td><td>L1→L2 amb fetch real des del PC</td><td>fixtures reals gravades; 3 passed / 0 skips</td></tr>
+      <tr><td>20260830-cpeops-generate-a-pc</td><td>generació cas A sobre mostra raw-10k</td><td>48 candidats vàlids, <b>0 invàlids</b> (I-10)</td></tr>
+      <tr><td>2026-08-30-gold-assisted-rawTFM</td><td>biaix cegues/assistit del gold rawTFM</td><td>tripleta a cegues 13,3%; accept-as-is 2,9%; sense ancoratge</td></tr>
+      <tr><td>2026-09-01-per-origin-pc</td><td>comparació rawTFM vs rawPC, mateix codi</td><td>mecànica igual; not_software 32% vs 1% (origen-específic)</td></tr>
+      <tr><td>2026-09-01-calibration-rawTFM-pc</td><td>escombrat de llindars (§10.2)</td><td>cap llindar mogut: mostra a cegues massa prima (4–7/component)</td></tr>
+      <tr><td>2026-09-01-title-version-gold-pc</td><td>D-12: clau de títol sense versió</td><td>cobertura +15 pts i precisió +0,8 pts; aparcada (motor congelat)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+Font: <code>data/benchmarks/*/</code> (bench_summary.csv, metrics.json, bias.json, per_origin.json, PROVENANCE.md). Els arxius contenen només agregats (I-13). CPEgenerator v2 · MotherHacker R+I+D.
+</footer>
+
+</div>
+</body>
+</html>

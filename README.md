@@ -65,6 +65,7 @@ Els inventaris de programari i qualsevol dataset personal **no es pugen mai** (v
 
 ```
 01-S1 … 08-S8/   Una carpeta per sessió
+kit/             Plantilles dels exercicis S5–S8, fitxa de compliance i rúbrica
 templates/       Plantilla d'exercici (.Rmd)
 data/            Sense dades: vegeu-hi el perquè
 releases/        Sobre la publicació del paquet mitre

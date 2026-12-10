@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 780" width="640" height="780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<!-- S5 errors -> pieces: three error markers each linked to one piece of a system. Original artwork written for this course. No text. -->
+<rect width="640" height="780" fill="#f8fbfc"/>
+<rect x="60" y="150" width="96" height="96" rx="14" fill="#fff6df" stroke="#f5b544" stroke-width="5"/>
+<path d="M88 178 L128 218 M128 178 L88 218" stroke="#f5b544" stroke-width="10" stroke-linecap="round"/>
+<path d="M160 198 H360" stroke="#61c9d0" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
+<rect x="364" y="146" width="200" height="104" rx="14" fill="#102f5d"/>
+<rect x="364" y="146" width="200" height="14" rx="7" fill="#23c2ca"/>
+<rect x="388" y="184" width="38" height="38" rx="6" fill="#23c2ca" fill-opacity=".9"/>
+<rect x="442" y="184" width="38" height="38" rx="6" fill="#1674b7" fill-opacity=".9"/>
+<rect x="496" y="184" width="38" height="38" rx="6" fill="#72d8d8" fill-opacity=".9"/>
+<rect x="60" y="340" width="96" height="96" rx="14" fill="#fff6df" stroke="#f5b544" stroke-width="5"/>
+<path d="M88 368 L128 408 M128 368 L88 408" stroke="#f5b544" stroke-width="10" stroke-linecap="round"/>
+<path d="M160 388 H360" stroke="#61c9d0" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
+<rect x="364" y="336" width="200" height="104" rx="14" fill="#102f5d"/>
+<rect x="364" y="336" width="200" height="14" rx="7" fill="#1674b7"/>
+<rect x="388" y="374" width="38" height="38" rx="6" fill="#1674b7" fill-opacity=".9"/>
+<rect x="442" y="374" width="38" height="38" rx="6" fill="#72d8d8" fill-opacity=".9"/>
+<rect x="496" y="374" width="38" height="38" rx="6" fill="#23c2ca" fill-opacity=".9"/>
+<rect x="60" y="530" width="96" height="96" rx="14" fill="#fff6df" stroke="#f5b544" stroke-width="5"/>
+<path d="M88 558 L128 598 M128 558 L88 598" stroke="#f5b544" stroke-width="10" stroke-linecap="round"/>
+<path d="M160 578 H360" stroke="#61c9d0" stroke-width="4" stroke-dasharray="10 8" fill="none"/>
+<rect x="364" y="526" width="200" height="104" rx="14" fill="#102f5d"/>
+<rect x="364" y="526" width="200" height="14" rx="7" fill="#72d8d8"/>
+<rect x="388" y="564" width="38" height="38" rx="6" fill="#72d8d8" fill-opacity=".9"/>
+<rect x="442" y="564" width="38" height="38" rx="6" fill="#23c2ca" fill-opacity=".9"/>
+<rect x="496" y="564" width="38" height="38" rx="6" fill="#1674b7" fill-opacity=".9"/>
+<path d="M464 258 V332 M464 448 V522" stroke="#102f5d" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+</svg>

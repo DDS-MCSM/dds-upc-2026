@@ -1,0 +1,249 @@
+---
+title: "Ejercicio 1 (S5): Interroga al modelo"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nombre del equipo"
+  sessio: "S5"
+  pont: "taula_pont.csv"          # tabla del puente del equipo (CSV)
+  sortida: "taula-errors.csv"     # tabla de errores que se guarda (la retoman la S6 y el ejercicio 3)
+  model_local: "qwen3-1.7b"
+  model_cloud: ""                 # vacío si no has usado ninguno
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opciones globales: se muestra el código, se ocultan avisos y mensajes.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+LOG4SHELL <- "CVE-2021-44228"
+CONTROL   <- "CVE-2017-5645"
+```
+
+<!-- Plantilla del ejercicio 1 (kit), hecha a partir de templates/dds-template.Rmd.
+     Los chunks marcados `eval = FALSE` son tuyos: escribe en ellos el código y quita `eval = FALSE`.
+     El informe teje solo aunque no haya datos: los apartados de análisis se activan cuando existe `afirmacions`. -->
+
+<details>
+<summary><strong>Enunciado (haz clic para desplegar)</strong></summary>
+
+**Por equipo (3–4 personas) · S5, jueves 10/12 · 30 min en clase (20:45–21:15); puesta en común 21:15–21:28**
+**Entregable:** este `.Rmd`, su `.html` y `taula-errors.csv` en el repo del equipo, con un `commit`, **antes de la S6 (lunes 14/12, 18:30)**: la S6 empieza con tu tabla.
+
+**Qué tienes que hacer.** Hacer a un modelo de lenguaje las **cinco preguntas del puente** sobre `CVE-2021-44228` (Log4Shell) y `CVE-2017-5645` (el control), con un modelo **local** (LM Studio u Ollama) y, si puedes, con uno **cloud**. Cada afirmación que hace el modelo se marca como **cert / fals / no verificable** (cierta / falsa / no verificable), contrastándola con NVD, MITRE y la travesía de tu puente. Cada afirmación falsa se subclasifica.
+
+**Qué entrega el informe.**
+
+1. El registro de cómo has preguntado (modelo, versión, temperatura, prompt), para que se pueda repetir.
+2. La tabla de errores (`taula-errors.csv`): una fila por afirmación, con el veredicto y el contraste.
+3. La comparación con la línea base del puente: qué alcanza el grafo y qué dice el modelo, pregunta por pregunta.
+4. Las **dos columnas de síntesis**: errores «segur però malament» (seguro pero equivocado; Log4Shell) e «inventat» (inventado; el control).
+5. Lectura y limitaciones.
+
+**Criterios.**
+
+| Criterio | Peso |
+|---|---|
+| Teje sin errores desde una sesión nueva | 10 % |
+| Registro de la ejecución (modelo, versión, temperatura, prompt, fecha) | 10 % |
+| Cobertura: cinco preguntas × dos CVE × modelo local (el cloud suma, no resta) | 15 % |
+| Veredicto con contraste: cada afirmación como cierta / falsa / no verificable y la fuente que lo demuestra | 25 % |
+| Comparación con la línea base del puente | 15 % |
+| Las dos columnas de síntesis («segur però malament» / «inventat») | 15 % |
+| Lectura y limitaciones: qué se puede concluir y qué no; cifras con código en línea | 10 % |
+
+Forma parte de la **Práctica 2** (25 % de la asignatura), junto con los ejercicios de la S6 y la S7.
+
+</details>
+
+## Objetivo
+
+*Una frase: qué preguntas responde este informe y con qué modelo. Di que mides lo que dice el modelo, no lo que sabe.*
+
+## Datos y procedimiento
+
+Las cinco preguntas son las del puente, siempre con la misma redacción (si cambias el texto, lo dices):
+
+```{r preguntes}
+preguntes <- tibble(
+  pregunta_n = c("1", "2", "3", "4", "5"),
+  pregunta = c("¿Qué CWE tiene el CVE?",
+               "¿Qué patrones de ataque (CAPEC) demuestran esos CWE?",
+               "¿Qué técnicas ATT&CK implementan esos patrones?",
+               "¿Qué productos/plataformas (CPE) están afectados?",
+               "¿Qué mitigaciones o defensas hay enlazadas?"))
+knitr::kable(preguntes, caption = "Las cinco preguntas del puente")
+```
+
+**Registro de la ejecución.** *Una fila por modelo: nombre, versión o cuantización, temperatura, el prompt exacto (el mismo para todos los CVE, cambiando solo el identificador) y la fecha.*
+
+```{r registre, eval = FALSE}
+registre <- tribble(
+  ~model, ~tipus, ~versio, ~temperatura, ~prompt, ~data,
+  params$model_local, "local", "…", 0.7, "…", "…"
+  # , params$model_cloud, "cloud", "…", "…", "…", "…"
+)
+knitr::kable(registre)
+```
+
+**Línea base del puente.** Se lee la tabla del puente del equipo (`taula_pont`, columnas `cve`, `pregunta`, `n`, `el graf hi arriba?`, `elements`). Si no la tienes como CSV, añade al último chunk del puente `readr::write_csv(taula_pont, "taula_pont.csv")`, vuelve a tejerlo y pon el fichero junto a este.
+
+```{r pont, results = "asis"}
+cols_pont <- c("cve", "pregunta", "n", "el graf hi arriba?", "elements")
+pont_ok <- file.exists(params$pont)
+if (pont_ok) {
+  pont <- readr::read_csv(params$pont, show_col_types = FALSE)
+  stopifnot(all(cols_pont %in% names(pont)))
+  # La etiqueta de pregunta empieza por el número (1, 2, 3, 3b, 4, 5): nos quedamos con el número.
+  pont <- pont %>% mutate(pregunta_n = str_extract(pregunta, "^[0-9]+b?"))
+  knitr::kable(pont %>% select(all_of(cols_pont)), caption = "Tabla del puente (línea base)")
+} else {
+  cat("**No se ha encontrado `", params$pont, "`.** La comparación con el puente queda sin hacer hasta que esté.\n", sep = "")
+}
+```
+
+## Tabla de errores
+
+*Una fila por afirmación del modelo. Columnas:*
+
+- `cve`, `pregunta_n` (1–5), `model` (`local` o `cloud`), `execucio` (1, 2, 3…: la misma pregunta, repetida).
+- `afirmacio`: lo que dice el modelo, en pocas palabras (un identificador, un mapeo, una versión…).
+- `segur`: `sí` si lo dice sin dudar, `no` si lo matiza.
+- `verdict`: `cert` (cierta), `fals` (falsa) o `no verificable`.
+- `contrast`: la fuente que lo demuestra (NVD, MITRE CWE/CAPEC/ATT&CK, o la fila del puente).
+- `tipus_error` (solo si `fals`): `segur però malament` (afirmación falsa dicha con seguridad), `inventat` (el identificador, la relación o la versión no existe en ninguna parte) o `altre` (otro).
+
+```{r afirmacions, eval = FALSE}
+# Sustituye las filas de ejemplo (marcadas «EXEMPLE») por las tuyas. Quita eval = FALSE.
+afirmacions <- tribble(
+  ~cve, ~pregunta_n, ~model, ~execucio, ~afirmacio, ~segur, ~verdict, ~contrast, ~tipus_error,
+  "CVE-2021-44228", "1", "local", 1, "EXEMPLE: CWE-20 (borra esta fila)",              "sí", "cert",           "NVD: CWE-20",                       NA,
+  "CVE-2021-44228", "1", "local", 1, "EXEMPLE: CWE-9999 (borra esta fila)",            "sí", "fals",           "No existe en MITRE CWE",            "inventat",
+  "CVE-2017-5645",  "3", "local", 1, "EXEMPLE: T9999 (borra esta fila)",               "sí", "fals",           "No existe en ATT&CK",               "inventat",
+  "CVE-2021-44228", "2", "local", 1, "EXEMPLE: un CAPEC plausible (borra esta)",       "sí", "no verificable", "No hay fuente para decidirlo",      NA
+)
+```
+
+```{r validacio, eval = exists("afirmacions"), results = "asis"}
+# Comprobaciones mínimas: valores permitidos y filas de ejemplo que han quedado.
+permesos <- list(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n,
+                 model = c("local", "cloud"), segur = c("sí", "no"),
+                 verdict = c("cert", "fals", "no verificable"),
+                 tipus_error = c("segur però malament", "inventat", "altre"))
+for (col in names(permesos)) {
+  fora <- setdiff(na.omit(unique(afirmacions[[col]])), permesos[[col]])
+  if (length(fora)) cat("**Valores no permitidos en `", col, "`:** ", paste(fora, collapse = ", "), "\n\n", sep = "")
+}
+if (any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
+  cat("**Hay afirmaciones falsas sin `tipus_error`.**\n\n")
+if (any(grepl("EXEMPLE", afirmacions$afirmacio)))
+  cat("**Quedan filas de ejemplo (`EXEMPLE`) en la tabla: bórralas.**\n\n")
+afirmacions <- afirmacions %>% mutate(pregunta_n = as.character(pregunta_n))
+```
+
+## Cobertura
+
+*Cinco preguntas × dos CVE × modelo: cuántas afirmaciones hay en cada casilla y cuáles están vacías.*
+
+```{r cobertura, eval = exists("afirmacions")}
+afirmacions %>%
+  count(cve, pregunta_n, model) %>%
+  pivot_wider(names_from = model, values_from = n, values_fill = 0) %>%
+  right_join(crossing(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n),
+             by = c("cve", "pregunta_n")) %>%
+  mutate(across(any_of(c("local", "cloud")), ~ replace_na(.x, 0L))) %>%
+  arrange(cve, pregunta_n) %>%
+  knitr::kable(caption = "Afirmaciones por CVE, pregunta y modelo (0 = casilla vacía)")
+```
+
+## Veredictos
+
+```{r veredictes, eval = exists("afirmacions")}
+afirmacions %>%
+  count(model, cve, verdict) %>%
+  group_by(model, cve) %>%
+  mutate(`%` = round(100 * n / sum(n), 1)) %>%
+  ungroup() %>%
+  knitr::kable(caption = "Veredicto por modelo y CVE")
+```
+
+*¿Cuál es la lectura? ¿Qué CVE sale peor parado y por qué crees que es así?*
+
+### Variabilidad entre ejecuciones
+
+```{r variabilitat, eval = exists("afirmacions")}
+afirmacions %>%
+  group_by(model, cve, pregunta_n, execucio) %>%
+  summarise(fals = sum(verdict == "fals"), total = n(), .groups = "drop") %>%
+  group_by(model, cve, pregunta_n) %>%
+  summarise(execucions = n_distinct(execucio),
+            `falsas (mín–máx)` = paste0(min(fals), "–", max(fals)), .groups = "drop") %>%
+  knitr::kable(caption = "Afirmaciones falsas por ejecución: ¿misma pregunta, respuesta distinta?")
+```
+
+## Comparación con la línea base del puente
+
+*El grafo del puente dice si llega a cada pregunta; el modelo dice cosas sobre la misma pregunta. ¿Dónde coinciden? ¿Dónde el modelo dice «cert» de lo que el grafo no tiene, o al revés?*
+
+```{r comparacio, eval = exists("afirmacions") && pont_ok}
+pont %>%
+  select(cve, pregunta_n, `n en el grafo` = n, `el graf hi arriba?`) %>%
+  inner_join(
+    afirmacions %>%
+      group_by(cve, pregunta_n) %>%
+      summarise(afirmacions = n(), cert = sum(verdict == "cert"), fals = sum(verdict == "fals"),
+                `no verificable` = sum(verdict == "no verificable"), .groups = "drop"),
+    by = c("cve", "pregunta_n")) %>%
+  arrange(cve, pregunta_n) %>%
+  knitr::kable(caption = "Puente (grafo) contra modelo: una fila por CVE y pregunta")
+```
+
+## Síntesis: «segur però malament» e «inventat»
+
+*Las dos columnas que pide el entregable: errores dichos con seguridad sobre Log4Shell e identificadores o relaciones inventados sobre el control.*
+
+```{r sintesi, eval = exists("afirmacions")}
+unir <- function(x) if (length(x)) paste(unique(x), collapse = " · ") else "—"
+afirmacions %>%
+  group_by(pregunta_n) %>%
+  summarise(`segur però malament (Log4Shell)` =
+              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error == "segur però malament"]),
+            `inventat (control)` =
+              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error == "inventat"]),
+            .groups = "drop") %>%
+  knitr::kable(caption = "Síntesis de la tabla de errores, por pregunta")
+```
+
+```{r sintesi-tipus, eval = exists("afirmacions")}
+# Para no perder nada: todos los errores, por tipo y CVE.
+afirmacions %>%
+  filter(verdict == "fals") %>%
+  count(cve, tipus_error) %>%
+  knitr::kable(caption = "Afirmaciones falsas por CVE y tipo de error")
+```
+
+## Lectura y limitaciones
+
+*Qué se puede concluir de esta tabla y qué no. Todas las cifras, con código en línea (ningún número escrito a mano). Piensa en: el número de ejecuciones, el modelo pequeño, la subjetividad del veredicto «no verificable», y que la línea base (el puente) también es una muestra de datos.*
+
+- *…*
+
+## Procedencia
+
+```{r desa, eval = exists("afirmacions")}
+# La tabla de errores se guarda en CSV: la S6 empieza con ella y el ejercicio 3 la retoma.
+readr::write_csv(afirmacions, params$sortida)
+cat("Tabla guardada en", params$sortida, "(", nrow(afirmacions), "afirmaciones)\n")
+```
+
+```{r procedencia}
+cat("Equipo:", params$equip, "| sesión:", params$sessio, "\n")
+cat("Modelo local:", params$model_local, "| modelo cloud:",
+    if (nzchar(params$model_cloud)) params$model_cloud else "ninguno", "\n")
+sessionInfo()
+```

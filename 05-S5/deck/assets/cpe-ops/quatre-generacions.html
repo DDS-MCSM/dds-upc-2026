@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De l'inventari al catàleg — quatre generacions</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --ring: rgba(11,11,11,.10);
+  --auto: #2a78d6;        /* identificat automàticament */
+  --human: #184f95;       /* identificat amb revisió humana */
+  --notsw: #eb6834;       /* descobert: no era programari */
+  --empty: #e1e0d9;       /* sense resoldre */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19;
+    --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --ring: rgba(255,255,255,.10);
+    --auto: #3987e5; --human: #86b6ef; --notsw: #d95926; --empty: #383835;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19;
+  --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --ring: rgba(255,255,255,.10);
+  --auto: #3987e5; --human: #86b6ef; --notsw: #d95926; --empty: #383835;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15.5px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 36px 22px 48px; }
+h1 { font-family: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+     font-size: 1.85rem; letter-spacing: -.015em; margin: 0 0 10px; }
+.intro { color: var(--ink-2); font-size: 1.02rem; max-width: 720px; margin: 0 0 8px; }
+.intro b { color: var(--ink); }
+.question { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 600;
+  font-size: 1.12rem; margin: 18px 0 22px; }
+
+.gen { display: grid; grid-template-columns: 1fr 230px; gap: 22px; align-items: center;
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 14px;
+  padding: 20px 24px; margin-bottom: 14px; }
+.gen h2 { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 1.06rem; margin: 0 0 2px; }
+.gen .when { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.gen .what { color: var(--ink-2); font-size: .9rem; margin: 6px 0 0; }
+.gen .big { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 2rem;
+  font-weight: 700; line-height: 1.1; margin-top: 8px; }
+.gen .big small { font-size: .95rem; font-weight: 600; color: var(--ink-2); }
+
+.waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: 210px; }
+.waffle i { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--empty); }
+.waffle i.a { background: var(--auto); }
+.waffle i.h { background: var(--human); }
+.waffle i.n { background: var(--notsw); }
+.wcap { color: var(--muted); font-size: .74rem; margin-top: 6px; width: 210px; }
+
+.arrow { text-align: center; color: var(--muted); font-size: .82rem; margin: 2px 0 14px; }
+.callout { border-left: 3px solid var(--auto); padding: 2px 0 2px 14px; margin: 10px 0 0;
+  color: var(--ink-2); font-size: .88rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px 22px; margin: 22px 0 6px;
+  font-size: .84rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  margin-right: 7px; vertical-align: -1.5px; }
+footer { margin-top: 26px; color: var(--muted); font-size: .74rem;
+  border-top: 1px solid var(--grid); padding-top: 12px; max-width: 760px; }
+footer p { margin: 4px 0; }
+@media (max-width: 640px) {
+  .gen { grid-template-columns: 1fr; }
+  .waffle, .wcap { width: 100%; max-width: 260px; }
+}
+@media print { body { background: #fff; } .gen { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>De l'inventari al catàleg</h1>
+<p class="intro">Una empresa té <b>milers de programes instal·lats</b>, apuntats de
+qualsevol manera: «Notepad++ 8.6.4», «MS VC++ 2015-2022 Redist», «KeePass 2.61»…
+Per saber si tenen vulnerabilitats conegudes, cada títol s'ha de traduir al seu
+<b>nom oficial</b> del catàleg internacional de programari (CPE). Fer-ho a mà per
+milers de títols és inviable.</p>
+<p class="question">De cada 100 títols d'un inventari real, quants aconsegueix
+identificar la màquina tota sola, amb prou confiança per fiar-se'n?</p>
+
+<div class="gen">
+  <div>
+    <div class="when">2021–2023 · tesi de màster (POLIMI)</div>
+    <h2>1 · VulnDigger</h2>
+    <p class="what">Un model entrenat per reconèixer noms i versions dins del títol.
+    Funcionava bé al laboratori, però davant de l'inventari real (~526.000 títols)
+    gairebé tot quedava com a «candidat» sense confirmar.</p>
+    <div class="big">≈5 <small>de cada 100</small></div>
+  </div>
+  <div>
+    <div class="waffle" aria-label="5 de cada 100"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wcap">mesurat sobre ~526.000 títols reals (4,9%)</div>
+  </div>
+</div>
+<div class="arrow">▼ &nbsp;es reescriu el sistema: el model només proposa, el codi comprova-ho tot</div>
+
+<div class="gen">
+  <div>
+    <div class="when">juliol 2026</div>
+    <h2>2 · CPEgenerator, primera versió</h2>
+    <p class="what">Nova arquitectura: models d'IA que corren en un ordinador normal
+    llegeixen el títol, i un programa verificador comprova cada resultat contra el
+    catàleg oficial. Res no s'accepta sense passar la validació.</p>
+    <div class="big">≈7 <small>de cada 100</small></div>
+  </div>
+  <div>
+    <div class="waffle" aria-label="7 de cada 100"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wcap">mesurat sobre 10.000 títols del mateix inventari (6,7%)</div>
+  </div>
+</div>
+<div class="arrow">▼ &nbsp;s'ensenya al sistema com el catàleg escriu els noms («Zoho Corp» → «zohocorp»)</div>
+
+<div class="gen">
+  <div>
+    <div class="when">agost 2026</div>
+    <h2>3 · CPEgenerator + coneixement del catàleg</h2>
+    <p class="what">El sistema aprèn les convencions del catàleg (com s'escriuen
+    vendors i productes, com funcionen les versions) i escala el model gros només
+    on el petit no arriba. Doble de resolts, sense cap resultat erroni afegit.</p>
+    <div class="big">≈11 <small>de cada 100</small></div>
+    <p class="callout">El límit no és la intel·ligència, és la brutícia dels títols:
+    amb títols ben escrits, el mateix sistema n'identifica <b>91 de cada 100</b>
+    (mesurat sobre 1.000 títols anotats a mà).</p>
+  </div>
+  <div>
+    <div class="waffle" aria-label="11 de cada 100"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wcap">mesurat sobre els mateixos 10.000 títols (10,6%)</div>
+  </div>
+</div>
+<div class="arrow">▼ &nbsp;i per a la resta? una eina perquè la persona decideixi, amb la feina ja mastegada</div>
+
+<div class="gen">
+  <div>
+    <div class="when">agost–setembre 2026</div>
+    <h2>4 · CPE-ops: la màquina proposa, la persona valida</h2>
+    <p class="what">Per als títols que la màquina no resol sola, una eina de revisió
+    presenta les millors propostes amb l'evidència al costat. La persona confirma,
+    corregeix o descarta — i cada resposta queda desada i ensenya el sistema.
+    Prova real: l'inventari complet d'un PC Windows, revisat <b>en una tarda</b>.</p>
+    <div class="big">100 <small>de cada 100 tenen resposta</small></div>
+  </div>
+  <div>
+    <div class="waffle" aria-label="68 validats, 32 no-programari"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i></div>
+    <div class="wcap">inventari real d'un PC: 82 títols → 56 noms oficials validats (68%) + 26 descoberts com a «això no és programari» (32%)</div>
+  </div>
+</div>
+
+<div class="legend">
+  <span><i style="background:var(--auto)"></i>identificat automàticament, amb alta confiança</span>
+  <span><i style="background:var(--human)"></i>validat per una persona amb l'ajuda de la màquina</span>
+  <span><i style="background:var(--notsw)"></i>descobert que no era programari (drivers, paquets interns…)</span>
+  <span><i style="background:var(--empty)"></i>sense resoldre automàticament</span>
+</div>
+
+<footer>
+<p><b>D'on surten els números</b> (cap d'inventat; tots arxivats amb provenança a
+<span style="font-family:'IBM Plex Mono',monospace">data/benchmarks/</span> del repositori CPEgenerator):
+2023 = ~526.000 títols SCCM reals, tesi VulnDigger (4,9% resolt amb alta confiança);
+2026 = mostra de 10.000 títols del mateix inventari, abans (6,7%) i després (10,6%) de la
+millora de canonicalització; el 91/100 és sobre 1.000 títols anotats a mà (gold-1k);
+la fila 4 és l'inventari real d'un PC Windows (82 títols), validat a l'eina de revisió
+de CPE-ops els dies 30/08–31/08/2026.</p>
+<p><b>Les poblacions són diferents a cada fila</b> (526k / 10k / 82) i per això es
+mostren «de cada 100»: la lectura vàlida és la tendència, no una cursa exacta.
+Les dues primeres generacions de 2026 ja usen models d'IA locals: el salt de la
+fila 2 a la 3 el fa el coneixement del catàleg, no un model més gros.</p>
+<p><b>Per què la màquina no ho inventa tot i llestos?</b> Perquè ja es va provar:
+el model generatiu de 2023 s'inventava noms de fabricants que no existien. Des de
+llavors, la regla és que el model només proposa i un verificador determinista
+comprova cada nom contra el catàleg oficial — cap resultat invàlid a tota la sèrie
+de proves de 2026.</p>
+<p>CPEgenerator v2 · MotherHacker R+I+D · 01/09/2026</p>
+</footer>
+
+</div>
+</body>
+</html>

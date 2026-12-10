@@ -1,0 +1,208 @@
+---
+title: "Ejercicio 3 (S7): Con y sin grounding"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nombre del equipo"
+  sessio: "S7"
+  versio_graf: ""                 # BuildMetadata del grafo KGCS (obligatorio: se muestra en el grafo)
+  acces: "MCP"                    # MCP, Neo4j Browser o dump local
+  pont: "taula_pont.csv"          # tabla del puente (CSV)
+  ex1: "taula-errors.csv"         # tabla de errores del ejercicio 1 (CSV)
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opciones globales: se muestra el código, se ocultan avisos y mensajes.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+LOG4SHELL <- "CVE-2021-44228"
+CONTROL   <- "CVE-2017-5645"
+```
+
+<!-- Plantilla del ejercicio 3 (kit), hecha a partir de templates/dds-template.Rmd.
+     Los chunks marcados `eval = FALSE` son tuyos: escribe en ellos el código y quita `eval = FALSE`.
+     El informe teje solo aunque no haya datos: los apartados de análisis se activan cuando existe `kgcs`. -->
+
+<details>
+<summary><strong>Enunciado (haz clic para desplegar)</strong></summary>
+
+**Por equipo (3–4 personas) · S7, martes 15/12 · 35 min en clase (20:30–21:05); debate 21:05–21:20**
+**Entregable:** este `.Rmd` y su `.html` en el repo del equipo, con un `commit`, **antes de la S8 (jueves 17/12, 18:30)**: las tres tablas de evidencia (S5, S6, S7) son el punto de partida del hackathon.
+
+**Qué tienes que hacer.** Las **mismas cinco preguntas** del puente y del ejercicio 1, ahora contra el grafo **KGCS** (vía MCP con Cypher generado por el asistente, o Neo4j Browser). Para cada pregunta y cada CVE: la respuesta del grafo, la **consulta usada** y los **identificadores** devueltos. Después, las pones junto a la travesía manual (tu puente) y el modelo solo (tu tabla de errores).
+
+**Qué entrega el informe.**
+
+1. La **versión del grafo** (`BuildMetadata`) con la que has trabajado.
+2. La **tabla de tres columnas** (travesía manual (`mitre`) / LLM solo / KGCS) por pregunta y por CVE.
+3. **Un caso en el que el grafo no responde**, y por qué (candidato natural: las mitigaciones de CWE-917).
+4. **Una consulta en la que el asistente ha inventado una etiqueta o relación**, si la ha habido; si no, dilo y explica qué has mirado.
+5. Lectura: qué gana el grafo y qué no resuelve. Limitaciones.
+
+**Criterios.**
+
+| Criterio | Peso |
+|---|---|
+| Teje sin errores desde una sesión nueva | 10 % |
+| Versión del grafo (`BuildMetadata`) y procedencia: cada respuesta de KGCS con identificadores y consulta | 20 % |
+| Tabla de tres columnas completa: cinco preguntas × dos CVE | 25 % |
+| Caso en el que el grafo no responde: la pregunta, qué devuelve y por qué (cobertura, enlace ausente, actualidad…) | 20 % |
+| Consulta inventada (o por qué no la ha habido) | 10 % |
+| Lectura: qué gana el grafo, qué no resuelve; cifras con código en línea | 10 % |
+| Reproducibilidad: sin credenciales ni rutas absolutas, con `commit` | 5 % |
+
+Forma parte de la **Práctica 2** (25 % de la asignatura), junto con los ejercicios de la S5 y la S6.
+
+</details>
+
+## Objetivo
+
+*Una frase: qué compara este informe y con qué fuentes. Di explícitamente que el grafo da lo que las fuentes han enlazado, no «la verdad».*
+
+## Versión del grafo y acceso
+
+```{r versio, results = "asis"}
+if (nzchar(params$versio_graf)) {
+  cat("**Grafo KGCS, versión (`BuildMetadata`):** ", params$versio_graf, " · acceso: ", params$acces, "\n", sep = "")
+} else {
+  cat("**Falta la versión del grafo.** Pon el valor de `BuildMetadata` en `params$versio_graf` (YAML). Sin eso, ninguna respuesta de KGCS es citable.\n")
+}
+```
+
+*Cómo has obtenido el valor de `BuildMetadata` (la consulta o la pantalla). **Ninguna credencial** en este fichero ni en el repo.*
+
+**Esquema de referencia** (el de la S7): `Vulnerability` –`CAUSED_BY`→ `Weakness` –`DEMONSTRATED_BY`→ `AttackPattern` –`IMPLEMENTS`→ `Technique` –`MITIGATED_BY`→ `DefensiveTechnique`; `HAS_KEV_ENTRY`, `HAS_EPSS`, `HAS_SSVC`; plataformas en cuatro saltos: `HAS_CONFIGURATION` → `VulnerabilityConfiguration` –`HAS_NODE`→ `VulnerabilityConfigurationNode` –`MATCHES_CRITERIA`→ `PlatformConfiguration` –`MATCHES_PLATFORM`→ `Platform` (camino corto `AFFECTS` → `PlatformConfiguration`); claves `cveId`, `cweId`, `capecId`, `attackId`, `d3fendId`; módulo ATLAS.
+
+## Las cinco preguntas
+
+```{r preguntes}
+preguntes <- tibble(
+  pregunta_n = c("1", "2", "3", "4", "5"),
+  pregunta = c("¿Qué CWE tiene el CVE?",
+               "¿Qué patrones de ataque (CAPEC) demuestran esos CWE?",
+               "¿Qué técnicas ATT&CK implementan esos patrones?",
+               "¿Qué productos/plataformas (CPE) están afectados?",
+               "¿Qué mitigaciones o defensas hay enlazadas?"))
+knitr::kable(preguntes)
+```
+
+## Columna 1: Travesía manual (`mitre`, el puente)
+
+```{r pont, results = "asis"}
+pont_ok <- file.exists(params$pont)
+if (pont_ok) {
+  pont <- readr::read_csv(params$pont, show_col_types = FALSE) %>%
+    mutate(pregunta_n = str_extract(pregunta, "^[0-9]+b?")) %>%
+    filter(pregunta_n %in% preguntes$pregunta_n) %>%
+    transmute(cve, pregunta_n,
+              mitre = paste0(`el graf hi arriba?`, " (n = ", n, "): ", coalesce(elements, "—")))
+  knitr::kable(pont, caption = "Travesía manual: tabla del puente")
+} else {
+  cat("**No se ha encontrado `", params$pont, "`.** Pon ahí la tabla del puente (CSV con `cve, pregunta, n, el graf hi arriba?, elements`).\n", sep = "")
+}
+```
+
+## Columna 2: LLM solo (la tabla de errores del ejercicio 1)
+
+```{r ex1, results = "asis"}
+ex1_ok <- file.exists(params$ex1)
+if (ex1_ok) {
+  llm <- readr::read_csv(params$ex1, show_col_types = FALSE) %>%
+    mutate(pregunta_n = as.character(pregunta_n)) %>%
+    group_by(cve, pregunta_n) %>%
+    summarise(llm = paste0(n(), " afirmaciones: ", sum(verdict == "cert"), " cert, ",
+                           sum(verdict == "fals"), " fals, ", sum(verdict == "no verificable"),
+                           " no verificable"), .groups = "drop")
+  knitr::kable(llm, caption = "LLM solo: resumen de la tabla de errores")
+} else {
+  cat("**No se ha encontrado `", params$ex1, "`.** Pon ahí la tabla de errores del ejercicio 1 (`taula-errors.csv`).\n", sep = "")
+}
+```
+
+## Columna 3: KGCS
+
+*Una fila por CVE y pregunta (10 filas). `resposta`: qué devuelve el grafo, en una frase. `n`: cuántos elementos. `identificadors`: los que devuelve (CWE-…, CAPEC-…, T…). `consulta`: la consulta Cypher **exacta** que se ha ejecutado, también si la ha generado el asistente. `cap_resposta`: `sí` si el grafo no responde.*
+
+```{r kgcs, eval = FALSE}
+# Quita eval = FALSE cuando estén las 10 filas. Las filas de ejemplo (EXEMPLE) hay que borrarlas.
+kgcs <- tribble(
+  ~cve, ~pregunta_n, ~resposta, ~n, ~identificadors, ~consulta, ~cap_resposta,
+  "CVE-2021-44228", "1", "EXEMPLE: borra esta fila", 0L, "", "MATCH (v:Vulnerability {cveId: 'CVE-…'}) RETURN …", "no"
+)
+```
+
+```{r kgcs-validacio, eval = exists("kgcs"), results = "asis"}
+if (any(grepl("EXEMPLE", kgcs$resposta))) cat("**Quedan filas de ejemplo (`EXEMPLE`) en la tabla: bórralas.**\n\n")
+mancants <- anti_join(crossing(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n),
+                      kgcs %>% mutate(pregunta_n = as.character(pregunta_n)), by = c("cve", "pregunta_n"))
+if (nrow(mancants)) { cat("**Faltan filas para:**\n\n"); print(knitr::kable(mancants)) }
+```
+
+## Tabla de tres columnas
+
+*Travesía manual / LLM solo / KGCS, por pregunta y por CVE.*
+
+```{r tres-columnes, eval = exists("kgcs") && pont_ok && ex1_ok}
+taula <- kgcs %>%
+  mutate(pregunta_n = as.character(pregunta_n),
+         KGCS = paste0(resposta, " [", identificadors, "]")) %>%
+  select(cve, pregunta_n, KGCS) %>%
+  left_join(pont, by = c("cve", "pregunta_n")) %>%
+  left_join(llm,  by = c("cve", "pregunta_n")) %>%
+  mutate(llm = coalesce(llm, "ninguna afirmación")) %>%
+  left_join(preguntes, by = "pregunta_n") %>%
+  arrange(cve, pregunta_n) %>%
+  select(cve, pregunta, `travesía manual (mitre)` = mitre, `LLM solo` = llm, KGCS)
+knitr::kable(taula, caption = "Tres maneras de responder la misma pregunta")
+```
+
+*Lectura: por pregunta, dónde coinciden las tres columnas y dónde no. ¿Qué tiene el grafo que no tenga el modelo (identificadores, relaciones, procedencia)? ¿Y al revés?*
+
+## Un caso en el que el grafo no responde
+
+*Al menos uno. Candidato natural: las mitigaciones o los patrones CAPEC de CWE-917. Di la pregunta, qué devuelve el grafo (¿nada? ¿una respuesta parcial?) y **por qué**: falta cobertura de la fuente, el enlace no existe, los datos no están actualizados, la consulta pide algo que el esquema no modela…*
+
+```{r sense-resposta, eval = FALSE}
+sense_resposta <- tribble(
+  ~cve, ~pregunta_n, ~que_retorna, ~per_que_no_respon, ~consulta,
+  "CVE-2021-44228", "…", "…", "…", "…"
+)
+knitr::kable(sense_resposta)
+```
+
+## Una consulta en la que el asistente ha inventado una etiqueta o relación
+
+*Si la ha habido: la consulta tal como la escribió el asistente, la etiqueta o la relación que no existe en el esquema, qué pasó al ejecutarla (error, resultado vacío, resultado engañoso) y cómo la has corregido. Si no la ha habido: una fila con `cap` (ninguna) y qué has mirado para saberlo (p. ej. que has comprobado las etiquetas con `CALL db.labels()` y `CALL db.relationshipTypes()`).*
+
+```{r inventada, eval = FALSE}
+inventada <- tribble(
+  ~consulta_assistent, ~etiqueta_o_relacio_inventada, ~que_va_passar, ~correccio,
+  "…", "…", "…", "…"
+)
+knitr::kable(inventada)
+```
+
+## Lectura
+
+*Qué gana el grafo (identificadores, relaciones, procedencia verificable) y qué no resuelve (cobertura, actualidad, latencia, coste). Todas las cifras, con código en línea (ningún número escrito a mano).*
+
+## Limitaciones y preguntas abiertas
+
+*Qué no cubre esta comparación: un solo grafo, una sola versión, cinco preguntas, dos CVE; la calidad de las consultas depende del asistente; el modelo de la tabla de errores era pequeño.*
+
+- *…*
+
+## Procedencia
+
+```{r procedencia}
+cat("Equipo:", params$equip, "| sesión:", params$sessio, "\n")
+cat("Grafo KGCS, BuildMetadata:",
+    if (nzchar(params$versio_graf)) params$versio_graf else "NO INDICADA", "| acceso:", params$acces, "\n")
+sessionInfo()
+```

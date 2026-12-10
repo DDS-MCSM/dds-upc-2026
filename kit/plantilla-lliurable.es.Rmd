@@ -1,0 +1,167 @@
+---
+title: "Hackathon S8: Entregable del equipo"
+author: "`r params$equip`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  equip: "Nombre del equipo"
+  sessio: "S8"
+  nivell: "Construir"       # Construir o Dissenyar (diseñar)
+  repte: "1"                # número del reto (1–8) o «lliure» (libre)
+  versio_graf: ""           # BuildMetadata del grafo KGCS, si el sistema usa KGCS
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    theme: default
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+# Opciones globales: se muestra el código, se ocultan avisos y mensajes.
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(tidyverse)
+stopifnot(params$nivell %in% c("Construir", "Dissenyar"))
+```
+
+<!-- Plantilla del entregable del hackathon (kit), hecha a partir de templates/dds-template.Rmd.
+     Las secciones y sus títulos son fijos: la rúbrica los busca por número.
+     Los chunks marcados `eval = FALSE` son tuyos: escribe en ellos el código y quita `eval = FALSE`.
+     Las tablas en Markdown se rellenan directamente; sustituye cada «…» y cada texto en cursiva. -->
+
+<details>
+<summary><strong>Enunciado (haz clic para desplegar)</strong></summary>
+
+**Por equipo · S8, jueves 17/12/2026 · 18:30–21:30 (trabajo: 18:45–20:50; ficha de compliance 20:50–21:05)**
+**Entregable:** este `.Rmd` (y, si el sistema es de nivel *Construir*, el código o la configuración) en el repo del equipo, con un `commit`, **antes de las 21:25**. Se cierra en el aula.
+
+**Qué tienes que hacer.** Presentar un sistema sobre un problema de ciberseguridad delimitado: prototipo (*Construir*) o diseño completo (*Dissenyar*, diseñar), con grounding y procedencia, validación con casos negativos, riesgos y controles identificados y limitaciones explícitas. La rúbrica es la misma para los dos niveles (`rubrica.md`); lo que cambia es la evidencia.
+
+**Qué entrega el informe.** Las nueve secciones de esta plantilla, en este orden: problema, arquitectura (diagrama Mermaid), fuentes y datos, implementación o plan de validación, los cuatro casos de validación, riesgos y controles, ficha de compliance, limitaciones y procedencia.
+
+**Criterios.** Los seis de `rubrica.md`, de 0 a 3. El peso dentro de la evaluación se anunciará en clase.
+
+</details>
+
+## Equipo y reto
+
+| | |
+|---|---|
+| Equipo | `r params$equip` |
+| Nivel | `r params$nivell` |
+| Reto | `r params$repte` |
+| Versión del grafo (`BuildMetadata`) | `r if (nzchar(params$versio_graf)) params$versio_graf else "n/a (no se usa KGCS, o aún no lo has puesto en los params)"` |
+
+## 1. Problema delimitado
+
+*Cinco campos, concretos. Si no se puede decir en una frase cada uno, el problema aún no está delimitado.*
+
+| Campo | Tu sistema |
+|---|---|
+| Usuario | *Quién lo usa (un rol, no «todo el mundo»)* |
+| Tarea | *Qué quiere hacer el usuario* |
+| Entrada | *Qué recibe el sistema (formato, ejemplo)* |
+| Salida | *Qué devuelve (formato, ejemplo)* |
+| Límites | *Qué queda fuera: qué no hace y qué no debe hacer nunca* |
+
+## 2. Arquitectura justificada
+
+*Cada pieza debe responder a una limitación concreta. Si una pieza no resuelve ninguna, quítala.*
+
+Diagrama de arquitectura (Mermaid). Sustituye el del ejemplo; se puede pegar en <https://mermaid.live> para verlo, y si lo prefieres puedes entregar un Excalidraw exportado a PNG o SVG junto a este fichero.
+
+```mermaid
+flowchart LR
+  U[Usuario] -->|pregunta| A[Componente A]
+  A -->|consulta| B[(Fuente de datos)]
+  B -->|resultado + identificadores| A
+  A -->|respuesta con procedencia| U
+  H[Persona que revisa] -.->|valida| A
+```
+
+| Pieza | Limitación que resuelve | De dónde viene (fuente o herramienta) |
+|---|---|---|
+| *…* | *…* | *…* |
+
+## 3. Fuentes y datos
+
+*Qué datos usa el sistema, de dónde salen y en qué versión. Si usa KGCS, la versión del grafo es obligatoria.*
+
+| Fuente | Qué se toma de ella | Versión o fecha |
+|---|---|---|
+| *…* | *…* | *…* |
+
+*Procedencia de cada afirmación de la salida:* identificador, fuente y versión del grafo. *Di exactamente dónde se ve en tu sistema (Construir) o dónde se mostraría (Dissenyar).*
+
+## 4. Implementación o plan de validación
+
+```{r nivell, echo=FALSE, results='asis'}
+if (params$nivell == "Construir") {
+  cat("**Nivel Construir.** Describe el prototipo: qué hace, cómo se ejecuta (una orden o un chunk), y muestra **un ejemplo de ejecución** con entrada y salida. R o Python a elección; el código va en este fichero o en un fichero del repo al que se hace referencia.\n")
+} else {
+  cat("**Nivel Dissenyar (diseñar).** Describe el flujo completo del sistema, pieza a pieza, y el **plan de validación**: qué se mediría, con qué datos y con qué umbral de éxito. Sin código; el razonamiento tiene que ser tan preciso como si lo tuvieras que implementar.\n")
+}
+```
+
+*Texto de tu implementación o de tu plan.*
+
+```{r exemple-execucio, eval = FALSE}
+# Construir: el ejemplo de ejecución (entrada → salida). Quita eval = FALSE cuando haya código.
+# Dissenyar: borra este chunk.
+```
+
+## 5. Validación con casos negativos
+
+*Los cuatro casos son fijos. Para cada uno: la entrada, el resultado que esperabas, lo que has obtenido (Construir) o cómo lo medirías (Dissenyar), y si el sistema lo gestiona bien.*
+
+| Caso | Entrada | Resultado esperado | Resultado obtenido (Construir) / cómo se mediría (Dissenyar) | ¿Lo gestiona? |
+|---|---|---|---|---|
+| **Éxito** | *…* | *…* | *…* | *sí / no* |
+| **Datos incompletos** | *…* | *…* | *…* | *sí / no* |
+| **Caso ambiguo** | *…* | *…* | *…* | *sí / no* |
+| **Respuesta incorrecta** | *…* | *…* | *…* | *sí / no* |
+
+*Si el nivel es Dissenyar, marca «predicción» en la columna del resultado obtenido: no se ha ejecutado.*
+
+## 6. Riesgos y controles
+
+*Tres riesgos o más, de **tu** sistema (no «la IA tiene sesgos»), cada uno con un control concreto y un responsable.*
+
+| # | Riesgo | Componente afectado | Control | Responsable |
+|---|---|---|---|---|
+| 1 | *…* | *…* | *…* | *…* |
+| 2 | *…* | *…* | *…* | *…* |
+| 3 | *…* | *…* | *…* | *…* |
+
+## 7. Ficha de compliance
+
+*La misma ficha que `fitxa-compliance.es.md`, incrustada. Una frase por campo.*
+
+| Campo | Tu sistema |
+|---|---|
+| Finalidad | *…* |
+| Datos (cuáles, de dónde, ¿personales?) | *…* |
+| Decisiones afectadas | *…* |
+| Supervisión humana (dónde, quién) | *…* |
+| Evidencias que se conservan | *…* |
+| Responsable | *…* |
+
+## 8. Limitaciones y mejoras futuras
+
+*Qué no hace el sistema, dónde falla (con un caso de la sección 5 o del ejercicio 1 que lo muestre) y qué haría falta para arreglarlo.*
+
+- **Qué no hace:** *…*
+- **Dónde falla:** *…*
+- **Qué haría falta:** *…*
+
+## 9. Procedencia
+
+*Versiones y entorno, para que otra persona pueda reproducir el resultado.*
+
+```{r procedencia}
+cat("Equipo:", params$equip, "| nivel:", params$nivell, "| reto:", params$repte, "\n")
+cat("Versión del grafo (BuildMetadata):",
+    if (nzchar(params$versio_graf)) params$versio_graf else "no aplica o no indicada", "\n")
+if (requireNamespace("mitre", quietly = TRUE))
+  cat("mitre", as.character(packageVersion("mitre")), "\n")
+sessionInfo()
+```
