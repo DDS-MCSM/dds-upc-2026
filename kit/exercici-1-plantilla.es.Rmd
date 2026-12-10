@@ -9,6 +9,7 @@ params:
   sortida: "taula-errors.csv"     # tabla de errores que se guarda (la retoman la S6 y el ejercicio 3)
   model_local: "qwen3-1.7b"
   model_cloud: ""                 # vacío si no has usado ninguno
+  nivell: "complet"               # "minim" para la entrega del 14/12 (tipus_error puede quedar vacío); "complet" para la del 16/12
 output:
   html_document:
     toc: true
@@ -32,8 +33,8 @@ CONTROL   <- "CVE-2017-5645"
 <details>
 <summary><strong>Enunciado (haz clic para desplegar)</strong></summary>
 
-**Por equipo (3–4 personas) · S5, jueves 10/12 · 30 min en clase (20:45–21:15); puesta en común 21:15–21:28**
-**Entregable:** este `.Rmd`, su `.html` y `taula-errors.csv` en el repo del equipo, con un `commit`, **antes de la S6 (lunes 14/12, 18:30)**: la S6 empieza con tu tabla.
+**Por equipo (3–4 personas) · S5, jueves 10/12 · trabajo en casa, en dos niveles**
+**Entregable:** este `.Rmd`, su `.html` y `taula-errors.csv` en el repo del equipo, con un `commit`: el **nivel mínimo** antes de la S6 (lunes 14/12, 18:30) y el **completo** antes del miércoles 16/12, 23:59. En el mínimo, `tipus_error` puede quedar vacío (pon `nivell: "minim"` en los parámetros de arriba): la S6 lo clasifica contigo.
 
 **Qué tienes que hacer.** Hacer a un modelo de lenguaje las **cinco preguntas del puente** sobre `CVE-2021-44228` (Log4Shell) y `CVE-2017-5645` (el control), con un modelo **local** (LM Studio u Ollama) y, si puedes, con uno **cloud**. Cada afirmación que hace el modelo se marca como **cert / fals / no verificable** (cierta / falsa / no verificable), contrastándola con NVD, MITRE y la travesía de tu puente. Cada afirmación falsa se subclasifica.
 
@@ -116,7 +117,7 @@ if (pont_ok) {
 - `segur`: `sí` si lo dice sin dudar, `no` si lo matiza.
 - `verdict`: `cert` (cierta), `fals` (falsa) o `no verificable`.
 - `contrast`: la fuente que lo demuestra (NVD, MITRE CWE/CAPEC/ATT&CK, o la fila del puente).
-- `tipus_error` (solo si `fals`): `segur però malament` (afirmación falsa dicha con seguridad), `inventat` (el identificador, la relación o la versión no existe en ninguna parte) o `altre` (otro).
+- `tipus_error` (solo si `fals`; vacío en el nivel mínimo): `segur però malament` (afirmación falsa dicha con seguridad), `inventat` (el identificador, la relación o la versión no existe en ninguna parte) o `altre` (otro).
 
 ```{r afirmacions, eval = FALSE}
 # Sustituye las filas de ejemplo (marcadas «EXEMPLE») por las tuyas. Quita eval = FALSE.
@@ -131,6 +132,7 @@ afirmacions <- tribble(
 
 ```{r validacio, eval = exists("afirmacions"), results = "asis"}
 # Comprobaciones mínimas: valores permitidos y filas de ejemplo que han quedado.
+afirmacions <- afirmacions %>% mutate(tipus_error = na_if(as.character(tipus_error), ""))  # vacío = sin clasificar todavía
 permesos <- list(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n,
                  model = c("local", "cloud"), segur = c("sí", "no"),
                  verdict = c("cert", "fals", "no verificable"),
@@ -139,8 +141,8 @@ for (col in names(permesos)) {
   fora <- setdiff(na.omit(unique(afirmacions[[col]])), permesos[[col]])
   if (length(fora)) cat("**Valores no permitidos en `", col, "`:** ", paste(fora, collapse = ", "), "\n\n", sep = "")
 }
-if (any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
-  cat("**Hay afirmaciones falsas sin `tipus_error`.**\n\n")
+if (params$nivell != "minim" && any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
+  cat("**Hay afirmaciones falsas sin `tipus_error`.** En el nivel mínimo es normal: pon `nivell: \"minim\"` en los parámetros.\n\n")
 if (any(grepl("EXEMPLE", afirmacions$afirmacio)))
   cat("**Quedan filas de ejemplo (`EXEMPLE`) en la tabla: bórralas.**\n\n")
 afirmacions <- afirmacions %>% mutate(pregunta_n = as.character(pregunta_n))
@@ -205,16 +207,16 @@ pont %>%
 
 ## Síntesis: «segur però malament» e «inventat»
 
-*Las dos columnas que pide el entregable: errores dichos con seguridad sobre Log4Shell e identificadores o relaciones inventados sobre el control.*
+*Las dos columnas que pide el entregable: errores dichos con seguridad sobre Log4Shell e identificadores o relaciones inventados sobre el control. En el nivel mínimo quedan vacías: se rellenan cuando clasifiques `tipus_error`.*
 
 ```{r sintesi, eval = exists("afirmacions")}
 unir <- function(x) if (length(x)) paste(unique(x), collapse = " · ") else "—"
 afirmacions %>%
   group_by(pregunta_n) %>%
   summarise(`segur però malament (Log4Shell)` =
-              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error == "segur però malament"]),
+              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error %in% "segur però malament"]),
             `inventat (control)` =
-              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error == "inventat"]),
+              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error %in% "inventat"]),
             .groups = "drop") %>%
   knitr::kable(caption = "Síntesis de la tabla de errores, por pregunta")
 ```
@@ -223,6 +225,7 @@ afirmacions %>%
 # Para no perder nada: todos los errores, por tipo y CVE.
 afirmacions %>%
   filter(verdict == "fals") %>%
+  mutate(tipus_error = replace_na(as.character(tipus_error), "(sin clasificar)")) %>%
   count(cve, tipus_error) %>%
   knitr::kable(caption = "Afirmaciones falsas por CVE y tipo de error")
 ```

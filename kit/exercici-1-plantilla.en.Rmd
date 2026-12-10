@@ -9,6 +9,7 @@ params:
   sortida: "taula-errors.csv"     # error table that gets saved (S6 and exercise 3 pick it up again)
   model_local: "qwen3-1.7b"
   model_cloud: ""                 # empty if you have not used one
+  nivell: "complet"               # "minim" for the 14/12 submission (tipus_error may stay empty); "complet" for the 16/12 one
 output:
   html_document:
     toc: true
@@ -32,8 +33,8 @@ CONTROL   <- "CVE-2017-5645"
 <details>
 <summary><strong>Brief (click to expand)</strong></summary>
 
-**By team (3–4 people) · S5, Thursday 10/12 · 30 min in class (20:45–21:15); class discussion 21:15–21:28**
-**Deliverable:** this `.Rmd`, its `.html` and `taula-errors.csv` in the team repo, with a `commit`, **before S6 (Monday 14/12, 18:30)**: S6 starts with your table.
+**By team (3–4 people) · S5, Thursday 10/12 · work at home, in two levels**
+**Deliverable:** this `.Rmd`, its `.html` and `taula-errors.csv` in the team repo, with a `commit`: the **minimum level** before S6 (Monday 14/12, 18:30) and the **complete** one before Wednesday 16/12, 23:59. At the minimum, `tipus_error` may stay empty (set `nivell: "minim"` in the parameters above): S6 classifies it with you.
 
 **What you have to do.** Ask a language model the **five bridge questions** about `CVE-2021-44228` (Log4Shell) and `CVE-2017-5645` (the control), using a **local** model (LM Studio or Ollama) and, if you can, a **cloud** one. Every claim the model makes is marked **cert / fals / no verificable** (true / false / not verifiable), checked against NVD, MITRE and the traversal of your bridge. Every false claim gets a sub-type.
 
@@ -116,7 +117,7 @@ if (pont_ok) {
 - `segur`: `sí` if it says it without hesitating, `no` if it hedges.
 - `verdict`: `cert` (true), `fals` (false) or `no verificable` (not verifiable).
 - `contrast`: the source that proves it (NVD, MITRE CWE/CAPEC/ATT&CK, or the bridge row).
-- `tipus_error` (only if `fals`): `segur però malament` (false claim said with confidence), `inventat` (the identifier, the relation or the version exists nowhere) or `altre` (other).
+- `tipus_error` (only if `fals`; empty at the minimum level): `segur però malament` (false claim said with confidence), `inventat` (the identifier, the relation or the version exists nowhere) or `altre` (other).
 
 ```{r afirmacions, eval = FALSE}
 # Replace the example rows (marked "EXEMPLE") with yours. Remove eval = FALSE.
@@ -131,6 +132,7 @@ afirmacions <- tribble(
 
 ```{r validacio, eval = exists("afirmacions"), results = "asis"}
 # Minimal checks: allowed values and example rows left over.
+afirmacions <- afirmacions %>% mutate(tipus_error = na_if(as.character(tipus_error), ""))  # empty = not classified yet
 permesos <- list(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n,
                  model = c("local", "cloud"), segur = c("sí", "no"),
                  verdict = c("cert", "fals", "no verificable"),
@@ -139,8 +141,8 @@ for (col in names(permesos)) {
   fora <- setdiff(na.omit(unique(afirmacions[[col]])), permesos[[col]])
   if (length(fora)) cat("**Values not allowed in `", col, "`:** ", paste(fora, collapse = ", "), "\n\n", sep = "")
 }
-if (any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
-  cat("**There are false claims without `tipus_error`.**\n\n")
+if (params$nivell != "minim" && any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
+  cat("**There are false claims without `tipus_error`.** At the minimum level this is normal: set `nivell: \"minim\"` in the parameters.\n\n")
 if (any(grepl("EXEMPLE", afirmacions$afirmacio)))
   cat("**Example rows (`EXEMPLE`) are still in the table: delete them.**\n\n")
 afirmacions <- afirmacions %>% mutate(pregunta_n = as.character(pregunta_n))
@@ -205,16 +207,16 @@ pont %>%
 
 ## Synthesis: “segur però malament” and “inventat”
 
-*The two columns the deliverable asks for: errors said with confidence about Log4Shell, and invented identifiers or relations about the control.*
+*The two columns the deliverable asks for: errors said with confidence about Log4Shell, and invented identifiers or relations about the control. At the minimum level they stay empty: they fill in when you classify `tipus_error`.*
 
 ```{r sintesi, eval = exists("afirmacions")}
 unir <- function(x) if (length(x)) paste(unique(x), collapse = " · ") else "—"
 afirmacions %>%
   group_by(pregunta_n) %>%
   summarise(`segur però malament (Log4Shell)` =
-              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error == "segur però malament"]),
+              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error %in% "segur però malament"]),
             `inventat (control)` =
-              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error == "inventat"]),
+              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error %in% "inventat"]),
             .groups = "drop") %>%
   knitr::kable(caption = "Synthesis of the error table, by question")
 ```
@@ -223,6 +225,7 @@ afirmacions %>%
 # So that nothing is lost: all the errors, by type and CVE.
 afirmacions %>%
   filter(verdict == "fals") %>%
+  mutate(tipus_error = replace_na(as.character(tipus_error), "(unclassified)")) %>%
   count(cve, tipus_error) %>%
   knitr::kable(caption = "False claims per CVE and error type")
 ```

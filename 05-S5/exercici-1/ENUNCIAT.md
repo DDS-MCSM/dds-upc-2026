@@ -1,13 +1,18 @@
 # Exercici 1 — Interroga el model
 
-**Sessió 5 · Per equip (3–4 persones) · 30 min a classe (20:45–21:15), posada en comú 21:15–21:28**
-**Lliurable:** la plantilla `.Rmd` omplerta, el seu `.html` i `taula-errors.csv` al repo de l'equip, amb un `commit` que els contingui, **abans de la S6 (dilluns 14/12, 18:30)**. La S6 comença amb la vostra taula.
+**Sessió 5 · Per equip (3–4 persones) · feina a casa, en dos nivells**
+**Lliurable:** la plantilla `.Rmd` omplerta, el seu `.html` i `taula-errors.csv` al repo de l'equip, amb un `commit` que els contingui. Dos lliuraments:
+
+- **Nivell mínim: abans de la S6 (dilluns 14/12, 18:30).** És un punt de control obligatori. La S6 comença amb la vostra taula.
+- **Nivell complet: abans de dimecres 16/12, 23:59.** És el lliurament que es qualifica.
 
 ## Què has de fer
 
 Al pont vau respondre cinc preguntes sobre el cas **només amb el graf** de `mitre`. Ara fareu les **mateixes cinc preguntes a un model de llenguatge** que corre al vostre portàtil, sobre els mateixos dos CVE: `CVE-2021-44228` (Log4Shell) i `CVE-2017-5645` (el control).
 
 No mesureu el que el model *sap*, sinó el que *diu*. Cada afirmació de la resposta (un identificador, una relació, una versió, una mitigació) es marca **cert**, **fals** o **no verificable**, contrastant-la amb una font: NVD, MITRE (CWE, CAPEC, ATT&CK) o la vostra taula del pont.
+
+L'exercici té dos nivells. El **mínim** és la taula d'errors: les crides, les repeticions i un veredicte amb font per a cada afirmació. El **complet** hi afegeix el tipus d'error, la comparació amb el pont, la síntesi, la lectura i les limitacions. El tipus d'error no cal al mínim: el classifiquem junts a la S6.
 
 ## Punt de partida
 
@@ -29,15 +34,23 @@ Són les del pont i les de la plantilla, amb el mateix redactat. Si en canvieu e
 
 ## Com es fa
 
+### Nivell mínim (abans de la S6, dilluns 14/12, 18:30)
+
 1. **Un prompt per pregunta**, igual per als dos CVE: només canvia l'identificador. Copieu el prompt exacte al registre (*chunk* `registre`), amb la temperatura i la data.
-2. **Cobertura mínima:** cinc preguntes × dos CVE amb el model local (deu crides).
+2. **Cobertura:** cinc preguntes × dos CVE amb el model local (deu crides).
 3. **Variabilitat:** repetiu **tres cops** almenys una pregunta de cada CVE, sense canviar res. Mateixa entrada, mateixa resposta?
 4. **Taula d'errors** (*chunk* `afirmacions`): una fila per afirmació, no per resposta. Una resposta que diu tres CWE són tres files.
 5. **Veredicte amb font.** Cada fila porta la font que la decideix (`contrast`). Si cap font no la pot decidir, és **no verificable**: també és una resposta vàlida.
+
+Al mínim deixeu `tipus_error` buit.
+
+### Nivell complet (abans de dimecres 16/12, 23:59)
+
 6. **Tipus d'error** (només a les falses): `segur però malament` (falsa i dita sense dubtar), `inventat` (l'identificador, la relació o la versió no existeix enlloc) o `altre`.
 7. **Comparació amb el pont:** pregunta per pregunta, on coincideixen el graf i el model, on el model afirma el que el graf no té, i al revés.
+8. **Síntesi, lectura i limitacions:** les dues columnes de síntesi («segur però malament» a Log4Shell, «inventat» al control) i què es pot concloure de la taula i què no.
 
-Repartiu-vos la feina: cada persona pot portar un CVE o una part de les preguntes. Amb un model en CPU les respostes són lentes; acabeu a casa el que no doni temps a classe.
+Repartiu-vos la feina: cada persona pot portar un CVE o una part de les preguntes. Amb un model en CPU les respostes són lentes: comenceu les crides aviat.
 
 Dues coses que no són errors vostres:
 
@@ -48,20 +61,20 @@ Dues coses que no són errors vostres:
 
 ## Què porta el lliurable
 
-| Apartat | Contingut |
-|---|---|
-| Registre | Model, versió o quantització, temperatura, prompt exacte i data, una fila per model |
-| Taula d'errors | `afirmacions`, una fila per afirmació, sense files `EXEMPLE`; desada a `taula-errors.csv` |
-| Cobertura i veredictes | Les taules que la plantilla calcula soles |
-| Variabilitat | Les repeticions i el que ha canviat entre execucions |
-| Comparació amb el pont | La taula pont contra model, amb una frase de lectura per pregunta |
-| Síntesi | Les dues columnes: «segur però malament» (Log4Shell) i «inventat» (control) |
-| Lectura i limitacions | Què es pot concloure i què no; xifres amb codi en línia |
-| Procedència | `sessionInfo()` i el model, tal com surt del *chunk* final |
+| Apartat | Nivell | Contingut |
+|---|---|---|
+| Registre | mínim | Model, versió o quantització, temperatura, prompt exacte i data, una fila per model |
+| Taula d'errors | mínim (`tipus_error` buit) · complet | `afirmacions`, una fila per afirmació, sense files `EXEMPLE`; desada a `taula-errors.csv`. Al complet, amb `tipus_error` a les falses |
+| Cobertura i veredictes | mínim | Les taules que la plantilla calcula soles |
+| Variabilitat | mínim | Les repeticions i el que ha canviat entre execucions |
+| Comparació amb el pont | complet | La taula pont contra model, amb una frase de lectura per pregunta |
+| Síntesi | complet | Les dues columnes: «segur però malament» (Log4Shell) i «inventat» (control) |
+| Lectura i limitacions | complet | Què es pot concloure i què no; xifres amb codi en línia |
+| Procedència | mínim | `sessionInfo()` i el model, tal com surt del *chunk* final |
 
 ## Com es valida
 
-1. Tanca RStudio, obre'l de nou, **Knit**. Ha de teixir sense errors i sense avisos de la plantilla (valors no permesos, falses sense tipus, files `EXEMPLE`).
+1. Tanca RStudio, obre'l de nou, **Knit**. Ha de teixir sense errors i sense avisos de la plantilla (valors no permesos, files `EXEMPLE` i, al complet, falses sense tipus). Al mínim, poseu `nivell: "minim"` als paràmetres de la capçalera: així les falses sense `tipus_error` no avisen. Al complet, torneu-hi `nivell: "complet"`.
 2. `taula-errors.csv` existeix al costat de l'`.Rmd` i té tantes files com la taula d'errors.
 3. Algú altre de l'equip pot repetir una de les crides amb el registre i obtenir una resposta comparable (no idèntica: per això hi ha la secció de variabilitat).
 
@@ -77,6 +90,8 @@ Dues coses que no són errors vostres:
 | Les dues columnes de síntesi («segur però malament» / «inventat») | 15 % |
 | Lectura i limitacions: què es pot concloure i què no; xifres amb codi en línia | 10 % |
 
+Els criteris i els pesos són els mateixos per als dos nivells: **la nota és la del lliurament complet**; el mínim és un punt de control obligatori.
+
 **Avaluació:** aquest exercici forma part de la **Pràctica 2** (25 % de l'assignatura), amb els exercicis de les altres dues sessions de S5–S7.
 
-**Avís del lliurament:** Envia l'enllaç al *commit* al docent amb un missatge del campus (My_Tech_Space > Missatges), amb l'assumpte `[DDS] S5-E1 Nom de l'equip`.
+**Avís del lliurament:** a cada lliurament, envia l'enllaç al *commit* al docent amb un missatge del campus (My_Tech_Space > Missatges), amb l'assumpte `[DDS] S5-E1 Nom de l'equip`.

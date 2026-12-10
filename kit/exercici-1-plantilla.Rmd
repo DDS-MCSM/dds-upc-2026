@@ -9,6 +9,7 @@ params:
   sortida: "taula-errors.csv"     # taula d'errors que es desa (la reprèn la S6 i l'exercici 3)
   model_local: "qwen3-1.7b"
   model_cloud: ""                 # buit si no n'heu fet servir cap
+  nivell: "complet"               # "minim" per al lliurament del 14/12 (tipus_error pot quedar buit); "complet" per al del 16/12
 output:
   html_document:
     toc: true
@@ -32,8 +33,8 @@ CONTROL   <- "CVE-2017-5645"
 <details>
 <summary><strong>Enunciat (fes clic per desplegar)</strong></summary>
 
-**Per equip (3–4 persones) · S5, dijous 10/12 · 30 min a classe (20:45–21:15); posada en comú 21:15–21:28**
-**Lliurament:** aquest `.Rmd`, el seu `.html` i `taula-errors.csv` al repo de l'equip, amb un `commit`, **abans de la S6 (dilluns 14/12, 18:30)**: la S6 comença amb la vostra taula.
+**Per equip (3–4 persones) · S5, dijous 10/12 · feina a casa, en dos nivells**
+**Lliurament:** aquest `.Rmd`, el seu `.html` i `taula-errors.csv` al repo de l'equip, amb un `commit`: el **nivell mínim** abans de la S6 (dilluns 14/12, 18:30) i el **complet** abans de dimecres 16/12, 23:59. Al mínim, `tipus_error` pot quedar buit (poseu `nivell: "minim"` als paràmetres de dalt): la S6 el classifica amb vosaltres.
 
 **Què has de fer.** Fer a un model de llenguatge les **cinc preguntes del pont** sobre `CVE-2021-44228` (Log4Shell) i `CVE-2017-5645` (el control), a un model **local** (LM Studio o Ollama) i, si podeu, a un **cloud**. Cada afirmació que fa el model es marca **cert / fals / no verificable**, contrastant-la amb NVD, MITRE i la travessia del vostre pont. Cada afirmació falsa se subclassifica.
 
@@ -116,7 +117,7 @@ if (pont_ok) {
 - `segur`: `sí` si ho diu sense dubtar, `no` si ho matisa.
 - `verdict`: `cert`, `fals` o `no verificable`.
 - `contrast`: la font que ho demostra (NVD, MITRE CWE/CAPEC/ATT&CK, o la fila del pont).
-- `tipus_error` (només si `fals`): `segur però malament` (afirmació falsa dita amb seguretat), `inventat` (l'identificador, la relació o la versió no existeix enlloc) o `altre`.
+- `tipus_error` (només si `fals`; buit al nivell mínim): `segur però malament` (afirmació falsa dita amb seguretat), `inventat` (l'identificador, la relació o la versió no existeix enlloc) o `altre`.
 
 ```{r afirmacions, eval = FALSE}
 # Substitueix les files d'exemple (marcades «EXEMPLE») per les teves. Treu eval = FALSE.
@@ -131,6 +132,7 @@ afirmacions <- tribble(
 
 ```{r validacio, eval = exists("afirmacions"), results = "asis"}
 # Comprovacions mínimes: valors permesos i files d'exemple que han quedat.
+afirmacions <- afirmacions %>% mutate(tipus_error = na_if(as.character(tipus_error), ""))  # buit = sense classificar
 permesos <- list(cve = c(LOG4SHELL, CONTROL), pregunta_n = preguntes$pregunta_n,
                  model = c("local", "cloud"), segur = c("sí", "no"),
                  verdict = c("cert", "fals", "no verificable"),
@@ -139,8 +141,8 @@ for (col in names(permesos)) {
   fora <- setdiff(na.omit(unique(afirmacions[[col]])), permesos[[col]])
   if (length(fora)) cat("**Valors no permesos a `", col, "`:** ", paste(fora, collapse = ", "), "\n\n", sep = "")
 }
-if (any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
-  cat("**Hi ha afirmacions falses sense `tipus_error`.**\n\n")
+if (params$nivell != "minim" && any(is.na(afirmacions$tipus_error) & afirmacions$verdict == "fals"))
+  cat("**Hi ha afirmacions falses sense `tipus_error`.** Al nivell mínim és normal: posa `nivell: \"minim\"` als paràmetres.\n\n")
 if (any(grepl("EXEMPLE", afirmacions$afirmacio)))
   cat("**Queden files d'exemple (`EXEMPLE`) a la taula: esborra-les.**\n\n")
 afirmacions <- afirmacions %>% mutate(pregunta_n = as.character(pregunta_n))
@@ -205,16 +207,16 @@ pont %>%
 
 ## Síntesi: «segur però malament» i «inventat»
 
-*Les dues columnes que demana el lliurable: errors dits amb seguretat sobre Log4Shell i identificadors o relacions inventats sobre el control.*
+*Les dues columnes que demana el lliurable: errors dits amb seguretat sobre Log4Shell i identificadors o relacions inventats sobre el control. Al nivell mínim queden buides: s'omplen quan classifiqueu `tipus_error`.*
 
 ```{r sintesi, eval = exists("afirmacions")}
 unir <- function(x) if (length(x)) paste(unique(x), collapse = " · ") else "—"
 afirmacions %>%
   group_by(pregunta_n) %>%
   summarise(`segur però malament (Log4Shell)` =
-              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error == "segur però malament"]),
+              unir(afirmacio[cve == LOG4SHELL & verdict == "fals" & tipus_error %in% "segur però malament"]),
             `inventat (control)` =
-              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error == "inventat"]),
+              unir(afirmacio[cve == CONTROL & verdict == "fals" & tipus_error %in% "inventat"]),
             .groups = "drop") %>%
   knitr::kable(caption = "Síntesi de la taula d'errors, per pregunta")
 ```
@@ -223,6 +225,7 @@ afirmacions %>%
 # Per no perdre res: tots els errors, per tipus i CVE.
 afirmacions %>%
   filter(verdict == "fals") %>%
+  mutate(tipus_error = replace_na(as.character(tipus_error), "(sense classificar)")) %>%
   count(cve, tipus_error) %>%
   knitr::kable(caption = "Afirmacions falses per CVE i tipus d'error")
 ```

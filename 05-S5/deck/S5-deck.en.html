@@ -971,24 +971,30 @@ str(resposta$usage)</pre>
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Brief · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/05-S5/exercici-1/ENUNCIAT.en.md" target="_blank" rel="noopener">ENUNCIAT.en.md ↗</a></div>
-        <p>By team, with your local model:</p>
+        <p>By team, with your local model. <b>Minimum level</b>, for Mon 14/12:</p>
         <ol class="ex-steps">
           <li>Ask the 5 bridge questions (CWE, CAPEC, ATT&amp;CK techniques, CPE products, mitigations) about <span class="mono">CVE-2021-44228</span> and <span class="mono">CVE-2017-5645</span>: one prompt per question, the same for both CVEs.</li>
           <li>Repeat at least one question of each CVE three times, changing nothing.</li>
           <li>One row per claim, not per answer.</li>
-          <li>Every row: <b>true</b>, <b>false</b> or <b>not verifiable</b>, with the source that decides it.</li>
+          <li>Every row: <b>true</b>, <b>false</b> or <b>not verifiable</b>, with the source that decides it. The error type, empty.</li>
+        </ol>
+        <p style="margin-top:12px"><b>Complete level</b>, for Wed 16/12:</p>
+        <ol class="ex-steps" start="5">
           <li>On the false ones, the error type.</li>
+          <li>Comparison with the bridge, question by question.</li>
+          <li>Synthesis, reading and limitations.</li>
         </ol>
       </div>
       <div class="ex-side">
-        <div class="ex-card"><div class="t">Time</div><div class="ex-time">30 min<small>per team</small></div></div>
-        <div class="ex-card"><div class="t">Deliverable</div><p><span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> in the team repo, before S6 (Mon 14/12, 18:30).</p></div>
+        <div class="ex-card"><div class="t">Work</div><div class="ex-time">At home<small>per team</small></div></div>
+        <div class="ex-card"><div class="t">Deliverables</div><p><b>Minimum:</b> Mon 14/12, 18:30, at the start of S6.</p><p><b>Complete:</b> Wed 16/12, 23:59.</p><p>Each time, <span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> in the team repo, with a <span class="mono">commit</span>.</p></div>
       </div>
     </div>
     <h3>Template and baseline</h3>
 <pre class="code"><span class="c"># kit/exercici-1-plantilla.Rmd · one row per claim (chunk “afirmacions”)</span>
 cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_error
-<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre</span>
+<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre (empty at the minimum)</span>
+<span class="c"># at the minimum, nivell: "minim" in the template parameters</span>
 <span class="c"># baseline: taula_pont.csv from your bridge (04-S4/pont/), next to the template</span></pre>
   </section>
 
@@ -1063,9 +1069,10 @@ cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_err
     <h2>Monday: every error asks for a part</h2>
     <p class="lede">S6 starts with your error table. For each error type, which part of a system would prevent it?</p>
     <div class="findings">
-      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Submit exercise 1<span class="tag tag-warn">Mon 14/12 · 18:30</span></div><div class="finding-body"><span class="mono">.Rmd</span>, <span class="mono">.html</span> and <span class="mono">taula-errors.csv</span> in the team repo, with a <span class="mono">commit</span>.</div></div></div>
-      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Bring the table to class</div><div class="finding-body">We classify it together during the first half hour of S6. Exercise 3 (S7) reads it too.</div></div></div>
-      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Think about the hackathon challenge</div><div class="finding-body">In S6 the teams choose the S8 challenge.</div></div></div>
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Submit the minimum level of exercise 1<span class="tag tag-warn">Mon 14/12 · 18:30</span></div><div class="finding-body">The 10 calls, three repetitions of one question per CVE and one row per claim with verdict and source; the error type, empty. <span class="mono">.Rmd</span>, <span class="mono">.html</span> and <span class="mono">taula-errors.csv</span> in the team repo, with a <span class="mono">commit</span>.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Bring the table to class</div><div class="finding-body">We spend the first half hour of S6 classifying it together, error type included. We will read it again in S7.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Complete the exercise<span class="tag tag-warn">Wed 16/12 · 23:59</span></div><div class="finding-body">Error type, comparison with the bridge, synthesis, reading and limitations. This is the submission that is graded.</div></div></div>
+      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Think about the hackathon challenge</div><div class="finding-body">In S6 the teams choose the S8 challenge.</div></div></div>
     </div>
   </section>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>S5 · Quatre generacions de model: de les regles als LLM — Data Driven Security</title>
+<title>S5 · Quatre generacions de model: de les regles als LLM · Data Driven Security</title>
 <script>
   // Theme before first paint. This visual deck is designed light: light is the default.
   (function () {
@@ -522,9 +522,9 @@
       <table>
         <thead><tr><th>Dia</th><th>Sessió</th><th>Exercici → el que deixa</th></tr></thead>
         <tbody>
-          <tr><td class="time">dj 10/12</td><td><b>S5</b> · Quatre generacions de model</td><td>Ex. 1 — Interroga el model → taula d'errors</td></tr>
-          <tr><td class="time">dl 14/12</td><td><b>S6</b> · Del model al sistema</td><td>Ex. 2 — dissenyar un sistema → diagrama i taula component / risc / control</td></tr>
-          <tr><td class="time">dt 15/12</td><td><b>S7</b> · Fonamentar en coneixement: KGCS</td><td>Ex. 3 — amb i sense <i>grounding</i> → comparació amb l'ex. 1 i el pont</td></tr>
+          <tr><td class="time">dj 10/12</td><td><b>S5</b> · Quatre generacions de model</td><td>Ex. 1: Interroga el model → taula d'errors</td></tr>
+          <tr><td class="time">dl 14/12</td><td><b>S6</b> · Del model al sistema</td><td>Ex. 2: dissenyar un sistema → diagrama i taula component / risc / control</td></tr>
+          <tr><td class="time">dt 15/12</td><td><b>S7</b> · Fonamentar en coneixement: KGCS</td><td>Ex. 3: amb i sense <i>grounding</i> → comparació amb l'ex. 1 i el pont</td></tr>
           <tr><td class="time">dj 17/12</td><td><b>S8</b> · Hackathon</td><td>Prototip o disseny + pla de validació + fitxa compliance</td></tr>
         </tbody>
       </table>
@@ -971,24 +971,30 @@ str(resposta$usage)</pre>
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Enunciat · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/05-S5/exercici-1/ENUNCIAT.md" target="_blank" rel="noopener">ENUNCIAT.md ↗</a></div>
-        <p>Per equip, amb el vostre model local:</p>
+        <p>Per equip, amb el vostre model local. <b>Nivell mínim</b>, per al dl 14/12:</p>
         <ol class="ex-steps">
           <li>Feu les 5 preguntes del pont (CWE, CAPEC, tècniques ATT&amp;CK, productes CPE, mitigacions) sobre <span class="mono">CVE-2021-44228</span> i <span class="mono">CVE-2017-5645</span>: un prompt per pregunta, igual per als dos CVE.</li>
           <li>Repetiu tres cops almenys una pregunta de cada CVE, sense canviar res.</li>
           <li>Una fila per afirmació, no per resposta.</li>
-          <li>Cada fila, <b>cert</b>, <b>fals</b> o <b>no verificable</b>, amb la font que ho decideix.</li>
+          <li>Cada fila, <b>cert</b>, <b>fals</b> o <b>no verificable</b>, amb la font que ho decideix. El tipus d'error, buit.</li>
+        </ol>
+        <p style="margin-top:12px"><b>Nivell complet</b>, per al dc 16/12:</p>
+        <ol class="ex-steps" start="5">
           <li>A les falses, el tipus d'error.</li>
+          <li>Comparació amb el pont, pregunta per pregunta.</li>
+          <li>Síntesi, lectura i limitacions.</li>
         </ol>
       </div>
       <div class="ex-side">
-        <div class="ex-card"><div class="t">Temps</div><div class="ex-time">30 min<small>per equip</small></div></div>
-        <div class="ex-card"><div class="t">Lliurable</div><p><span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> al repo de l'equip, abans de la S6 (dl 14/12, 18:30).</p></div>
+        <div class="ex-card"><div class="t">Feina</div><div class="ex-time">A casa<small>per equip</small></div></div>
+        <div class="ex-card"><div class="t">Lliurables</div><p><b>Mínim:</b> dl 14/12, 18:30, a l'inici de la S6.</p><p><b>Complet:</b> dc 16/12, 23:59.</p><p>Cada cop, <span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> al repo de l'equip, amb un <span class="mono">commit</span>.</p></div>
       </div>
     </div>
     <h3>Plantilla i línia base</h3>
 <pre class="code"><span class="c"># kit/exercici-1-plantilla.Rmd · una fila per afirmació (chunk «afirmacions»)</span>
 cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_error
-<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre</span>
+<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre (buit al mínim)</span>
+<span class="c"># al mínim, nivell: "minim" als paràmetres de la plantilla</span>
 <span class="c"># línia base: taula_pont.csv del vostre pont (04-S4/pont/), al costat de la plantilla</span></pre>
   </section>
 
@@ -1063,9 +1069,10 @@ cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_err
     <h2>Dilluns: cada error demana una peça</h2>
     <p class="lede">La S6 comença amb la vostra taula d'errors. Per a cada tipus d'error, quina peça d'un sistema l'evitaria?</p>
     <div class="findings">
-      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Lliureu l'exercici 1<span class="tag tag-warn">dl 14/12 · 18:30</span></div><div class="finding-body"><span class="mono">.Rmd</span>, <span class="mono">.html</span> i <span class="mono">taula-errors.csv</span> al repo de l'equip, amb un <span class="mono">commit</span>.</div></div></div>
-      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Porteu la taula a classe</div><div class="finding-body">La primera mitja hora de la S6 la classifiquem junts. L'exercici 3 (S7) també la llegeix.</div></div></div>
-      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Penseu en el repte del hackathon</div><div class="finding-body">A la S6 els equips trien el repte de la S8.</div></div></div>
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Lliureu el nivell mínim de l'exercici 1<span class="tag tag-warn">dl 14/12 · 18:30</span></div><div class="finding-body">Les 10 crides, tres repeticions d'una pregunta per CVE i una fila per afirmació amb veredicte i font; el tipus d'error, buit. <span class="mono">.Rmd</span>, <span class="mono">.html</span> i <span class="mono">taula-errors.csv</span> al repo de l'equip, amb un <span class="mono">commit</span>.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Porteu la taula a classe</div><div class="finding-body">La primera mitja hora de la S6 la dediquem a classificar-la junts, amb el tipus d'error. A la S7 també la llegirem.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Completeu l'exercici<span class="tag tag-warn">dc 16/12 · 23:59</span></div><div class="finding-body">Tipus d'error, comparació amb el pont, síntesi, lectura i limitacions. És el lliurament que es qualifica.</div></div></div>
+      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Penseu en el repte del hackathon</div><div class="finding-body">A la S6 els equips trien el repte de la S8.</div></div></div>
     </div>
   </section>
 
@@ -1089,21 +1096,21 @@ cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_err
       <div>
         <h3>Material de la sessió</h3>
         <ul class="list">
-          <li><b>Exercici 1</b> — <a href="../exercici-1/ENUNCIAT.md"><span class="mono">05-S5/exercici-1/ENUNCIAT.md</span></a></li>
-          <li><b>Plantilla</b> — <a href="../../kit/exercici-1-plantilla.Rmd"><span class="mono">kit/exercici-1-plantilla.Rmd</span></a></li>
-          <li><b>Guia de LM Studio / Ollama</b> — <a href="../guia-lm-studio.md"><span class="mono">05-S5/guia-lm-studio.md</span></a></li>
-          <li><b>Línia base</b> — el vostre <span class="mono">taula_pont.csv</span> (<a href="../../04-S4/pont/"><span class="mono">04-S4/pont/</span></a>)</li>
+          <li><b>Exercici 1</b>: <a href="../exercici-1/ENUNCIAT.md"><span class="mono">05-S5/exercici-1/ENUNCIAT.md</span></a></li>
+          <li><b>Plantilla</b>: <a href="../../kit/exercici-1-plantilla.Rmd"><span class="mono">kit/exercici-1-plantilla.Rmd</span></a></li>
+          <li><b>Guia de LM Studio / Ollama</b>: <a href="../guia-lm-studio.md"><span class="mono">05-S5/guia-lm-studio.md</span></a></li>
+          <li><b>Línia base</b>: el vostre <span class="mono">taula_pont.csv</span> (<a href="../../04-S4/pont/"><span class="mono">04-S4/pont/</span></a>)</li>
         </ul>
       </div>
       <div>
         <h3>Referències</h3>
         <ul class="list">
-          <li><b>NVD</b> — <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">CVE-2021-44228</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-5645">CVE-2017-5645</a></li>
-          <li><b>MITRE</b> — <a href="https://cwe.mitre.org/">CWE</a>, <a href="https://capec.mitre.org/">CAPEC</a>, <a href="https://attack.mitre.org/">ATT&amp;CK</a></li>
-          <li><b>NIST</b> — <a href="https://csrc.nist.gov/publications/detail/nistir/7695/final">NISTIR 7695</a> (CPE 2.3, gramàtica)</li>
-          <li><b>Prince</b> — <a href="https://github.com/udlbook/udlbook"><i>Understanding Deep Learning</i></a>: perceptró, retropropagació, transformers</li>
-          <li><b>R Markdown: full de referència</b> — <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
-          <li><b>cpe-ops</b> (MotherHacker, <span class="mono">outreach/</span>) — <a href="assets/cpe-ops/quatre-generacions.html">quatre-generacions</a>, resum del TFM, <a href="assets/cpe-ops/model_catalog.html">catàleg de models</a>, <a href="assets/cpe-ops/benchmarks.html">benchmarks</a></li>
+          <li><b>NVD</b>: <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">CVE-2021-44228</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-5645">CVE-2017-5645</a></li>
+          <li><b>MITRE</b>: <a href="https://cwe.mitre.org/">CWE</a>, <a href="https://capec.mitre.org/">CAPEC</a>, <a href="https://attack.mitre.org/">ATT&amp;CK</a></li>
+          <li><b>NIST</b>: <a href="https://csrc.nist.gov/publications/detail/nistir/7695/final">NISTIR 7695</a> (CPE 2.3, gramàtica)</li>
+          <li><b>Prince</b>: <a href="https://github.com/udlbook/udlbook"><i>Understanding Deep Learning</i></a>: perceptró, retropropagació, transformers</li>
+          <li><b>R Markdown: full de referència</b>: <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
+          <li><b>cpe-ops</b> (MotherHacker, <span class="mono">outreach/</span>): <a href="assets/cpe-ops/quatre-generacions.html">quatre-generacions</a>, resum de la tesi, <a href="assets/cpe-ops/model_catalog.html">catàleg de models</a>, <a href="assets/cpe-ops/benchmarks.html">benchmarks</a></li>
         </ul>
       </div>
     </div>

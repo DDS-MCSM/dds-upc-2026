@@ -971,24 +971,30 @@ str(resposta$usage)</pre>
     <div class="ex-grid">
       <div class="ex-card">
         <div class="t">Enunciado · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/05-S5/exercici-1/ENUNCIAT.es.md" target="_blank" rel="noopener">ENUNCIAT.es.md ↗</a></div>
-        <p>Por equipo, con tu modelo local:</p>
+        <p>Por equipo, con tu modelo local. <b>Nivel mínimo</b>, para el lun 14/12:</p>
         <ol class="ex-steps">
           <li>Haz las 5 preguntas del puente (CWE, CAPEC, técnicas ATT&amp;CK, productos CPE, mitigaciones) sobre <span class="mono">CVE-2021-44228</span> y <span class="mono">CVE-2017-5645</span>: un prompt por pregunta, igual para los dos CVE.</li>
           <li>Repite tres veces al menos una pregunta de cada CVE, sin cambiar nada.</li>
           <li>Una fila por afirmación, no por respuesta.</li>
-          <li>Cada fila: <b>cierta</b>, <b>falsa</b> o <b>no verificable</b>, con la fuente que lo decide.</li>
+          <li>Cada fila: <b>cierta</b>, <b>falsa</b> o <b>no verificable</b>, con la fuente que lo decide. El tipo de error, vacío.</li>
+        </ol>
+        <p style="margin-top:12px"><b>Nivel completo</b>, para el mié 16/12:</p>
+        <ol class="ex-steps" start="5">
           <li>En las falsas, el tipo de error.</li>
+          <li>Comparación con el puente, pregunta por pregunta.</li>
+          <li>Síntesis, lectura y limitaciones.</li>
         </ol>
       </div>
       <div class="ex-side">
-        <div class="ex-card"><div class="t">Tiempo</div><div class="ex-time">30 min<small>por equipo</small></div></div>
-        <div class="ex-card"><div class="t">Entregable</div><p><span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> en el repo del equipo, antes de la S6 (lun 14/12, 18:30).</p></div>
+        <div class="ex-card"><div class="t">Trabajo</div><div class="ex-time">En casa<small>por equipo</small></div></div>
+        <div class="ex-card"><div class="t">Entregables</div><p><b>Mínimo:</b> lun 14/12, 18:30, al inicio de la S6.</p><p><b>Completo:</b> mié 16/12, 23:59.</p><p>Cada vez, <span class="mono">.Rmd</span> + <span class="mono">.html</span> + <span class="mono">taula-errors.csv</span> en el repo del equipo, con un <span class="mono">commit</span>.</p></div>
       </div>
     </div>
     <h3>Plantilla y línea base</h3>
 <pre class="code"><span class="c"># kit/exercici-1-plantilla.Rmd · una fila por afirmación (chunk «afirmacions»)</span>
 cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_error
-<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre</span>
+<span class="c"># verdict: cert | fals | no verificable · tipus_error: segur però malament | inventat | altre (vacío en el mínimo)</span>
+<span class="c"># en el mínimo, nivell: "minim" en los parámetros de la plantilla</span>
 <span class="c"># línea base: taula_pont.csv de tu puente (04-S4/pont/), junto a la plantilla</span></pre>
   </section>
 
@@ -1063,9 +1069,10 @@ cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_err
     <h2>El lunes: cada error pide una pieza</h2>
     <p class="lede">La S6 empieza con tu tabla de errores. Para cada tipo de error, ¿qué pieza de un sistema lo evitaría?</p>
     <div class="findings">
-      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Entrega el ejercicio 1<span class="tag tag-warn">lun 14/12 · 18:30</span></div><div class="finding-body"><span class="mono">.Rmd</span>, <span class="mono">.html</span> y <span class="mono">taula-errors.csv</span> en el repo del equipo, con un <span class="mono">commit</span>.</div></div></div>
-      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Lleva la tabla a clase</div><div class="finding-body">La primera media hora de la S6 la clasificamos juntos. El ejercicio 3 (S7) también la lee.</div></div></div>
-      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Piensa en el reto del hackathon</div><div class="finding-body">En la S6 los equipos eligen el reto de la S8.</div></div></div>
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Entrega el nivel mínimo del ejercicio 1<span class="tag tag-warn">lun 14/12 · 18:30</span></div><div class="finding-body">Las 10 llamadas, tres repeticiones de una pregunta por CVE y una fila por afirmación con veredicto y fuente; el tipo de error, vacío. <span class="mono">.Rmd</span>, <span class="mono">.html</span> y <span class="mono">taula-errors.csv</span> en el repo del equipo, con un <span class="mono">commit</span>.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Lleva la tabla a clase</div><div class="finding-body">La primera media hora de la S6 la dedicamos a clasificarla juntos, con el tipo de error. En la S7 volveremos a leerla.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Completa el ejercicio<span class="tag tag-warn">mié 16/12 · 23:59</span></div><div class="finding-body">Tipo de error, comparación con el puente, síntesis, lectura y limitaciones. Es la entrega que se califica.</div></div></div>
+      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Piensa en el reto del hackathon</div><div class="finding-body">En la S6 los equipos eligen el reto de la S8.</div></div></div>
     </div>
   </section>
 
@@ -1103,7 +1110,7 @@ cve, pregunta_n, model, execucio, afirmacio, segur, verdict, contrast, tipus_err
           <li><b>NIST</b>: <a href="https://csrc.nist.gov/publications/detail/nistir/7695/final">NISTIR 7695</a> (CPE 2.3, gramática)</li>
           <li><b>Prince</b>: <a href="https://github.com/udlbook/udlbook"><i>Understanding Deep Learning</i></a>: perceptrón, retropropagación, transformers</li>
           <li><b>R Markdown: hoja de referencia</b>: <a href="https://opensource.posit.co/resources/cheatsheets/rmarkdown/rmarkdown.pdf">Posit (PDF)</a></li>
-          <li><b>cpe-ops</b> (MotherHacker, <span class="mono">outreach/</span>): <a href="assets/cpe-ops/quatre-generacions.html">quatre-generacions</a>, resumen del TFM, <a href="assets/cpe-ops/model_catalog.html">catálogo de modelos</a>, <a href="assets/cpe-ops/benchmarks.html">benchmarks</a></li>
+          <li><b>cpe-ops</b> (MotherHacker, <span class="mono">outreach/</span>): <a href="assets/cpe-ops/quatre-generacions.html">quatre-generacions</a>, resumen de la tesis, <a href="assets/cpe-ops/model_catalog.html">catálogo de modelos</a>, <a href="assets/cpe-ops/benchmarks.html">benchmarks</a></li>
         </ul>
       </div>
     </div>
