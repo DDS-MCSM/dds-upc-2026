@@ -26,6 +26,7 @@ Entre S4 i S5 hi ha un exercici-pont (festiu 07–08/12, lliurament el 09/12).
 - **R ≥ 4.4**
 - **RStudio**
 - **git**
+- **Des de la S5: LM Studio amb un model local.** La guia és a [`05-S5/guia-lm-studio.md`](05-S5/guia-lm-studio.md).
 - **El paquet `mitre` de la branca `dds-2026`.** No instal·lis el de CRAN: porta una mostra molt petita i no conté el cas de l'assignatura. La guia d'instal·lació (via GitHub i via tarball) arriba amb el material de [`01-S1`](01-S1/). El tarball i el seu `SHA256SUMS` es publiquen a les [*releases*](https://github.com/DDS-MCSM/dds-upc-2026/releases).
 
 ## Com es lliura cada exercici
@@ -50,12 +51,14 @@ Tres pràctiques (20 %, 25 % i 25 %) i un examen (30 %); cal un mínim de 5 a ca
 | S3 | Exercici 2 · l'inventari i el cas | 2a individual, 2b equip | P1 | 30 % | dg 06/12, 23:59 |
 | S4 | Exercici 3 · exploració visual del cas | equip | P1 | 20 % | dc 09/12, 23:59 |
 | S4 → S5 | Exercici-pont · el graf del cas | equip | P1 | 30 % | dc 09/12, 23:59 |
-| S5 | Exercici 1 de la S5 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
+| S5 | Exercici 1 de la S5 · interroga el model | equip | P2 | es dirà a la S6 | mínim dl 14/12, 18:30 · complet dc 16/12, 23:59 |
 | S6 | Exercici 2 de la S6 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
 | S7 | Exercici 3 de la S7 | vegeu l'enunciat | P2 | s'indica a la sessió | s'indica a la sessió |
 | S8 | Hackathon | equip | P3 | 100 % | a l'aula, dj 17/12 |
 
 Els exercicis de S5–S7 tornen a numerar-se de l'1 al 3: anomena'ls sempre amb la sessió («exercici 1 de la S5»).
+
+Els exercicis de S2 a S4 i el pont van tenir al final un termini únic, el dimecres 09/12 a les 23:59, sense penalització (avís del 06/12 pel campus). L'exercici 1 de la S5 es lliura en dos nivells; l'enunciat diu què porta cadascun.
 
 ## Dades i privadesa
 
