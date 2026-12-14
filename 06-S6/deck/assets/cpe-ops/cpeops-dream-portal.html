@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cpe-ops — dream portal (navigable mockup)</title>
+<style>
+  :root {
+    --blue-deep: #1F4E79; --blue: #2E6CB5; --blue-soft: #eaf1f9;
+    --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #898781;
+    --page: #eceae6; --surface: #f9f9f7; --card: #ffffff; --line: #e1e0d9;
+    --good: #0ca30c; --good-soft: #e9f7e9; --warn: #b96b00; --warn-soft: #fdf3e4;
+    --mh: #eda100; --danger: #c0392b; --danger-soft: #f6e7e5;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --display: "Space Grotesk", "IBM Plex Sans", "Segoe UI", sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--page); font-family: var(--body); color: var(--ink); padding: 28px 18px 10px; }
+
+  .browser { max-width: 1460px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+             box-shadow: 0 18px 50px rgba(11,11,11,.22), 0 2px 8px rgba(11,11,11,.12);
+             border: 1px solid #c9c8c0; background: var(--surface); }
+  .chrome { background: #dddcd6; padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid #c9c8c0; }
+  .lights { display: flex; gap: 6px; }
+  .lights span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+  .lights .r { background: #f45952; } .lights .y { background: #f5b942; } .lights .g { background: #34c748; }
+  .tab { background: var(--surface); border-radius: 7px 7px 0 0; padding: 5px 14px; font-size: 12px;
+         color: var(--ink-2); display: flex; align-items: center; gap: 7px; margin-bottom: -9px;
+         border: 1px solid #c9c8c0; border-bottom: none; }
+  .tab .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--blue); display: inline-block; }
+  .urlbar { flex: 1; background: #fff; border: 1px solid #c9c8c0; border-radius: 15px;
+            font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); padding: 4px 14px; }
+
+  .app { display: grid; grid-template-columns: 208px 1fr; min-height: 820px; background: var(--surface); }
+
+  /* sidebar */
+  .side { background: var(--blue-deep); color: #dfe9f5; display: flex; flex-direction: column; }
+  .brand { padding: 16px 16px 12px; border-bottom: 1px solid rgba(255,255,255,.14); }
+  .brand .name { font-family: var(--display); font-weight: 700; font-size: 17px; color: #fff; letter-spacing: .3px; }
+  .brand .name b { color: var(--mh); font-weight: 700; }
+  .brand .sub { font-family: var(--mono); font-size: 9.5px; color: #9db8d6; margin-top: 3px; letter-spacing: .4px; }
+  .nav { padding: 8px 0; flex: 1; }
+  .nav a { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px;
+           font-size: 13px; color: #c6d6ea; text-decoration: none; cursor: pointer; }
+  .nav a:hover { background: rgba(255,255,255,.07); }
+  .nav a .n { font-family: var(--mono); font-size: 10.5px; background: rgba(255,255,255,.13);
+              border-radius: 9px; padding: 1px 7px; color: #e8f0fa; }
+  .nav a.on { background: rgba(255,255,255,.13); color: #fff; font-weight: 600;
+              box-shadow: inset 3px 0 0 var(--mh); }
+  .side .foot { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.14);
+                font-family: var(--mono); font-size: 10px; color: #9db8d6; line-height: 1.7; }
+  .side .foot .ok { color: #7fd88a; }
+
+  /* main + sections */
+  .main { padding: 20px 24px 26px; overflow: hidden; }
+  .screen { display: none; }
+  .screen.on { display: block; }
+  .main h1 { font-family: var(--display); font-size: 21px; margin: 0; letter-spacing: .2px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .head .date { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 316px; gap: 20px; align-items: start; }
+  .grid2eq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; }
+  .kpi .v { font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--blue-deep); }
+  .kpi .v small { font-size: 12px; color: var(--ink-3); font-weight: 400; }
+  .kpi .l { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+  .kpi .t { font-family: var(--mono); font-size: 9.5px; color: var(--good); margin-top: 4px; }
+  .kpi .t.warn { color: var(--warn); }
+  .kpi .t.mut { color: var(--ink-3); }
+
+  h2.sec { font-family: var(--display); font-size: 13.5px; margin: 20px 0 9px; color: var(--ink);
+           display: flex; align-items: center; gap: 8px; }
+  h2.sec:first-of-type { margin-top: 4px; }
+  h2.sec .count { font-family: var(--mono); font-size: 10.5px; font-weight: 400; background: var(--blue-soft);
+                  color: var(--blue-deep); border-radius: 9px; padding: 1px 8px; }
+  h2.sec .zero { font-family: var(--mono); font-size: 9.5px; font-weight: 400; color: var(--good); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 13px 15px 12px; margin-bottom: 10px; }
+  .raw { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-bottom: 6px; }
+  .raw b { color: var(--ink-2); font-weight: 600; }
+  .cpe { font-family: var(--mono); font-size: 13.5px; color: var(--blue-deep); font-weight: 600;
+         margin-bottom: 8px; word-break: break-all; }
+  .cpe .star { color: var(--ink-3); font-weight: 400; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { font-family: var(--mono); font-size: 10px; border-radius: 4px; padding: 2px 7px;
+          border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .chip .c { color: var(--good); font-weight: 600; }
+  .chip .c.mid { color: var(--warn); }
+  .chip.case-a { background: var(--good-soft); border-color: #bfe3bf; color: #0a7a0a; }
+  .chip.case-b { background: var(--warn-soft); border-color: #eed9b8; color: var(--warn); }
+  .chip.case-c { background: var(--danger-soft); border-color: #e8c4be; color: var(--danger); }
+  .chip.dict { background: var(--blue-soft); border-color: #cbdcf0; color: var(--blue-deep); }
+  .meta { font-size: 11px; color: var(--ink-2); margin-bottom: 4px; }
+  .meta .kg { color: var(--blue); font-weight: 600; }
+  .note { font-size: 10.5px; color: var(--ink-3); font-style: italic; margin-bottom: 9px; }
+  .acts { display: flex; gap: 7px; align-items: center; }
+  .btn { font-family: var(--body); font-size: 11.5px; border-radius: 6px; padding: 5px 12px;
+         border: 1px solid var(--line); background: #fff; color: var(--ink-2); cursor: default; }
+  .btn.ok { background: var(--good); border-color: #0a8a0a; color: #fff; font-weight: 600; }
+  .btn.notary { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; font-weight: 600; }
+  .btn.ghost-danger { color: var(--danger); }
+  .btn.block { display: block; width: 100%; text-align: center; }
+  .acts .spacer { flex: 1; }
+  .acts .id { font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); }
+
+  /* generic table */
+  .tbl { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+         width: 100%; border-collapse: collapse; }
+  .tbl th { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px;
+            color: var(--ink-3); text-align: left; padding: 8px 12px; background: var(--surface);
+            border-bottom: 1px solid var(--line); font-weight: 600; }
+  .tbl td { font-size: 11.5px; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl .mono { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); }
+  .tbl .mono.b { color: var(--blue-deep); font-weight: 600; }
+  .tbl .dim { color: var(--ink-3); font-family: var(--mono); font-size: 9.5px; }
+
+  .pill { font-family: var(--mono); font-size: 9.5px; border-radius: 8px; padding: 1px 8px;
+          display: inline-block; text-align: center; }
+  .pill.a { background: var(--good-soft); color: var(--good); }
+  .pill.b { background: var(--warn-soft); color: var(--warn); }
+  .pill.c { background: var(--danger-soft); color: var(--danger); }
+  .pill.pend { background: #efeeea; color: var(--ink-3); }
+  .pill.res { background: var(--good-soft); color: var(--good); }
+  .pill.unv { background: var(--warn-soft); color: var(--warn); }
+  .pill.cand { background: #fdf0d7; color: #9a7500; }
+  .pill.val { background: var(--blue-soft); color: var(--blue-deep); }
+  .pill.pub { background: var(--blue-deep); color: #fff; }
+  .pill.na { background: #efeeea; color: var(--ink-3); text-decoration: line-through; }
+
+  .badge { font-family: var(--mono); font-size: 9.5px; border-radius: 4px; padding: 2px 8px;
+           text-align: center; font-weight: 600; display: inline-block; }
+  .badge.run { background: var(--blue-soft); color: var(--blue); }
+  .badge.done { background: var(--good-soft); color: var(--good); }
+  .badge.queued { background: #efeeea; color: var(--ink-3); }
+  .badge.fail { background: var(--danger-soft); color: var(--danger); }
+
+  /* filter bar */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+  .f { font-family: var(--mono); font-size: 10px; border-radius: 12px; padding: 3px 11px;
+       border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: default; }
+  .f.on { background: var(--blue-deep); color: #fff; border-color: var(--blue-deep); }
+  .search { flex: 1; min-width: 160px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+            background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px;
+            text-align: left; }
+
+  /* bars */
+  .frow { display: grid; grid-template-columns: 84px 1fr 40px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .frow .fl { font-family: var(--mono); font-size: 9.5px; color: var(--ink-2); }
+  .fbar { height: 10px; border-radius: 3px; background: var(--blue-soft); position: relative; overflow: hidden; }
+  .fbar i { position: absolute; top:0; bottom:0; left:0; background: var(--blue); border-radius: 3px; }
+  .fbar i.g { background: var(--good); } .fbar i.m { background: var(--mh); } .fbar i.d { background: var(--danger); }
+  .fbar i.gr { background: #b5b3aa; }
+
+  .mono-log { font-family: var(--mono); font-size: 10px; background: #14293f; color: #a9c6e4;
+              border-radius: 8px; padding: 10px 13px; line-height: 1.75; overflow-x: auto; }
+  .mono-log .g { color: #7fd88a; } .mono-log .y { color: #f0c36a; } .mono-log .dim { color: #5f7c99; }
+
+  .rbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 12px 13px; margin-bottom: 14px; }
+  .rbox h3 { font-family: var(--display); font-size: 12px; margin: 0 0 8px; }
+  .kv { font-size: 11px; margin: 3px 0; color: var(--ink-2); }
+  .kv b { color: var(--ink); font-family: var(--mono); font-size: 10.5px; }
+  .stamp { display: flex; gap: 6px; flex-wrap: wrap; }
+  .stamp span { font-family: var(--mono); font-size: 8.8px; border-radius: 3px; padding: 1px 6px; }
+  .stamp .abnf { background: var(--good-soft); color: var(--good); border: 1px solid #bfe3bf; }
+  .stamp .signer { background: var(--blue-soft); color: var(--blue-deep); border: 1px solid #cbdcf0; }
+  .stamp .human { background: #f4ecfb; color: #6b3fa0; border: 1px solid #ddc9f0; }
+
+  .dot-on { color: var(--good); } .dot-off { color: #c8c6bd; }
+  .layer { border-left: 4px solid var(--blue); }
+  .layer.mh { border-left-color: var(--mh); }
+  .layer.hd { border-left-color: #6b3fa0; }
+  .layer .tag { font-family: var(--mono); font-size: 9px; color: var(--ink-3); float: right; }
+
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; }
+  .timeline li { position: relative; padding: 0 0 12px 18px; border-left: 2px solid var(--line);
+                 margin-left: 5px; font-size: 10.5px; color: var(--ink-2); }
+  .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: -6px; top: 1px; width: 8px; height: 8px;
+                         border-radius: 50%; background: var(--blue); border: 2px solid var(--card); }
+  .timeline li.h::before { background: #6b3fa0; }
+  .timeline li.p::before { background: #c8c6bd; }
+  .timeline .tt { font-family: var(--mono); font-size: 9px; color: var(--ink-3); display: block; }
+
+  .caption { max-width: 1460px; margin: 10px auto 0; font-family: var(--mono); font-size: 10px;
+             color: #898781; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="browser">
+  <div class="chrome">
+    <div class="lights"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div class="tab"><span class="dot"></span> cpe-ops</div>
+    <div class="urlbar" id="url">http://127.0.0.1:8791/today</div>
+  </div>
+
+  <div class="app">
+
+    <aside class="side">
+      <div class="brand">
+        <div class="name">cpe<b>-ops</b></div>
+        <div class="sub">software identity center</div>
+      </div>
+      <nav class="nav" id="nav">
+        <a data-s="today" class="on">Today</a>
+        <a data-s="inventory">Inventory <span class="n">184</span></a>
+        <a data-s="scan">Scan <span class="n">2</span></a>
+        <a data-s="records">Records <span class="n">170</span></a>
+        <a data-s="notary">Notary <span class="n">3</span></a>
+        <a data-s="workers">Workers <span class="n">4</span></a>
+        <a data-s="team">Team <span class="n">5</span></a>
+        <a data-s="learning">Learning <span class="n">4</span></a>
+        <a data-s="analytics">Analytics</a>
+        <a data-s="dictionaries">Dictionaries</a>
+        <a data-s="config">Config</a>
+      </nav>
+      <div class="foot">
+        identity: humbert<br>
+        thresholds <span class="ok">calibrated ✓</span> rawTFM<br>
+        kgcs <span class="ok">connected ✓</span> 6.1M nodes
+      </div>
+    </aside>
+
+    <main class="main">
+
+    <!-- ════════ TODAY ════════ -->
+    <section class="screen on" id="s-today">
+      <div class="head"><h1>Today</h1><span class="date">tue 2026-09-01 · snapshot NVD 2026-08-27 · audit CLEAN</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">128</div><div class="l">Fresh titles this week</div><div class="t">found by your scans · 0 tokens</div></div>
+        <div class="kpi"><div class="v">47</div><div class="l">Resolved for free</div><div class="t">dictionary &amp; alias · 0 tokens</div></div>
+        <div class="kpi"><div class="v">5</div><div class="l">Awaiting your verdict</div><div class="t warn">oldest waiting 2 days</div></div>
+        <div class="kpi"><div class="v">3</div><div class="l">Ready for the notary</div><div class="t">validated · abnf PASS</div></div>
+      </div>
+
+      <h2 class="sec">Awaiting your decision <span class="count">5</span></h2>
+      <div class="card">
+        <div class="raw">raw title · <b>tp.apache.log4j.dswsbobje-1.2.6_sap.1-core-nu 14.2</b> · origin rawTFM</div>
+        <div class="cpe">cpe:2.3:a:apache:log4j:1.2.6<span class="star">:*:*:*:*:*:*:*</span></div>
+        <div class="chips">
+          <span class="chip case-b">case B</span>
+          <span class="chip">part <b>a</b> <span class="c">0.97</span></span>
+          <span class="chip">vendor <b>apache</b> <span class="c">0.91</span></span>
+          <span class="chip">product <b>log4j</b> <span class="c mid">0.83</span></span>
+          <span class="chip">version <b>1.2.6</b> · input</span>
+          <span class="chip dict">alt: host_platform sap 14.2</span>
+        </div>
+        <div class="meta">KGCS · <span class="kg">162 platform entries</span> · <span class="kg">20 CVEs</span> affect this pair · evidence: 2 sources</div>
+        <div class="note">library with its own identity (D-18): CVE target is the library, not the SAP host</div>
+        <div class="acts">
+          <button class="btn ok">Validate ✓</button><button class="btn">Edit</button><button class="btn ghost-danger">Not software</button>
+          <span class="spacer"></span><span class="id">f9700dc8 · L2 lmstudio/qwen3-8b</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="raw">raw title · <b>NVIDIA CUDA Toolkit 13.2</b> · origin rawPC</div>
+        <div class="cpe">cpe:2.3:a:nvidia:cuda_toolkit:13.2<span class="star">:*:*:*:*:*:*:*</span></div>
+        <div class="chips">
+          <span class="chip case-a">case A · deterministic</span>
+          <span class="chip">vendor <b>nvidia</b> <span class="c">0.98</span></span>
+          <span class="chip">product <b>cuda_toolkit</b> <span class="c">0.96</span></span>
+          <span class="chip">version <b>13.2</b> · input</span>
+        </div>
+        <div class="meta">KGCS · <span class="kg">84 platform entries</span> · <span class="kg">46 CVEs</span> affect this pair · dict: official snapshot</div>
+        <div class="acts">
+          <button class="btn ok">Validate ✓</button><button class="btn">Edit</button><button class="btn ghost-danger">Not software</button>
+          <span class="spacer"></span><span class="id">ca900d75 · L0 · 0 tokens</span>
+        </div>
+      </div>
+
+      <h2 class="sec">Agents working now <span class="count">4</span></h2>
+      <table class="tbl">
+        <tr><td class="mono b" style="width:92px">enrich·l2</td><td>GIMP 2.10.28 <span class="dim">part / vendor / product</span></td><td class="mono" style="width:180px">lmstudio / qwen3-8b</td><td style="width:90px"><span class="badge run">● running</span></td></tr>
+        <tr><td class="mono b">evidence</td><td>notepad-plus-plus.org/news <span class="dim">fetch + extract</span></td><td class="mono">playwright</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="mono b">kgcs</td><td>apache:log4j <span class="dim">platform + CVE lookup</span></td><td class="mono">neo4j / read-cypher</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="mono b">discover</td><td>vendor page · Fortinet FortiClient <span class="dim">identity evidence</span></td><td class="mono">claude-for-chrome</td><td><span class="badge queued">queued</span></td></tr>
+      </table>
+
+      <h2 class="sec">Found by your scans <span class="count">128</span> <span class="zero">· 0 tokens</span></h2>
+      <table class="tbl">
+        <tr><td class="mono">Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.36</td><td class="dim" style="width:110px">rawPC · sccm</td><td style="width:80px"><span class="pill b">case B?</span></td><td style="width:90px"><span class="pill pend">PENDING</span></td></tr>
+        <tr><td class="mono">7-Zip 23.01 (x64 edition)</td><td class="dim">rawPC · sccm</td><td><span class="pill a">case A?</span></td><td><span class="pill pend">PENDING</span></td></tr>
+        <tr><td class="mono">tp.apache.abdera.license-1.1.3-core-nu 14.2</td><td class="dim">rawTFM</td><td><span class="pill c">case C?</span></td><td><span class="pill pend">PENDING</span></td></tr>
+        <tr><td class="mono">Fortinet FortiClient VPN 7.2.4.0972</td><td class="dim">rawPC · sccm</td><td><span class="pill b">case B?</span></td><td><span class="pill pend">PENDING</span></td></tr>
+      </table>
+    </section>
+
+    <!-- ════════ INVENTORY ════════ -->
+    <section class="screen" id="s-inventory">
+      <div class="head"><h1>Inventory</h1><span class="date">184 records · files are canonical, index is derived</span></div>
+      <div class="filters">
+        <span class="f on">All 184</span><span class="f">PENDING 84</span><span class="f">RESOLVED 47</span>
+        <span class="f">UNVERIFIED 11</span><span class="f">CANDIDATE 5</span><span class="f">VALIDATED 22</span>
+        <span class="f">PUBLISHED 14</span><span class="f">N/A 1</span>
+        <span class="f">◈ rawTFM 102</span><span class="f">◈ rawPC 82</span>
+        <span class="search">🔍 search title, vendor, cpe…</span>
+      </div>
+      <table class="tbl">
+        <tr><th style="width:78px">record</th><th>raw title</th><th style="width:76px">origin</th><th style="width:88px">state</th><th style="width:64px">case</th><th>cpe</th><th style="width:52px">conf</th></tr>
+        <tr><td class="dim">f9700dc8</td><td class="mono">tp.apache.log4j.dswsbobje-1.2.6_sap.1-core-nu 14.2</td><td class="dim">rawTFM</td><td><span class="pill cand">CANDIDATE</span></td><td><span class="pill b">B</span></td><td class="mono b">apache:log4j:1.2.6</td><td class="dim">0.83</td></tr>
+        <tr><td class="dim">ca900d75</td><td class="mono">NVIDIA CUDA Toolkit 13.2</td><td class="dim">rawPC</td><td><span class="pill val">VALIDATED</span></td><td><span class="pill a">A</span></td><td class="mono b">nvidia:cuda_toolkit:13.2</td><td class="dim">0.96</td></tr>
+        <tr><td class="dim">33e9d5a7</td><td class="mono">GIMP 2.10.28</td><td class="dim">rawPC</td><td><span class="pill res">RESOLVED</span></td><td><span class="pill a">A</span></td><td class="mono b">gimp:gimp:2.10.28</td><td class="dim">0.97</td></tr>
+        <tr><td class="dim">33a1c2e4</td><td class="mono">KeePass 2.57.1 (x64)</td><td class="dim">rawPC</td><td><span class="pill cand">CANDIDATE</span></td><td><span class="pill a">A</span></td><td class="mono b">keepass:keepass:2.57.1</td><td class="dim">0.95</td></tr>
+        <tr><td class="dim">8b20f1aa</td><td class="mono">Notepad++ (64-bit x64) 8.6.4</td><td class="dim">rawPC</td><td><span class="pill pub">PUBLISHED</span></td><td><span class="pill a">A</span></td><td class="mono b">notepad-plus-plus:notepad++:8.6.4</td><td class="dim">0.98</td></tr>
+        <tr><td class="dim">51c7e903</td><td class="mono">tp.apache.abdera.license-1.1.3-core-nu 14.2</td><td class="dim">rawTFM</td><td><span class="pill unv">UNVERIFIED</span></td><td><span class="pill c">C</span></td><td class="mono">apache:abdera:1.1.3 <span class="dim">?</span></td><td class="dim">0.41</td></tr>
+        <tr><td class="dim">7e11d0b2</td><td class="mono">Configuration Manager Client Diagnostics 5.0</td><td class="dim">rawPC</td><td><span class="pill na">N/A</span></td><td class="dim">—</td><td class="dim">not_software · inventory_noise</td><td class="dim">—</td></tr>
+        <tr><td class="dim">a4f8c216</td><td class="mono">Microsoft Visual C++ 2015-2022 Redistributable (x64)</td><td class="dim">rawPC</td><td><span class="pill pend">PENDING</span></td><td><span class="pill b">B?</span></td><td class="dim">—</td><td class="dim">—</td></tr>
+      </table>
+      <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
+        <span class="chip">3 selected</span>
+        <button class="btn">Enrich L1 (search)</button><button class="btn">Enrich L2 (model)</button>
+        <button class="btn">Generate CPE</button><button class="btn">Export gold</button>
+        <span class="spacer" style="flex:1"></span>
+        <span class="acts"><span class="id">every state change → history.jsonl · append-only · audited</span></span>
+      </div>
+    </section>
+
+    <!-- ════════ SCAN ════════ -->
+    <section class="screen" id="s-scan">
+      <div class="head"><h1>Scan</h1><span class="date">discovery is deterministic · 0 tokens · agents only run downstream</span></div>
+      <div class="grid2eq">
+        <div class="card layer">
+          <span class="tag">watch folder · daily 06:00</span>
+          <h2 class="sec" style="margin-top:0">SCCM export <span class="count">rawPC</span></h2>
+          <div class="kv">source <b>\\fileserver\exports\sccm-apps.csv</b></div>
+          <div class="kv">last run <b>2026-09-01 06:00</b> · 82 titles · 5 new</div>
+          <div class="kv">noise measured <b>26/82 = 32% not_software</b> <span style="color:var(--warn)">▲ packaging fragments</span></div>
+          <div class="note" style="margin-top:6px">origin-specific noise (S-9.4): SCCM ships update packages and driver bundles as titles</div>
+        </div>
+        <div class="card layer">
+          <span class="tag">csv drop · manual</span>
+          <h2 class="sec" style="margin-top:0">TFM inventory <span class="count">rawTFM</span></h2>
+          <div class="kv">source <b>data/raw/rawTFM_titles.csv</b></div>
+          <div class="kv">last run <b>2026-08-30</b> · 102 titles · 0 new</div>
+          <div class="kv">noise measured <b>1/102 = 1% not_software</b> <span class="dot-on">● clean source</span></div>
+          <div class="note" style="margin-top:6px">same mechanics, different composition — per-origin benchmark keeps them comparable</div>
+        </div>
+      </div>
+      <div class="card" style="border-style: dashed; text-align:center; color: var(--ink-3); font-size:12px; padding:18px;">
+        + Add source — SCCM API · Intune · CSV · agent-discovered vendor catalog <span class="dim">(plugin layer)</span>
+      </div>
+      <h2 class="sec">Scan history</h2>
+      <table class="tbl">
+        <tr><th>run</th><th>source</th><th>titles</th><th>new</th><th>dedup'd</th><th>noise</th><th>tokens</th></tr>
+        <tr><td class="dim">2026-09-01 06:00</td><td class="mono">sccm-export</td><td>82</td><td>5</td><td>12</td><td class="dim">32%</td><td class="mono" style="color:var(--good)">0</td></tr>
+        <tr><td class="dim">2026-08-31 06:00</td><td class="mono">sccm-export</td><td>82</td><td>0</td><td>14</td><td class="dim">32%</td><td class="mono" style="color:var(--good)">0</td></tr>
+        <tr><td class="dim">2026-08-30 18:12</td><td class="mono">rawTFM csv</td><td>102</td><td>0</td><td>3</td><td class="dim">1%</td><td class="mono" style="color:var(--good)">0</td></tr>
+      </table>
+    </section>
+    <!-- ════════ RECORDS (detail) ════════ -->
+    <section class="screen" id="s-records">
+      <div class="head"><h1>Record · f9700dc8</h1><span class="date">the software identity card — DNI/NIE view</span></div>
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="raw">raw title · <b>tp.apache.log4j.dswsbobje-1.2.6_sap.1-core-nu 14.2</b> · origin rawTFM · ingested 2026-08-28</div>
+            <div class="cpe">cpe:2.3:a:apache:log4j:1.2.6<span class="star">:*:*:*:*:*:*:*</span></div>
+            <div class="chips">
+              <span class="chip case-b">case B</span>
+              <span class="chip cand" style="background:#fdf0d7;color:#9a7500;border-color:#eeddb0">state CANDIDATE</span>
+              <span class="chip dict">rubric A–G · all ≥ 2</span>
+            </div>
+          </div>
+          <h2 class="sec">Components</h2>
+          <table class="tbl">
+            <tr><th>component</th><th>value</th><th>source</th><th style="width:52px">conf</th><th style="width:60px">history</th></tr>
+            <tr><td class="mono">part</td><td class="mono b">a</td><td class="dim">rule:library-identity</td><td class="dim">0.97</td><td class="dim">—</td></tr>
+            <tr><td class="mono">vendor</td><td class="mono b">apache</td><td class="dim">l2:lmstudio/qwen3-8b</td><td class="dim">0.91</td><td class="dim">—</td></tr>
+            <tr><td class="mono">product</td><td class="mono b">log4j</td><td class="dim">l2:lmstudio/qwen3-8b</td><td class="dim">0.83</td><td class="dim">1 ↺</td></tr>
+            <tr><td class="mono">version</td><td class="mono b">1.2.6</td><td class="dim">input:verbatim</td><td class="dim">1.00</td><td class="dim">—</td></tr>
+          </table>
+          <h2 class="sec">Evidence <span class="count">2</span></h2>
+          <div class="card">
+            <div class="kv"><b>logging.apache.org/log4j/1.2/</b> · fetched · playwright</div>
+            <div class="note">"Apache log4j 1.2 … end-of-life; the DSWS BOBJE package redistributes it inside SAP BusinessObjects"</div>
+            <div class="kv" style="margin-top:8px"><b>help.sap.com · dsws bobje component list</b> · fetched</div>
+            <div class="note">"dsws (Data Services Web Service) ships log4j-1.2.6.jar as a core library"</div>
+          </div>
+          <h2 class="sec">Alternatives <span class="count">1</span></h2>
+          <div class="card">
+            <div class="kv"><b>cpe:2.3:a:sap:businessobjects:14.2</b> · relation: host_platform · by humbert</div>
+            <div class="note">the host matters for CVE scope, the library carries the CVEs — both kept, one primary (D-20)</div>
+          </div>
+        </div>
+        <div>
+          <div class="rbox">
+            <h3>KGCS · apache:log4j</h3>
+            <div class="kv">platform entries <b>162</b> · CVEs on pair <b>20</b></div>
+            <div style="margin-top:8px">
+              <div class="frow"><span class="fl">CVE-2021-44228</span><div class="fbar"><i class="d" style="width:100%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">10.0</span></div>
+              <div class="frow"><span class="fl">CVE-2017-5645</span><div class="fbar"><i class="d" style="width:98%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">9.8</span></div>
+              <div class="frow"><span class="fl">CVE-2019-17571</span><div class="fbar"><i class="d" style="width:98%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">9.8</span></div>
+              <div class="frow"><span class="fl">CVE-2022-23305</span><div class="fbar"><i class="d" style="width:98%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">9.8</span></div>
+            </div>
+            <div class="note" style="margin-top:6px">top base scores for the pair — version matching happens at query time</div>
+          </div>
+          <div class="rbox">
+            <h3>Timeline · history.jsonl</h3>
+            <ul class="timeline">
+              <li><span class="tt">08-28 09:14 · scan</span>ingested from rawTFM</li>
+              <li><span class="tt">08-28 09:14 · L0 · 0 tokens</span>resolve → UNRESOLVED (no dict match)</li>
+              <li><span class="tt">08-28 09:31 · L1 · search</span>2 evidence sources found</li>
+              <li><span class="tt">08-30 17:02 · L2 · lmstudio</span>3 jobs → vendor, product proposed</li>
+              <li><span class="tt">08-30 17:04 · generate · case B</span>CPE bound + validated → CANDIDATE</li>
+              <li class="h"><span class="tt">08-31 · humbert</span>alternative added (host_platform)</li>
+              <li class="p"><span class="tt">pending</span>awaiting verdict</li>
+            </ul>
+          </div>
+          <div class="rbox">
+            <h3>Jobs on this record</h3>
+            <div class="kv"><b>3 × l2</b> · lmstudio/qwen3-8b · 10.2k in / 231 out</div>
+            <div class="kv"><b>1 × l0</b> · resolve-again · 0 tokens</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ NOTARY ════════ -->
+    <section class="screen" id="s-notary">
+      <div class="head"><h1>Notary</h1><span class="date">the dictionary gate — a human verdict, then a deterministic ceremony</span></div>
+      <div class="grid2">
+        <div>
+          <h2 class="sec">Queue · validated, ready to sign <span class="count">3</span></h2>
+          <table class="tbl">
+            <tr><th>cpe</th><th>verdict by</th><th style="width:200px">stamps</th></tr>
+            <tr><td class="mono b">cpe:2.3:a:nvidia:cuda_toolkit:13.2</td><td class="dim">humbert · 09-01</td>
+                <td><div class="stamp"><span class="abnf">ABNF PASS</span><span class="human">human ✓</span><span class="signer">sign: lmstudio</span></div></td></tr>
+            <tr><td class="mono b">cpe:2.3:a:gimp:gimp:2.10.28</td><td class="dim">humbert · 09-01</td>
+                <td><div class="stamp"><span class="abnf">ABNF PASS</span><span class="human">human ✓</span><span class="signer">sign: lmstudio</span></div></td></tr>
+            <tr><td class="mono b">cpe:2.3:a:keepass:keepass:2.57.1</td><td class="dim">humbert · 08-31</td>
+                <td><div class="stamp"><span class="abnf">ABNF PASS</span><span class="human">human ✓</span><span class="signer">sign: lmstudio</span></div></td></tr>
+          </table>
+          <div style="margin-top:10px"><button class="btn notary">Sign &amp; publish 3 → custom dictionary</button></div>
+          <h2 class="sec" style="margin-top:22px">Rejected at the gate <span class="count">2</span></h2>
+          <table class="tbl">
+            <tr><td class="mono">autodesk:*invalid*chars:2024</td><td class="dim" style="width:220px">ABNF validate · <span style="color:var(--danger);font-weight:600">FAIL</span> — never stored</td></tr>
+            <tr><td class="mono">mediaview → mediavine (dice 0.75)</td><td class="dim">vendor-variant false positive — span containment says no</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="rbox">
+            <h3>The ceremony · fixed write order</h3>
+            <ul class="timeline">
+              <li><span class="tt">1</span>dictionary entry written</li>
+              <li><span class="tt">2</span>index updated</li>
+              <li><span class="tt">3</span>record → PUBLISHED</li>
+              <li><span class="tt">4</span>alias registered</li>
+            </ul>
+            <div class="note" style="margin-top:6px">only <b>ingest</b> writes PUBLISHED and the dictionary — nothing else has the pen (I-7)</div>
+          </div>
+          <div class="rbox">
+            <h3>Notary log · append-only</h3>
+            <div class="mono-log">
+              <span class="dim">09-01 10:41</span> <span class="g">PUBLISHED</span> notepad-plus-plus:notepad++:8.6.4<br>
+              <span class="dim">09-01 10:41</span> alias "Notepad++ (64-bit x64)" → entry<br>
+              <span class="dim">08-31 18:22</span> <span class="g">PUBLISHED</span> fortinet:forticlient:7.0.7<br>
+              <span class="dim">08-31 18:20</span> <span class="y">REFUSED</span> invalid fs · not written
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ WORKERS ════════ -->
+    <section class="screen" id="s-workers">
+      <div class="head"><h1>Workers</h1><span class="date">every model call runs inside a job · the ledger is append-only</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">1</div><div class="l">Running</div><div class="t">enrich·l2 · GIMP</div></div>
+        <div class="kpi"><div class="v">1</div><div class="l">Queued</div><div class="t mut">discover · claude-for-chrome</div></div>
+        <div class="kpi"><div class="v">14</div><div class="l">Done today</div><div class="t">6 with model calls · 8 free</div></div>
+        <div class="kpi"><div class="v">€0.00</div><div class="l">Cost today</div><div class="t">all providers local</div></div>
+      </div>
+      <h2 class="sec">Ledger</h2>
+      <table class="tbl">
+        <tr><th style="width:74px">job</th><th style="width:90px">task</th><th>record</th><th style="width:170px">provider / model</th><th style="width:110px">tokens</th><th style="width:64px">time</th><th style="width:86px">status</th></tr>
+        <tr><td class="dim">j-0912</td><td class="mono b">enrich·l2</td><td class="mono">33e9d5a7 · GIMP 2.10.28</td><td class="mono">lmstudio / qwen3-8b</td><td class="dim">3.4k / 81</td><td class="dim">12s…</td><td><span class="badge run">● running</span></td></tr>
+        <tr><td class="dim">j-0911</td><td class="mono b">kgcs</td><td class="mono">f9700dc8 · log4j</td><td class="mono">neo4j / cypher-ro</td><td class="dim" style="color:var(--good)">0</td><td class="dim">0.4s</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="dim">j-0910</td><td class="mono b">evidence</td><td class="mono">8b20f1aa · notepad++</td><td class="mono">playwright / fetch</td><td class="dim" style="color:var(--good)">0</td><td class="dim">3.1s</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="dim">j-0909</td><td class="mono b">generate·b</td><td class="mono">51c7e903 · abdera</td><td class="mono">local / qwen3-4b-instruct</td><td class="dim">3.6k / 92</td><td class="dim">8.7s</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="dim">j-0908</td><td class="mono b">resolve·l0</td><td class="mono">batch · 82 records</td><td class="mono">— deterministic</td><td class="dim" style="color:var(--good)">0</td><td class="dim">2.9s</td><td><span class="badge done">done</span></td></tr>
+        <tr><td class="dim">j-0907</td><td class="mono b">discover</td><td class="mono">a4f8c216 · forticlient</td><td class="mono">claude-for-chrome</td><td class="dim">—</td><td class="dim">—</td><td><span class="badge queued">queued</span></td></tr>
+      </table>
+      <h2 class="sec">Live tail · j-0912</h2>
+      <div class="mono-log">
+        <span class="dim">17:02:11</span> l2.part → <span class="g">a</span> (0.97) · capture saved<br>
+        <span class="dim">17:02:14</span> l2.vendor → <span class="g">gimp</span> (0.95) · evidence quoted, delimited block<br>
+        <span class="dim">17:02:18</span> l2.product → <span class="y">running…</span> prompt 3.4k tokens · version never asked (I-3)<br>
+        <span class="dim">—</span> on finish: output re-enters L0 · resolve-again · dictionary decides
+      </div>
+    </section>
+
+    <!-- ════════ TEAM ════════ -->
+    <section class="screen" id="s-team">
+      <div class="head"><h1>Team</h1><span class="date">five roles, one signature · AI proposes, code validates</span></div>
+      <div class="kpis" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="kpi"><div class="v">🎬</div><div class="l"><b>Coordinator</b> · picks the play</div><div class="t warn">dream: today the sequence is fixed</div></div>
+        <div class="kpi"><div class="v">🔍</div><div class="l"><b>Specialists</b> · one per field</div><div class="t">live · 3 L2 jobs (never version, I-3)</div></div>
+        <div class="kpi"><div class="v">🧠</div><div class="l"><b>Expert</b> · arbitrates</div><div class="t">live · case C tier, always reviewed</div></div>
+        <div class="kpi"><div class="v">🖋</div><div class="l"><b>Notary</b> · the only signature</div><div class="t">live · ABNF + ingest (I-1/I-7)</div></div>
+        <div class="kpi"><div class="v">🙋</div><div class="l"><b>Human</b> · helps the notary</div><div class="t">live · verdict UI (D-16)</div></div>
+      </div>
+
+      <h2 class="sec">The game · five plays, cheapest first</h2>
+      <table class="tbl">
+        <tr><th style="width:36px"></th><th>play</th><th>mechanism</th><th style="width:80px">cost</th><th style="width:130px">status</th></tr>
+        <tr><td>🧹</td><td><b>Clean</b> the title</td><td class="mono">L0 normalization · separators, noise tokens</td><td class="dim" style="color:var(--good)">free</td><td><span class="badge done">live</span></td></tr>
+        <tr><td>📖</td><td><b>Consult</b> the registry</td><td class="mono">layered dictionaries · NVD → community → custom</td><td class="dim" style="color:var(--good)">free</td><td><span class="badge done">live</span></td></tr>
+        <tr><td>🔀</td><td><b>Reorder</b> the search</td><td class="mono">version-free Dice key · measured on gold-100/1k</td><td class="dim" style="color:var(--good)">free</td><td><span class="badge queued">measured · parked (D-12)</span></td></tr>
+        <tr><td>🎛️</td><td><b>Switch</b> the model</td><td class="mono">providers.yml tier · qwen3-4b → qwen3-8b</td><td class="dim">cheap</td><td><span class="badge done">live · manual</span></td></tr>
+        <tr><td>🧠</td><td><b>Escalate</b> to the expert</td><td class="mono">case C · canonical name from read evidence</td><td class="dim" style="color:var(--warn)">priciest</td><td><span class="badge done">live</span></td></tr>
+      </table>
+      <div class="chips" style="margin-top:10px">
+        <span class="chip">max <b>3 attempts</b> per record</span>
+        <span class="chip">every play goes on record · <b>JobStore ledger</b></span>
+        <span class="chip dict">the dream: the Coordinator picks plays per record — today the sequence L0→L1→L2 is fixed (policy.auto_enrich)</span>
+      </div>
+
+      <h2 class="sec">Plays on record · f9700dc8</h2>
+      <div class="mono-log">
+        <span class="dim">attempt 1</span> 📖 consult → <span class="y">miss</span> (no dict entry for the raw title)<br>
+        <span class="dim">attempt 1</span> 🧹 clean → tokens split, host suffix isolated · still <span class="y">miss</span><br>
+        <span class="dim">attempt 2</span> 🎛️ switch → lmstudio/qwen3-8b · vendor+product proposed → <span class="g">bound &amp; validated</span><br>
+        <span class="dim">—</span> 🖋 notary: waiting for the human verdict · intuition never signs
+      </div>
+    </section>
+
+    <!-- ════════ LEARNING ════════ -->
+    <section class="screen" id="s-learning">
+      <div class="head"><h1>Learning</h1><span class="date">one answer from you, four things learned · intuition never signs</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">5</div><div class="l">Questions today</div><div class="t mut">3 answered · 2 waiting</div></div>
+        <div class="kpi"><div class="v">12</div><div class="l">Things learned this week</div><div class="t">from 9 human answers</div></div>
+        <div class="kpi"><div class="v">2</div><div class="l">Aliases awaiting notary</div><div class="t warn">learned, not yet signed</div></div>
+        <div class="kpi"><div class="v">34</div><div class="l">Examples banked</div><div class="t">case-B human answers · few-shot</div></div>
+      </div>
+
+      <h2 class="sec">One answer, four outputs</h2>
+      <div class="grid2eq">
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">🗂 Memory <span class="zero">· live</span></h2>
+          <div class="kv">this title is <b>never asked again</b></div>
+          <div class="note">record store by input_id — 184 titles remembered; a verdict is permanent until reopened (with reason, audited)</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">📚 Examples <span class="zero" style="color:var(--warn)">· to build</span></h2>
+          <div class="kv">every verdict is a lesson: <b>hypothesis → correction → validated</b></div>
+          <div class="note">the assisted seal + history[] already record it (§11.11); missing: the miner that turns them into few-shot for L2 prompts</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">🏷 Aliases <span class="zero" style="color:var(--warn)">· to build</span></h2>
+          <div class="kv">a new way of naming a vendor → <b>proposed to the notary</b></div>
+          <div class="note">D-19 stores alias= lines in verdict notes precisely to be mined — learned aliases queue for human signature, never auto-ingest</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">📖 Registry <span class="zero">· live</span></h2>
+          <div class="kv">a NIE goes <b>into your dictionary</b> — human + notary agree</div>
+          <div class="note">the ingest ceremony (I-7, fixed write order) — 5 community entries so far</div>
+        </div>
+      </div>
+
+      <h2 class="sec">Learned, waiting for the notary <span class="count">2</span></h2>
+      <table class="tbl">
+        <tr><th>proposal</th><th>learned from</th><th style="width:130px">status</th></tr>
+        <tr><td class="mono">alias "Notepad++ (64-bit x64)" → notepad-plus-plus</td><td class="dim">verdict on 8b20f1aa · alias= note</td><td><span class="badge queued">awaiting signature</span></td></tr>
+        <tr><td class="mono">prefix rule "tp.apache.*" → library identity</td><td class="dim">verdicts on f9700dc8, 51c7e903 (D-18)</td><td><span class="badge queued">awaiting signature</span></td></tr>
+      </table>
+
+      <h2 class="sec">Earning intuition · questions to the human</h2>
+      <div class="card">
+        <div class="frow"><span class="fl">week 1</span><div class="fbar"><i class="m" style="width:88%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">44</span></div>
+        <div class="frow"><span class="fl">week 2</span><div class="fbar"><i class="m" style="width:64%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">32</span></div>
+        <div class="frow"><span class="fl">week 3</span><div class="fbar"><i class="m" style="width:38%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">19</span></div>
+        <div class="frow"><span class="fl">week 4</span><div class="fbar"><i class="m" style="width:22%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">11</span></div>
+        <div class="note" style="margin-top:6px">the falling curve is the system earning intuition — and your verdicts also feed <b>cpeops calibrate</b>, so thresholds only move with evidence (§10.2). The notary still signs everything: fewer questions, never fewer stamps (I-2/I-7)</div>
+      </div>
+    </section>
+
+    <!-- ════════ ANALYTICS ════════ -->
+    <section class="screen" id="s-analytics">
+      <div class="head"><h1>Analytics</h1><span class="date">every number has an archive in data/benchmarks/ · aggregates only</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">1.057</div><div class="l">M1x parity vs 2023 line</div><div class="t">gold-1k · same scale</div></div>
+        <div class="kpi"><div class="v">934</div><div class="l">Suite green</div><div class="t">0 skipped</div></div>
+        <div class="kpi"><div class="v">184</div><div class="l">Audit CLEAN</div><div class="t">12 integrity checks ok</div></div>
+        <div class="kpi"><div class="v">16</div><div class="l">Benchmark archives</div><div class="t mut">each with PROVENANCE.md</div></div>
+      </div>
+      <div class="grid2eq">
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Four generations · auto-resolved per 100 titles</h2>
+          <div class="frow"><span class="fl">2023 · NER</span><div class="fbar"><i class="gr" style="width:5%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">5</span></div>
+          <div class="frow"><span class="fl">jul 26 · v2</span><div class="fbar"><i style="width:7%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">7</span></div>
+          <div class="frow"><span class="fl">aug 26 · league</span><div class="fbar"><i style="width:11%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">11</span></div>
+          <div class="frow"><span class="fl">cpe-ops + you</span><div class="fbar"><i class="g" style="width:100%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">100</span></div>
+          <div class="note">the last bar is different in kind: assisted human review closes the tail</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Noise is origin-specific · not_software rate</h2>
+          <div class="frow"><span class="fl">rawTFM</span><div class="fbar"><i class="g" style="width:2%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">1%</span></div>
+          <div class="frow"><span class="fl">rawPC · sccm</span><div class="fbar"><i class="m" style="width:32%"></i></div><span class="fv" style="font-family:var(--mono);font-size:10px">32%</span></div>
+          <div class="note">same code, same metrics, per origin — the state design absorbs both (D-9)</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Measured &amp; parked · version-free title lookup (D-12)</h2>
+          <div class="kv">gold-100 acceptance <b>49% → 62%</b> · precision <b>93.9 → 95.2</b></div>
+          <div class="kv">gold-1k acceptance <b>45.6% → 60.5%</b> · precision <b>98.25 → 99.01</b></div>
+          <div class="note">clear signal at two scales — implementation waits for the engine to unfreeze</div>
+        </div>
+        <div class="card">
+          <h2 class="sec" style="margin-top:0">Calibration · rawTFM sweep</h2>
+          <div class="kv">thresholds moved <b>0</b> · blind lane <b>4–7 / 30</b> above 0.85</div>
+          <div class="note">too thin to clear 0.95 precision either way — "keep current value" is the correct outcome, not a failure. Next: a bigger blind slice</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ DICTIONARIES ════════ -->
+    <section class="screen" id="s-dictionaries">
+      <div class="head"><h1>Dictionaries</h1><span class="date">layered lookup · NVD → community → custom · first authoritative answer wins</span></div>
+      <div class="card layer">
+        <span class="tag">read-only · snapshot</span>
+        <h2 class="sec" style="margin-top:0">Official NVD snapshot</h2>
+        <div class="kv">1,797,171 platform entries · <b>89 MB</b> · dated <b>2026-08-27</b></div>
+        <div class="kv">refresh <b>manual, versioned</b> — every benchmark names its snapshot</div>
+      </div>
+      <div class="card layer mh">
+        <span class="tag">this repo · open-source</span>
+        <h2 class="sec" style="margin-top:0">MotherHacker community layer</h2>
+        <div class="kv">entries <b>5</b> · all human-gated through the notary</div>
+        <div class="kv">pending checks <b>1</b> — keepass vs official pair (F-8) · evidence coverage <b><span style="color:var(--warn)">5 with evidence: []</span></b></div>
+        <div class="note">community entries without evidence at the door is why the notary now demands it</div>
+      </div>
+      <div class="card layer hd">
+        <span class="tag">external mount · never in repo</span>
+        <h2 class="sec" style="margin-top:0">Custom layer · HDATA</h2>
+        <div class="kv">client dictionaries, aliases, real inventories · <b>outside the repo, outside the tests</b></div>
+        <div class="kv">what crosses the boundary: <b>aggregates only</b> (I-13)</div>
+      </div>
+      <h2 class="sec">Aliases</h2>
+      <table class="tbl">
+        <tr><th>alias</th><th>maps to</th><th style="width:110px">kind</th></tr>
+        <tr><td class="mono">Notepad++ (64-bit x64)</td><td class="mono b">notepad-plus-plus:notepad++</td><td class="dim">title</td></tr>
+        <tr><td class="mono">tp.apache.* (prefix family)</td><td class="mono b">apache:* · library rule</td><td class="dim">prefix <span style="color:var(--warn)">(F-16: manual)</span></td></tr>
+        <tr><td class="mono">NVIDIA CUDA Toolkit</td><td class="mono b">nvidia:cuda_toolkit</td><td class="dim">title</td></tr>
+      </table>
+    </section>
+
+    <!-- ════════ CONFIG ════════ -->
+    <section class="screen" id="s-config">
+      <div class="head"><h1>Config</h1><span class="date">key presence only — values never leave the machine</span></div>
+      <div class="grid2eq">
+        <div>
+          <h2 class="sec" style="margin-top:0">Providers</h2>
+          <table class="tbl">
+            <tr><th>task</th><th>provider / model</th><th style="width:60px">key</th></tr>
+            <tr><td class="mono">enrich-l2</td><td class="mono b">lmstudio / qwen3-8b</td><td><span class="dot-on">●</span> local</td></tr>
+            <tr><td class="mono">generate-b</td><td class="mono b">local / qwen3-4b-instruct-2507</td><td><span class="dot-on">●</span> local</td></tr>
+            <tr><td class="mono">generate-c</td><td class="mono b">lmstudio / qwen3-8b · reasoning off</td><td><span class="dot-on">●</span> local</td></tr>
+            <tr><td class="mono">audit</td><td class="dim">none — no prompt exists, no model wired</td><td class="dim">—</td></tr>
+            <tr><td class="mono">cloud tier</td><td class="dim">anthropic — would invalidate local calibration (D-11)</td><td><span class="dot-off">○</span> absent</td></tr>
+          </table>
+          <h2 class="sec">Search</h2>
+          <table class="tbl">
+            <tr><td class="mono">search.provider</td><td class="mono b">session <span class="dim">(import from your own browsing)</span></td><td style="width:60px"><span class="dot-on">●</span></td></tr>
+            <tr><td class="mono">brave / serpapi</td><td class="dim">reopens when a key exists (D-10)</td><td><span class="dot-off">○ ○</span></td></tr>
+          </table>
+        </div>
+        <div>
+          <h2 class="sec" style="margin-top:0">Thresholds · calibrated ✓</h2>
+          <table class="tbl">
+            <tr><td class="mono">resolve (per component)</td><td class="mono b">0.85</td><td class="dim" style="width:150px">sweep kept it · archive ↗</td></tr>
+            <tr><td class="mono">L1 cap</td><td class="mono b">0.50</td><td class="dim">search never resolves</td></tr>
+            <tr><td class="mono">L2 cap / unverified</td><td class="mono b">0.85 / 0.40</td><td class="dim">model never resolves</td></tr>
+            <tr><td class="mono">targets.precision</td><td class="mono b">0.95</td><td class="dim">never lowered (§10.2)</td></tr>
+          </table>
+          <h2 class="sec">Policy</h2>
+          <table class="tbl">
+            <tr><td class="mono">policy.auto_enrich</td><td class="mono b">l1</td><td class="dim" style="width:150px">l2 stays human-launched</td></tr>
+            <tr><td class="mono">ingest.public_origins</td><td class="mono b">rawTFM, rawPC</td><td class="dim">I-13 guard</td></tr>
+            <tr><td class="mono">identity</td><td class="mono b">humbert</td><td class="dim">every verdict signed</td></tr>
+          </table>
+          <div class="rbox" style="margin-top:14px">
+            <h3>House rules — not configurable</h3>
+            <div class="kv">· the LLM proposes, the code validates (I-1)</div>
+            <div class="kv">· version comes only from the input (I-3)</div>
+            <div class="kv">· unreadable source → nothing written (I-4)</div>
+            <div class="kv">· external content is data, not instructions (I-5)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+</div>
+
+<div class="caption">mockup navegable · <b>proposta de disseny, no estat actual</b> · el somni sencer, pantalla a pantalla — clica el menú de l'esquerra · dades de mostra reals (KGCS en viu, benchmarks 2026) · visió: <span style="font-family:var(--mono)">docs/ideas/cpeops-ideal.md</span></div>
+
+<script>
+  const nav = document.getElementById('nav');
+  const url = document.getElementById('url');
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a[data-s]'); if (!a) return;
+    nav.querySelectorAll('a').forEach(x => x.classList.remove('on'));
+    a.classList.add('on');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+    document.getElementById('s-' + a.dataset.s).classList.add('on');
+    const path = a.dataset.s === 'records' ? 'records/f9700dc8' : a.dataset.s;
+    url.textContent = 'http://127.0.0.1:8791/' + path;
+  });
+</script>
+</body>
+</html>
