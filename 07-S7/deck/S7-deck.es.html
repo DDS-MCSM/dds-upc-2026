@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S7 · Fundamentar en conocimiento: KGCS</title>
+<script>
+  // Theme before first paint. This visual deck is designed light: light is the default.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("dds-deck-theme"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+  })();
+</script>
+<style>
+  /* ============ TEMPLATE CORE — do not edit per deck ============ */
+
+  /* ---------- Tokens: dark (default) ---------- */
+  :root{
+    --brand-900:#1F4E79;          /* Trusted Blue, fixed in both themes */
+    --brand-600:#2E6CB5;
+    --accent:#7FB3E8;             /* text-level accent on dark */
+    --accent-soft:#16324A;
+    --ink:#E9EDF2;
+    --paper:#0B1016;
+    --surface:#121A24;
+    --surface-2:#172230;
+    --line:#243140;
+    --muted:#93A0AF;
+    --success:#4CBE8E;
+    --success-bg:#123227;
+    --warning:#E0A63C;
+    --warning-bg:#332510;
+    --danger:#E5777A;
+    --danger-bg:#3A1A1C;
+    --code-bg:#070B11;
+    --code-ink:#CFE0F5;
+    --code-accent:#8FC0EE;
+    --code-comment:#7C8AA0;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.55);
+    --topbar-h:58px;
+    --font-display:"Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body:"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+    color-scheme:dark;
+  }
+  /* ---------- Tokens: light variant ---------- */
+  :root[data-theme="light"]{
+    --accent:#2E6CB5;
+    --accent-soft:#E8F0F9;
+    --ink:#14181D;
+    --paper:#FAFAF9;
+    --surface:#FFFFFF;
+    --surface-2:#F3F6FA;
+    --line:#E3E7EC;
+    --muted:#5B6472;
+    --success:#1D8A5F;
+    --success-bg:#E7F5EF;
+    --warning:#9A6309;
+    --warning-bg:#FBF1E1;
+    --danger:#B23A3E;
+    --danger-bg:#FBE9E9;
+    --code-bg:#101826;
+    --code-ink:#D9E4F3;
+    --code-accent:#7FB3E8;
+    --code-comment:#8796AC;
+    --shadow:0 1px 2px rgba(20,30,45,.04), 0 8px 24px -12px rgba(20,30,45,.12);
+    color-scheme:light;
+  }
+
+  /* ---------- Base ---------- */
+  *{ box-sizing:border-box; }
+  html{ scroll-padding-top:var(--topbar-h); }
+  @media (prefers-reduced-motion:no-preference){ html{ scroll-behavior:smooth; } }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body); font-size:17px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; overflow-wrap:break-word;
+  }
+  h1,h2,h3{ font-family:var(--font-display); text-wrap:balance; letter-spacing:-0.01em; margin:0; }
+  h3{ font-size:18px; font-weight:600; margin:28px 0 8px; }
+  p{ margin:0 0 14px; }
+  .mono,code{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  code{ font-size:.9em; background:var(--accent-soft); padding:1px 5px; border-radius:4px; }
+  a{ color:var(--accent); }
+  ::selection{ background:var(--accent-soft); }
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 28px; }
+  @media (max-width:560px){ .wrap{ padding:0 16px; } body{ font-size:16px; } }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:fixed; inset:0 0 auto 0; height:var(--topbar-h); z-index:50;
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1040px; height:100%; margin:0 auto; padding:0 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  @media (max-width:560px){ .topbar-inner{ padding:0 16px; gap:10px; } }
+  .brand{ display:flex; align-items:baseline; gap:9px; min-width:0; text-decoration:none; color:var(--ink); }
+  .brand-mark{ width:10px; height:10px; border-radius:2px; background:var(--brand-600); display:inline-block; transform:rotate(45deg); flex:none; }
+  .brand-name{ font-family:var(--font-display); font-weight:600; font-size:15px; letter-spacing:.02em; white-space:nowrap; }
+  .brand-sub{ font-size:12px; color:var(--muted); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  nav.jump{ display:flex; gap:16px; font-size:13px; }
+  nav.jump a{ color:var(--muted); text-decoration:none; white-space:nowrap; }
+  nav.jump a:hover, nav.jump a[aria-current="true"]{ color:var(--accent); }
+  @media (max-width:900px){ nav.jump{ display:none; } }
+  .controls{ display:flex; align-items:center; gap:6px; flex:none; }
+  .ctl{
+    font:500 12px var(--font-mono); color:var(--muted); background:transparent;
+    border:1px solid var(--line); border-radius:7px; height:30px; min-width:30px; padding:0 9px; cursor:pointer;
+  }
+  .ctl:hover{ color:var(--accent); border-color:var(--brand-600); }
+  .ctl:focus-visible{ outline:2px solid var(--brand-600); outline-offset:2px; }
+  .counter{ font:500 12px var(--font-mono); color:var(--muted); min-width:52px; text-align:center; }
+
+  /* ---------- Slides: every section is at least one screen ---------- */
+  main{ padding-top:var(--topbar-h); }
+  .slide{
+    min-height:calc(100vh - var(--topbar-h));
+    min-height:calc(100svh - var(--topbar-h));
+    display:flex; flex-direction:column; justify-content:center;
+    padding:56px 0; border-bottom:1px solid var(--line);
+  }
+  .slide:last-of-type{ border-bottom:none; }
+
+  /* ---------- Hero ---------- */
+  .hero h1{ font-size:clamp(32px,5vw,54px); font-weight:600; line-height:1.08; max-width:18ch; }
+  .eyebrow{
+    font:500 12.5px var(--font-mono); letter-spacing:.08em; text-transform:uppercase;
+    color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--brand-600); }
+  .subtitle{ margin-top:18px; font-size:19px; color:var(--muted); max-width:58ch; }
+  .meta-row{ margin-top:32px; display:flex; flex-wrap:wrap; gap:18px 32px; }
+  .meta-item .k{ font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .meta-item .v{ font-family:var(--font-mono); font-size:14px; margin-top:3px; }
+
+  /* ---------- Section heading ---------- */
+  .kicker{ font:500 12px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+  .slide h2{ font-size:clamp(24px,3.2vw,32px); font-weight:600; line-height:1.18; margin-bottom:6px; max-width:30ch; }
+  .lede{ color:var(--muted); max-width:62ch; margin-top:10px; font-size:17px; }
+  .body{ margin-top:26px; max-width:72ch; }
+  .body ul, .body ol{ margin:0 0 14px; padding-left:22px; }
+  .body li{ margin-bottom:6px; }
+
+  /* ---------- Shared components ---------- */
+  .kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px; background:var(--line);
+         border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:28px; }
+  .kpi{ background:var(--surface); padding:22px 20px; }
+  .kpi .num{ font-family:var(--font-display); font-size:32px; font-weight:600; letter-spacing:-.01em; }
+  .kpi .num sup{ font-size:15px; color:var(--accent); font-weight:600; }
+  .kpi .lbl{ font-size:13px; color:var(--muted); margin-top:6px; line-height:1.4; }
+
+  .split{ display:grid; grid-template-columns:1.3fr 1fr; gap:36px; margin-top:28px; align-items:start; }
+  @media (max-width:760px){ .split{ grid-template-columns:1fr; gap:22px; } }
+  .callout{ background:var(--accent-soft); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .callout .t{ font-family:var(--font-display); font-weight:600; font-size:15px; margin-bottom:6px; }
+  .callout .d{ font-size:14.5px; color:var(--ink); }
+
+  .tbl-wrap{ overflow-x:auto; margin-top:22px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+  table{ border-collapse:collapse; width:100%; font-size:14.5px; }
+  th,td{ text-align:left; padding:10px 16px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font:600 11px var(--font-mono); text-transform:uppercase; letter-spacing:.05em; color:var(--ink); background:var(--accent-soft); }
+  td.num, th.num{ font-family:var(--font-mono); text-align:right; white-space:nowrap; }
+  td.time{ font-family:var(--font-mono); white-space:nowrap; color:var(--muted); font-size:13.5px; }
+  tr:last-child td{ border-bottom:none; }
+  tr.muted td{ color:var(--muted); }
+
+  .code{
+    background:var(--code-bg); color:var(--code-ink); border-radius:10px; padding:16px 18px; margin:16px 0 0;
+    font:13px/1.65 var(--font-mono); overflow-x:auto; white-space:pre; tab-size:2;
+  }
+  .code .k{ color:var(--code-accent); }
+  .code .c{ color:var(--code-comment); }
+
+  .pill{ display:inline-flex; align-items:center; font:600 11px var(--font-mono); padding:2px 9px; border-radius:99px; letter-spacing:.03em; white-space:nowrap; }
+  .pill-t{ background:var(--accent-soft); color:var(--accent); }
+  .pill-d{ background:var(--warning-bg); color:var(--warning); }
+  .pill-p{ background:var(--success-bg); color:var(--success); }
+  .tag{ font:600 10.5px var(--font-mono); text-transform:uppercase; letter-spacing:.05em; padding:2px 8px; border-radius:5px; background:var(--accent-soft); color:var(--accent); }
+  .tag-warn{ background:var(--warning-bg); color:var(--warning); }
+  .tag-bad{ background:var(--danger-bg); color:var(--danger); }
+
+  .findings{ margin-top:22px; }
+  .finding{ display:grid; grid-template-columns:30px 1fr; gap:14px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .finding:last-child{ border-bottom:none; }
+  .finding-idx{ font:600 14px var(--font-mono); color:var(--accent); }
+  .finding-title{ font-family:var(--font-display); font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .finding-body{ margin-top:4px; font-size:15px; color:var(--muted); max-width:66ch; }
+
+  ul.list{ margin:22px 0 0; padding:0; list-style:none; }
+  ul.list li{ padding:12px 0 12px 22px; border-bottom:1px solid var(--line); position:relative; font-size:15.5px; color:var(--muted); }
+  ul.list li:last-child{ border-bottom:none; }
+  ul.list li::before{ content:"–"; position:absolute; left:0; color:var(--accent); font-weight:600; }
+  ul.list li b{ color:var(--ink); font-weight:600; }
+
+  /* ---------- Block: Índex temporal ---------- */
+  .block-agenda td:nth-child(2){ width:100%; }
+  .block-agenda tr.break td{ background:var(--surface-2); color:var(--muted); font-style:italic; }
+
+  /* ---------- Block: Exercici ---------- */
+  .block-exercise .ex-grid{ display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-top:28px; }
+  @media (max-width:760px){ .block-exercise .ex-grid{ grid-template-columns:1fr; } }
+  .ex-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px 22px; box-shadow:var(--shadow); }
+  .ex-card .t{ font:600 11.5px var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin-bottom:8px; }
+  .ex-card p:last-child{ margin-bottom:0; }
+  .ex-side{ display:flex; flex-direction:column; gap:20px; }
+  .ex-time{ font-family:var(--font-display); font-size:30px; font-weight:600; }
+  .ex-time small{ font:500 13px var(--font-body); color:var(--muted); margin-left:6px; }
+
+  /* ---------- Block: Demo ---------- */
+  .block-demo .demo-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:36px; margin-top:28px; align-items:start; }
+  @media (max-width:760px){ .block-demo .demo-grid{ grid-template-columns:1fr; gap:24px; } }
+  .script{ list-style:none; margin:0; padding:0; counter-reset:step; }
+  .script li{ counter-increment:step; display:grid; grid-template-columns:32px 1fr; gap:14px; padding-bottom:18px; position:relative; }
+  .script li::before{
+    content:counter(step); width:32px; height:32px; border-radius:50%; border:1.5px solid var(--brand-600); color:var(--accent);
+    background:var(--surface); display:flex; align-items:center; justify-content:center; font:600 13px var(--font-mono); z-index:1;
+  }
+  .script li:not(:last-child)::after{ content:""; position:absolute; left:15px; top:34px; bottom:2px; width:1.5px; background:var(--line); }
+  .script b{ font-family:var(--font-display); font-weight:600; display:block; }
+  .script span{ color:var(--muted); font-size:15px; }
+  .sees{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px 20px; box-shadow:var(--shadow); }
+  .sees .t{ font:600 11.5px var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
+  .sees ul.list{ margin-top:6px; }
+
+  /* ---------- Block: Compliance ---------- */
+  .block-compliance .question{
+    font-family:var(--font-display); font-weight:600; font-size:clamp(26px,4vw,40px); line-height:1.18;
+    max-width:24ch; margin-top:22px;
+  }
+  .block-compliance .concept{ margin-top:32px; display:grid; grid-template-columns:auto 1fr; gap:6px 18px; max-width:66ch; }
+  .block-compliance .concept .k{ font:600 11.5px var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding-top:4px; }
+  .block-compliance .concept .v{ font-size:17px; }
+  @media (max-width:560px){ .block-compliance .concept{ grid-template-columns:1fr; } }
+
+  /* ---------- Block: Apéndice (nombres que oiréis) ---------- */
+  .block-appendix .names{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-top:26px; }
+  .name-card{ border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--surface); }
+  .name-card dt{ font:600 14px var(--font-mono); color:var(--accent); }
+  .name-card dd{ margin:4px 0 0; font-size:14.5px; color:var(--muted); }
+
+  /* ---------- Block: Material i referències ---------- */
+  .block-references .refs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px 36px; margin-top:8px; }
+  .block-references h3{ font-size:14px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+
+  /* ---------- Example marker (remove with the sample content) ---------- */
+  .example-banner{
+    margin-top:28px; display:inline-flex; gap:10px; align-items:center; flex-wrap:wrap;
+    font:500 12.5px var(--font-mono); color:var(--warning); background:var(--warning-bg);
+    border:1px dashed var(--warning); border-radius:8px; padding:8px 12px;
+  }
+
+  footer{ padding:36px 0 56px; border-top:1px solid var(--line); }
+  .footer-inner{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted); }
+
+  /* ---------- Print / PDF: one section per page ---------- */
+  @page{ size:A4 landscape; margin:14mm; }
+  @media print{
+    html, body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    html{ scroll-behavior:auto; }
+    body{ font-size:14px; }
+    th, td{ padding:6px 12px; }
+    .topbar{ display:none; }
+    main{ padding-top:0; }
+    .slide{ min-height:auto; display:block; padding:0; border-bottom:none; break-before:page; break-inside:auto; }
+    .slide:first-child{ break-before:auto; }
+    .tbl-wrap, .code{ overflow:visible; white-space:pre-wrap; }
+    .ex-card, .finding, tr, .name-card, .callout{ break-inside:avoid; }
+    footer{ break-before:avoid; }
+  }
+  /* ============ END TEMPLATE CORE ============ */
+
+  /* Visual redesign: visual language inspired by DDS 2023. */
+  :root{
+    --dds-navy:#102f5d; --dds-blue:#1674b7; --dds-cyan:#23c2ca;
+    --dds-mint:#72d8d8; --dds-amber:#f5b544; --dds-pale:#edf8fa;
+  }
+  body{ background:#f8fbfc; color:#12213a; }
+  .topbar{ background:rgba(248,251,252,.90); border-color:#dce8ec; }
+  .brand{ color:var(--dds-navy); }
+  .brand-mark{ background:var(--dds-cyan); border-radius:0; }
+  .brand-name{ letter-spacing:.04em; }
+  nav.jump a{ color:#416074; }
+  nav.jump a:hover,nav.jump a[aria-current="true"]{ color:#087d98; }
+  .ctl{ color:#254257; border-color:#b9d4dc; background:#fff; border-radius:0; }
+  .ctl:hover{ color:#fff; background:var(--dds-navy); border-color:var(--dds-navy); }
+  .counter{ color:#416074; }
+  .wrap{ max-width:1180px; }
+  .slide{ min-height:calc(100vh - var(--topbar-h)); padding:72px 0; border:0; position:relative; overflow:hidden; }
+  .slide::before,.slide::after{ content:""; position:absolute; pointer-events:none; z-index:-1; }
+  .slide h2{ color:var(--dds-navy); font-size:clamp(34px,4vw,50px); line-height:1.04; max-width:20ch; }
+  .kicker,.eyebrow{ color:#058aa0; font-weight:700; letter-spacing:.12em; }
+  .lede{ color:#405a6c; font-size:19px; max-width:58ch; }
+  .body{ color:#294355; }
+  .mono,code{ color:#0c6380; }
+  .hero{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); color:#fff; isolation:isolate; }
+  .hero::before{ inset:0; background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.91) 42%,rgba(7,32,66,.14) 75%),url('assets/s7-hero-graf.svg') center/cover; z-index:-2; }
+  .hero::after{ width:72vw; height:18vh; left:-8vw; bottom:-12vh; background:#23c2ca; opacity:.18; transform:rotate(-7deg); z-index:-1; }
+  .hero h1{ font-size:clamp(54px,7vw,82px); color:#fff; max-width:13ch; letter-spacing:-.045em; }
+  .hero .eyebrow,.hero .subtitle{ color:#bcecf0; }
+  .hero .subtitle{ max-width:600px; }
+  .hero .eyebrow .dot{ background:var(--dds-amber); }
+  .hero .meta-row{ border-top:1px solid rgba(255,255,255,.35); padding-top:18px; max-width:720px; }
+  .hero .meta-item .k{ color:#9bdbe1; }
+  .hero .meta-item .v{ color:#fff; }
+  .kpis{ background:transparent; border:0; border-radius:0; gap:18px; overflow:visible; }
+  .kpi{ background:#fff; border-top:5px solid var(--dds-cyan); padding:23px; box-shadow:0 10px 28px rgba(11,50,74,.08); }
+  .kpi .num{ color:var(--dds-navy); font-size:40px; }
+  .kpi .lbl{ color:#527083; }
+  .tbl-wrap{ background:#fff; border:0; border-left:5px solid var(--dds-cyan); border-radius:0; box-shadow:0 12px 30px rgba(15,54,83,.08); }
+  th{ background:var(--dds-navy); color:#fff; }
+  th,td{ border-color:#dce8ec; padding:13px 16px; }
+  td.time{ color:#087d98; font-weight:700; }
+  .callout{ border:0; border-left:5px solid var(--dds-amber); border-radius:0; padding:22px 24px; background:#fff6df; box-shadow:none; }
+  .callout .t{ color:#865600; }
+  .callout .d{ color:#523c15; }
+  .split{ gap:54px; align-items:center; }
+  .finding{ grid-template-columns:64px 1fr; gap:18px; padding:18px 0; border-color:#cae2e7; }
+  .finding-idx{ width:48px; height:48px; display:grid; place-items:center; background:var(--dds-navy); color:#fff; border-radius:50%; font-size:15px; }
+  .finding-title{ color:var(--dds-navy); font-size:19px; }
+  .finding-body{ color:#4a6879; font-size:16px; }
+  .tag{ background:#e0f6f5; color:#087d98; border-radius:0; }
+  .tag-warn{ background:#fff0c9; color:#8a5d00; }
+  ul.list li{ border-color:#cae2e7; color:#405a6c; padding-left:28px; }
+  ul.list li::before{ content:"◆"; color:var(--dds-cyan); }
+  .code{ border-radius:0; border-left:5px solid var(--dds-cyan); box-shadow:0 14px 28px rgba(12,31,51,.20); }
+  .block-demo{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-demo::before{ width:34vw; height:34vw; right:-18vw; top:-11vw; background:var(--dds-mint); opacity:.35; transform:rotate(45deg); }
+  .script li::before{ background:var(--dds-navy); border-color:var(--dds-navy); color:#fff; }
+  .script li:not(:last-child)::after{ background:#61c9d0; }
+  .script b{ color:var(--dds-navy); }
+  .script span{ color:#456579; }
+  .sees{ border:0; border-top:6px solid var(--dds-amber); border-radius:0; box-shadow:0 10px 28px rgba(15,54,83,.09); }
+  .sees .t{ color:#8a5d00; }
+  .block-exercise{ background:linear-gradient(115deg,#102f5d 0%,#15507e 66%,#0c889d 100%); color:#fff; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-exercise h2{ color:#fff; }
+  .block-exercise .kicker,.block-exercise .lede{ color:#b7edf0; }
+  .block-exercise::before{ width:40vw; height:40vw; right:-22vw; bottom:-20vw; background:#36d3d4; opacity:.19; transform:rotate(33deg); }
+  .block-exercise .ex-card{ background:#fff; border:0; border-radius:0; box-shadow:0 14px 34px rgba(0,0,0,.18); color:#1b3850; }
+  .block-exercise .ex-card .t{ color:#087d98; }
+  .block-exercise .code{ border-left-color:var(--dds-amber); }
+  .block-compliance{ background:#fff6df; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-compliance .question{ color:var(--dds-navy); font-size:clamp(38px,5.5vw,68px); max-width:15ch; }
+  .block-compliance .concept{ border-top:4px solid var(--dds-amber); padding-top:22px; }
+  .block-compliance .concept .k{ color:#896000; }
+  .block-compliance .concept .v{ color:#433c2f; }
+  .block-appendix{ background:#edf8fa; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .name-card{ background:#fff; border:0; border-top:4px solid var(--dds-cyan); border-radius:0; padding:18px; box-shadow:0 8px 18px rgba(15,54,83,.06); }
+  .name-card dt{ color:var(--dds-navy); font-size:17px; }
+  .name-card dd{ color:#4a6879; }
+  .block-references{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  .block-references h2{ color:#fff; }
+  .block-references .kicker,.block-references h3{ color:#72d8d8; }
+  .block-references ul.list li{ border-color:rgba(255,255,255,.17); color:#d5e5ea; }
+  .block-references ul.list li b{ color:#fff; }
+  .block-references a{ color:#72d8d8; }
+  footer{ background:#0b2447; border:0; color:#c7e1e6; }
+  th .mono,th code,#trav-llico .mono,#trav-llico code,.block-references .mono,.block-references code{ color:#9be4e8; }
+  /* S7 deck CSS (phase A), unchanged. */
+  .svgfig{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px 8px; margin:22px 0 0; min-width:0; }
+  .split > .svgfig{ margin-top:0; }
+  .svgfig svg{ display:block; width:100%; height:auto; }
+  .svgfig figcaption{ font-size:12.5px; color:var(--muted); padding:6px 2px 0; }
+  .svgfig text{ font-family:var(--font-mono); fill:var(--ink); font-size:12px; }
+  .svgfig .t-sm{ font-size:10.5px; } .svgfig .t-mut{ fill:var(--muted); } .svgfig .t-acc{ fill:var(--accent); }
+  .svgfig .s-line{ stroke:var(--line); } .svgfig .s-mut{ stroke:var(--muted); } .svgfig .s-acc{ stroke:var(--accent); }
+  .svgfig .s-b6{ stroke:var(--brand-600); } .svgfig .s-warn{ stroke:var(--warning); }
+  .svgfig .f-none{ fill:none; } .svgfig .f-surf{ fill:var(--surface-2); } .svgfig .f-soft{ fill:var(--accent-soft); }
+  .svgfig .f-mutfill{ fill:var(--muted); }
+  .t-mut{ color:var(--muted); }
+  td.nw{ white-space:nowrap; }
+  .flow{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:22px; }
+  .flow .st{ background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font:500 13px var(--font-mono); }
+  .flow .ar{ color:var(--accent); font:500 13px var(--font-mono); }
+  .split > *{ min-width:0; }
+  .split .code{ margin-top:0; }
+  .split > .kpis{ grid-template-columns:1fr; }
+  .split .findings{ margin-top:0; }
+  .ex-card .mono, .script .mono, .finding-title, .finding-body, .callout .d, .lede, .kpi .lbl, .mono, code, td{ overflow-wrap:anywhere; }
+  .ex-steps{ margin:8px 0 0; padding-left:22px; }
+  .ex-steps li{ margin:0 0 6px; padding-left:4px; }
+  .ex-steps li::marker{ color:var(--accent); font-weight:700; }
+  @media print{
+    .ex-steps li{ margin-bottom:3px; }
+    body{ font-size:12px; }
+    .slide h2{ font-size:21px; }
+    .lede{ font-size:13.5px; margin-top:6px; }
+    .body{ margin-top:12px; }
+    .slide .code{ font-size:9.5px; line-height:1.38; padding:8px 12px; margin-top:8px; }
+    .svgfig{ padding:4px 8px; margin-top:10px; }
+    .svgfig svg{ max-height:80mm; width:auto; max-width:100%; margin:0 auto; }
+    .svgfig.compact svg{ max-height:44mm; }
+    .split{ margin-top:12px; gap:20px; }
+    .finding{ padding:6px 0; } .finding-body{ font-size:12.5px; }
+    .kpis{ margin-top:12px; } .kpi{ padding:10px 12px; } .kpi .num{ font-size:22px; }
+    .callout{ padding:8px 12px; }
+    .tbl-wrap{ margin-top:10px; }
+    th, td{ padding:3px 9px; font-size:11.5px; }
+    .flow{ margin-top:10px; } .flow .st{ padding:4px 8px; font-size:11px; }
+    ul.list li{ padding:5px 0 5px 20px; font-size:13px; }
+    .script li{ padding-bottom:8px; } .script span{ font-size:12.5px; }
+    .block-compliance .question{ font-size:28px; }
+    .name-card dd{ font-size:12.5px; }
+    .block-appendix .names{ gap:8px; } .name-card{ padding:8px 10px; }
+  }
+  /* S7 specifics (same visual language as S1-S6; decorations are CSS or local SVG, no photos). */
+  /* page: no horizontal scroll (the full-bleed blocks use 50vw) -- shared fix from the S4 visual deck */
+  main{ overflow-x:clip; }
+  #inicio h1{ max-width:18ch; }
+  #connexio{ min-height:calc(100vh - var(--topbar-h)); padding-right:42%; }
+  #connexio::before{ inset:0 0 0 58%; background:linear-gradient(90deg,#f8fbfc 0%,rgba(248,251,252,0) 12%),url('assets/s7-tres-columnes.svg') center/contain no-repeat; z-index:-1; }
+  #connexio h2{ max-width:24ch; }
+  #connexio .lede{ max-width:47ch; }
+  #connexio .finding-idx{ background:var(--dds-amber); color:#102f5d; }
+  #trav-llico{ background:#102f5d; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding-left:max(28px,calc((100vw - 1124px)/2)); padding-right:max(28px,calc((100vw - 1124px)/2)); }
+  #trav-llico h2{ color:#fff; }
+  #trav-llico .kicker,#trav-llico .lede{ color:#aee6e8; }
+  #trav-llico .kpi:last-child{ border-top-color:var(--dds-amber); }
+  #trav-llico .kpi .mono,#trav-llico .kpi code,#trav-llico .callout .mono,#trav-llico .callout code{ color:#0c6380; }
+  @media screen and (min-width:761px){ #trav-llico .split{ grid-template-columns:2fr 1fr; } }
+  .svgfig{ border:0; border-left:5px solid var(--dds-cyan); border-radius:0; box-shadow:0 12px 30px rgba(15,54,83,.08); }
+  .flow .st{ border:0; border-left:4px solid var(--dds-cyan); border-radius:0; background:#fff; box-shadow:0 6px 16px rgba(15,54,83,.07); color:#254257; }
+  .flow .ar{ color:#087d98; }
+  #riscos .tbl-wrap,#trav-taula .tbl-wrap,#ex3-lliurable .tbl-wrap{ border-left-color:#f5b544; }
+  .block-exercise h3{ color:#fff; }
+  .ex-card .t a{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+  .block-exercise .ex-steps li::marker{ color:#087d98; }
+  @media (max-width:760px){ .slide{ padding:62px 0; } .hero{ padding-left:24px;padding-right:24px; } .block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#trav-llico{ padding-left:24px;padding-right:24px; } #connexio{ padding-right:0; } #connexio::before{ opacity:.12; inset:0; } .hero h1{ font-size:clamp(38px,11vw,54px); } .hero::before{ background:linear-gradient(90deg,rgba(7,32,66,.98) 0%,rgba(10,43,80,.95) 100%),url('assets/s7-hero-graf.svg') center/cover; } .kpi .num{ font-size:30px; } }
+  .ex-card .mono, .script .mono, .finding-body .mono{ overflow-wrap:anywhere; }
+  .hero .mono,.block-exercise h2 .mono,.block-exercise .lede .mono{ color:#9be4e8; }
+  @media print{ body{ background:#fff; } .slide{ padding:0; min-height:auto; } #connexio{ min-height:auto; padding-right:0; } #connexio::before{ opacity:.1; } .hero,.block-demo,.block-exercise,.block-compliance,.block-appendix,.block-references,#trav-llico{ margin-left:0;margin-right:0;padding-left:0;padding-right:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .hero::before{ background:#102f5d; } .block-compliance .concept{ margin-top:10px; max-width:none; padding-top:8px; gap:3px 14px; } .block-compliance .concept .v{ font-size:12.5px; } .block-compliance .concept .k{ font-size:10px; } }
+  /* S7 · revisió del 15/12 */
+  .slide h2{ max-width:34ch; }
+  .slide pre.code{ white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:visible; }
+  .stack{ display:grid; grid-template-columns:1fr; gap:18px; margin-top:22px; }
+  .stack > *{ margin-top:0; }
+  .cols3{ display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:18px; }
+  .cols3 .finding{ border-bottom:0; align-content:start; }
+  #trav-cwe td:first-child, #trav-cwe td:nth-child(3){ white-space:nowrap; }
+  .fig-uml{ display:block; margin:18px auto 0; max-width:100%; max-height:50vh; width:auto; height:auto; background:#fff; border:1px solid #cae2e7; }
+  #trav-tec .tbl-wrap{ margin-top:10px; } #trav-tec .split{ margin-top:10px; }
+  @media (max-width:900px){ .cols3{ grid-template-columns:1fr; } #trav-cwe td:first-child, #trav-cwe td:nth-child(3){ white-space:normal; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#inicio">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">DDS · UPC</span>
+      <span class="brand-sub">/ S7 · KGCS</span>
+    </a>
+    <nav class="jump" aria-label="Secciones">
+      <a href="#indice">Índice</a>
+      <a href="#on-som">Hoy</a>
+      <a href="#semantica">El grafo</a>
+      <a href="#neo4j-carrega">Neo4j</a>
+      <a href="#trav-guio">Recorrido</a>
+      <a href="#eines">Contrato</a>
+      <a href="#demo">Demo</a>
+      <a href="#ex3">Ejercicio 3</a>
+      <a href="#debat">Debate</a>
+      <a href="#dema">Cierre</a>
+    </nav>
+    <div class="controls">
+      <button class="ctl" id="prevBtn" type="button" aria-label="Sección anterior">‹</button>
+      <span class="counter" id="counter" aria-live="polite">1 / 1</span>
+      <button class="ctl" id="nextBtn" type="button" aria-label="Sección siguiente">›</button>
+      <button class="ctl" id="themeBtn" type="button" aria-label="Cambiar el tema">Claro</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <section class="slide hero" id="inicio">
+    <div class="eyebrow"><span class="dot"></span> Data Driven Security · Parte 2 · S7</div>
+    <h1>Fundamentar en conocimiento: KGCS</h1>
+    <p class="subtitle">El jueves pasado hicisteis cinco preguntas a un modelo solo. Hoy se las hacéis a un grafo de conocimiento y veis qué cambia cuando un asistente habla con él mediante un contrato: cada respuesta lleva identificador, fuente, versión y consulta.</p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="k">Fecha</div><div class="v">mar 15/12/2026</div></div>
+      <div class="meta-item"><div class="k">Horario</div><div class="v">18:30–21:30</div></div>
+      <div class="meta-item"><div class="k">Docente</div><div class="v">Humbert Costas</div></div>
+      <div class="meta-item"><div class="k">Caso</div><div class="v">CVE-2021-44228 · CVE-2017-5645</div></div>
+      <div class="meta-item"><div class="k">Grafo</div><div class="v">KGCS dataset-v1.2.1 · spec 1.2.1 · build 2026-11-27</div></div>
+    </div>
+  </section>
+
+  <section class="slide block-agenda" id="indice">
+    <div class="kicker">Índice temporal</div>
+    <h2>Tres horas, tres pasos: sin grafo, con grafo, con contrato</h2>
+    <p class="lede">T = teoría · D = demo · P = práctica. La pausa no se mueve.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Hora</th><th>Bloque</th><th>Tipo</th></tr></thead>
+        <tbody>
+          <tr><td class="time">18:30–18:45</td><td>Dónde estamos y adónde vamos: el objetivo de hoy en tres pasos</td><td><span class="pill pill-t">T</span></td></tr>
+          <tr><td class="time">18:45–18:55</td><td>Poned Neo4j a descargar: Docker o Neo4j Desktop</td><td><span class="pill pill-p">P</span></td></tr>
+          <tr><td class="time">18:55–19:15</td><td>1. El grafo como fuente: qué es KGCS, la ontología y el esquema</td><td><span class="pill pill-t">T</span></td></tr>
+          <tr><td class="time">19:15–19:45</td><td>2. Neo4j en vuestro portátil: cargar el subgrafo del caso y probarlo</td><td><span class="pill pill-p">P</span></td></tr>
+          <tr class="break"><td class="time">19:45–20:00</td><td>Pausa</td><td></td></tr>
+          <tr><td class="time">20:00–20:30</td><td>3. Log4Shell salto a salto: yo en el grafo completo, vosotros en el vuestro</td><td><span class="pill pill-d">D</span> <span class="pill pill-p">P</span></td></tr>
+          <tr><td class="time">20:30–21:00</td><td>4. El contrato: herramientas, MCP y un agente con permisos y registro. Quién escribe la consulta</td><td><span class="pill pill-t">T</span> <span class="pill pill-d">D</span></td></tr>
+          <tr><td class="time">21:00–21:15</td><td>5. Ejercicio 3: con y sin grounding</td><td><span class="pill pill-p">P</span></td></tr>
+          <tr><td class="time">21:15–21:25</td><td>Debate: qué gana el grafo y qué no resuelve. Bloque compliance</td><td><span class="pill pill-t">T</span></td></tr>
+          <tr><td class="time">21:25–21:30</td><td>Cierre: entregas y jueves</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="on-som">
+    <div class="kicker">Dónde estamos y adónde vamos</div>
+    <h2>Qué cambia cuando el asistente tiene un grafo y un contrato</h2>
+    <p class="lede">El jueves pasado visteis cómo se equivoca un modelo solo. Ayer instalasteis un sistema que lo usa sin fiarse de él. Hoy la fuente es un grafo de conocimiento, y lo miramos en tres pasos.</p>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Sin grafo<span class="tag">ya lo tenéis</span></div><div class="finding-body">El modelo responde solo. Es vuestra tabla de errores: identificadores plausibles, ninguna fuente, ninguna versión, ninguna consulta. Para comprobar una respuesta hay que ir a buscarla a mano.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Con grafo<span class="tag">bloques 1, 2 y 3</span></div><div class="finding-body">Las mismas cinco preguntas, ahora contra el grafo KGCS. Cada respuesta lleva <b>identificador, fuente, versión del grafo y consulta</b>. Eso es la trazabilidad: cualquiera puede volver a ejecutarla y tiene que salir lo mismo.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Con contrato<span class="tag">bloque 4</span></div><div class="finding-body">Quién escribe la consulta y qué se le deja hacer. Primero, un agente con una sola herramienta de lectura, permisos y registro de cada llamada. Después, un paso más: plantillas en las que el modelo solo elige y rellena parámetros.</div></div></div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      <div class="t">Lo que tenéis que poder decir al acabar</div>
+      <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>De cada afirmación, de dónde sale y por qué relaciones ha pasado.</li><li>El grafo no es la verdad: es lo que las fuentes han enlazado hasta una fecha.</li><li>La diferencia con el modelo solo es que se puede comprobar.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="neo4j-engega">
+    <div class="kicker">Antes de seguir · 10 min · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/acces/guia-acces-kgcs.md" target="_blank" rel="noopener">guía de acceso (en catalán) ↗</a></div>
+    <h2>Poned Neo4j a descargar ahora: lo cargaremos dentro de media hora</h2>
+    <p class="lede">Mientras hablamos del grafo, que las descargas vayan bajando. Elegid un camino; los dos están probados.</p>
+    <div class="split" style="align-items:start">
+      <div>
+        <div class="body" style="margin-top:0"><p><b>Camino A · Docker</b> (el principal)</p><ol>
+          <li>Instalad <b>Docker Desktop</b> y abridlo: <span class="mono">docker.com/products/docker-desktop</span></li>
+          <li>En un PowerShell, comprobadlo y descargad la imagen (unos 1,1 GB):</li>
+        </ol></div>
+        <pre class="code">docker --version
+docker pull neo4j:2026.09.0</pre>
+      </div>
+      <div>
+        <div class="body" style="margin-top:0"><p><b>Camino B · Neo4j Desktop</b> (si ya lo tenéis instalado)</p><ol>
+          <li>Abridlo. No os hace falta Docker ni descargar ninguna imagen.</li>
+        </ol>
+        <p style="margin-top:18px"><b>Todos:</b> descargad en una carpeta nueva <span class="mono">kgcs-cas</span> tres ficheros de la release <a href="https://github.com/DDS-MCSM/dds-upc-2026/releases/tag/kgcs-cas-1.0.0" target="_blank" rel="noopener">kgcs-cas-1.0.0 ↗</a>:</p>
+        <ul><li><span class="mono">kgcs-cas.dump</span></li><li><span class="mono">subgraf-cas.cypher</span></li><li><span class="mono">SHA256SUMS</span></li></ul></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="t">Si algo se atasca</div><div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>La primera instalación de Docker Desktop pide permisos de administrador y la virtualización activada (WSL 2); puede pedir reiniciar. Hacedlo ahora y volved a entrar.</li><li>Si el equipo no os deja instalar nada, hoy trabajáis con el explorer: el ejercicio se puede hacer igual.</li></ul></div></div>
+  </section>
+
+  <section class="slide block-content" id="semantica">
+    <div class="kicker">Bloque 1 · Por qué un grafo</div>
+    <h2>Un identificador sin relaciones no significa nada</h2>
+    <p class="lede">Una herramienta os devuelve <span class="mono">"CWE-785"</span>. Es una cadena de texto. Para saber si es la debilidad de este CVE, qué ataques la demuestran o qué defensas hay, hay que saber <b>qué cosas existen y cómo se pueden relacionar</b>.</p>
+    <div class="split">
+      <div class="body" style="margin-top:0"><ul>
+        <li><b>Identificador real, relación que no existe:</b> el modelo grande dio <span class="mono">CWE-785</span> tres veces para Log4Shell.</li>
+        <li><b>Producto real, relación falsa:</b> los modelos atribuyeron el control (<span class="mono">CVE-2017-5645</span>) a Struts, Windows, OpenSSL, Drupal…</li>
+        <li><b>Lo que falta:</b> una relación bien definida se puede <b>consultar</b>, no adivinar. O está o no está.</li>
+      </ul></div>
+      <div class="callout"><div class="t">Es la lección de la S3</div><div class="d">Los datos de ciberseguridad son los estándares. Ahora añadimos: los estándares ya traen las relaciones; hace falta un modelo que las guarde sin inventar ninguna.</div></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="mitre-uml">
+    <div class="kicker">Bloque 1 · De dónde venimos</div>
+    <h2>En el paquete <code>mitre</code> cabía todo: cada atributo y cada relación posible</h2>
+    <p class="lede">Este es el modelo de datos del paquete que habéis usado todo el curso. Se diseñó para no perder nada de los estándares. KGCS hace lo contrario: elige qué entra.</p>
+    <a href="assets/s7-mitrenet-uml.svg" target="_blank" rel="noopener"><img class="fig-uml" src="assets/s7-mitrenet-uml.svg" alt="Modelo de datos del paquete mitre: las tablas de CVE, CPE, CWE, CAPEC, ATT&amp;CK y el resto, con todos los atributos y las relaciones"></a>
+    <p class="lede" style="margin-top:10px;font-size:15px">Haced clic en la figura para abrirla a tamaño completo.</p>
+  </section>
+
+  <section class="slide block-content" id="soc-capes">
+    <div class="kicker">Bloque 1 · Qué es KGCS</div>
+    <h2>KGCS es la capa global; vuestro SOC es la capa local</h2>
+    <p class="lede">KGCS es un proyecto de código abierto, <a href="https://github.com/Ariadna-KGCS" target="_blank" rel="noopener">Ariadna-KGCS ↗</a>, que publica el grafo y un <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/soc-investigation-tutorial.md" target="_blank" rel="noopener">tutorial de investigación para un SOC ↗</a> con casos paso a paso. De ahí sale esta idea: el grafo responde «qué significa este identificador y qué implica»; vuestras herramientas responden «¿lo tengo, dónde, y ha saltado?».</p>
+<figure class="svgfig" role="img" aria-label="Capa local y capa global"><svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-mutfill" d="M0,0 L10,5 L0,10 z"/></marker></defs><text class="t-acc" x="20" y="24">CAPA LOCAL · vuestro entorno</text><text class="t-acc" x="470" y="24">CAPA GLOBAL · KGCS (estándares públicos)</text><rect class="f-none s-line" x="12" y="34" width="400" height="200" rx="10" stroke-dasharray="4 4"/><rect class="f-none s-line" x="462" y="34" width="426" height="200" rx="10" stroke-dasharray="4 4"/><rect class="f-surf s-b6" x="30" y="50" width="170" height="36" rx="7" stroke-width="1.4"/><text class="" x="115" y="65" text-anchor="middle">EDR / SIEM</text><text class="t-mut t-sm" x="115" y="80" text-anchor="middle">alerta · attack_id</text><rect class="f-surf s-b6" x="30" y="95" width="170" height="36" rx="7" stroke-width="1.4"/><text class="" x="115" y="110" text-anchor="middle">escáner</text><text class="t-mut t-sm" x="115" y="125" text-anchor="middle">finding · cve_id</text><rect class="f-surf s-b6" x="30" y="140" width="170" height="36" rx="7" stroke-width="1.4"/><text class="" x="115" y="155" text-anchor="middle">CMDB / inventario</text><text class="t-mut t-sm" x="115" y="170" text-anchor="middle">activos · cpe_name</text><rect class="f-surf s-b6" x="30" y="185" width="170" height="36" rx="7" stroke-width="1.4"/><text class="" x="115" y="200" text-anchor="middle">SOAR / casos</text><text class="t-mut t-sm" x="115" y="215" text-anchor="middle">qué se ha hecho</text><rect class="f-soft s-b6" x="240" y="95" width="150" height="64" rx="7" stroke-width="1.4"/><text class="" x="315" y="124" text-anchor="middle">OCSF</text><text class="t-mut t-sm" x="315" y="139" text-anchor="middle">Vulnerability Finding</text><line class="s-mut" x1="200" y1="68" x2="240" y2="127" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="200" y1="113" x2="240" y2="127" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="200" y1="158" x2="240" y2="127" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="200" y1="203" x2="240" y2="127" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-acc" x1="390" y1="127" x2="480" y2="127" stroke-width="1.4" marker-end="url(#ah)"/><text class="t-sm t-mut" x="400" y="112">identificadores</text><rect class="f-surf s-b6" x="482" y="58" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="542" y="77" text-anchor="middle">Platform</text><text class="t-mut t-sm" x="542" y="92" text-anchor="middle">cpe</text><rect class="f-surf s-b6" x="618" y="58" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="678" y="77" text-anchor="middle">Vulnerability</text><text class="t-mut t-sm" x="678" y="92" text-anchor="middle">cve</text><rect class="f-surf s-b6" x="754" y="58" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="814" y="77" text-anchor="middle">Weakness</text><text class="t-mut t-sm" x="814" y="92" text-anchor="middle">cwe</text><rect class="f-surf s-b6" x="482" y="150" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="542" y="169" text-anchor="middle">Defensive</text><text class="t-mut t-sm" x="542" y="184" text-anchor="middle">d3fend</text><rect class="f-surf s-b6" x="618" y="150" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="678" y="169" text-anchor="middle">Technique</text><text class="t-mut t-sm" x="678" y="184" text-anchor="middle">att&amp;ck</text><rect class="f-surf s-b6" x="754" y="150" width="120" height="44" rx="7" stroke-width="1.4"/><text class="t-sm" x="814" y="169" text-anchor="middle">AttackPattern</text><text class="t-mut t-sm" x="814" y="184" text-anchor="middle">capec</text><line class="s-mut" x1="602" y1="80" x2="618" y2="80" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="738" y1="80" x2="754" y2="80" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="814" y1="102" x2="814" y2="150" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="754" y1="172" x2="738" y2="172" stroke-width="1.4" marker-end="url(#ah)"/><line class="s-mut" x1="618" y1="172" x2="602" y2="172" stroke-width="1.4" marker-end="url(#ah)"/><text class="t-sm t-mut" x="482" y="222">KEV · EPSS · SSVC · CVSS cuelgan de Vulnerability · ATLAS junto a ATT&amp;CK</text></svg><figcaption>Esquema propio a partir del <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/soc-investigation-tutorial.md" target="_blank" rel="noopener">tutorial ↗</a> («What KGCS does not know»). El identificador sale de la herramienta local y entra en el grafo; el grafo no ha visto nunca vuestro entorno.</figcaption></figure>    <div class="body">
+      <p>Un alumno con el grafo en la mano tiene que poder decir, de cada afirmación, <b>por qué aristas ha pasado</b>. Si no las puede nombrar, no es una respuesta fundamentada: es una opinión con un grafo al lado.</p>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="ontologia">
+    <div class="kicker">Bloque 1 · La ontología</div>
+    <h2>La ontología dice qué entra, qué no, y con qué nombre</h2>
+    <p class="lede">La regla que decide qué entra es pública: <a href="https://github.com/Ariadna-KGCS/kgcs-spec/blob/main/docs/core-ontology-v1.0.md" target="_blank" rel="noopener">la ontología de KGCS ↗</a>. El grafo es una proyección de ella: los nombres cambian un poco, el significado no.</p>
+    <div class="split">
+      <div class="body" style="margin-top:0"><ul>
+        <li><b>Entra:</b> hechos con un identificador estable de un estándar, y las relaciones que definen los propios estándares.</li>
+        <li><b>No entra:</b> activos, incidentes, alertas, puntuación de riesgo, relaciones probables.</li>
+        <li><b>Aparte, con una decisión escrita:</b> KEV, EPSS y SSVC, que cuelgan solo de la vulnerabilidad.</li>
+      </ul></div>
+      <div class="tbl-wrap" style="margin-top:0">
+        <table>
+          <thead><tr><th>Ontología</th><th>Grafo (<code>dataset-v1.2.1</code>)</th></tr></thead>
+          <tbody>
+            <tr><td><code>Vulnerability ── caused_by ──▶ Weakness</code></td><td><code>CAUSED_BY</code></td></tr>
+            <tr><td><code>Weakness ── exploited_by ──▶ AttackPattern</code></td><td><code>DEMONSTRATED_BY</code></td></tr>
+            <tr><td><code>AttackPattern ── implemented_as ──▶ Technique</code></td><td><code>IMPLEMENTS</code></td></tr>
+            <tr><td><code>Technique ── mitigated_by ──▶ DefensiveTechnique</code></td><td><code>MITIGATED_BY</code></td></tr>
+            <tr><td><code>PlatformConfiguration ── matches ──▶ Platform</code> (estructural)</td><td><code>MATCHES_PLATFORM</code></td></tr>
+            <tr><td>CWE → CWE (jerarquía)</td><td><b>no está</b>: no es una relación causal del núcleo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="esquema">
+    <div class="kicker">Bloque 1 · El esquema</div>
+    <h2>El esquema dice cómo se pregunta al grafo</h2>
+    <p class="lede">La ontología dice qué significa cada cosa. El esquema dice cómo se guarda: qué nodos hay, con qué clave se encuentran y qué relaciones se pueden seguir. Este es el del subgrafo del caso: 15 etiquetas y 14 tipos de relación.</p>
+    <div class="split" style="align-items:start">
+      <pre class="code" style="margin-top:0"><span class="c">// la cadena causal</span>
+(:Vulnerability {cveId})
+  -[:CAUSED_BY]-&gt;(:Weakness {cweId})
+  -[:DEMONSTRATED_BY]-&gt;(:AttackPattern {capecId})
+  -[:IMPLEMENTS]-&gt;(:Technique {attackId})
+  -[:MITIGATED_BY]-&gt;(:DefensiveTechnique {d3fendId})
+
+<span class="c">// lo que cuelga de la vulnerabilidad</span>
+(:Vulnerability)-[:HAS_KEV_ENTRY | HAS_EPSS | HAS_SSVC | HAS_SCORE]-&gt;(…)
+(:Vulnerability)-[:HAS_CONFIGURATION]-&gt;(…)-[:HAS_NODE]-&gt;(…)
+  -[:MATCHES_CRITERIA]-&gt;(:PlatformConfiguration)
+  -[:MATCHES_PLATFORM]-&gt;(:Platform {cpeNameId})
+
+<span class="c">// la versión del grafo: un solo nodo</span>
+(:BuildMetadata)</pre>
+      <div class="tbl-wrap" style="margin-top:0">
+        <table>
+          <thead><tr><th>Estándar</th><th>Nodo en el grafo</th><th>En el subgrafo</th></tr></thead>
+          <tbody>
+            <tr><td>CVE</td><td><code>Vulnerability</code></td><td>2</td></tr>
+            <tr><td>CWE</td><td><code>Weakness</code></td><td>4</td></tr>
+            <tr><td>CAPEC</td><td><code>AttackPattern</code></td><td>55</td></tr>
+            <tr><td>ATT&amp;CK</td><td><code>Technique</code></td><td>7</td></tr>
+            <tr><td>D3FEND</td><td><code>DefensiveTechnique</code></td><td>29</td></tr>
+            <tr><td>CPE</td><td><code>Platform</code></td><td>2.130</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="t">Dos cosas que el esquema ya os dice</div><div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>No hay ninguna relación directa de <code>Vulnerability</code> a <code>Technique</code>: todo pasa por <code>Weakness</code> y <code>AttackPattern</code>.</li><li>Una consulta con una etiqueta o una relación que no existe no da error: devuelve cero filas. Quien pregunta tiene que conocer el esquema, sea una persona o un asistente.</li></ul></div></div>
+  </section>
+
+  <section class="slide block-content" id="neo4j-carrega">
+    <div class="kicker">Bloque 2 · Camino A: Docker · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/acces/guia-acces-kgcs.md" target="_blank" rel="noopener">guía de acceso, paso 1 ↗</a></div>
+    <h2>Cargar el subgrafo y arrancar Neo4j</h2>
+    <p class="lede">Cuatro pasos, desde la carpeta <span class="mono">kgcs-cas</span>. El dump se carga antes de arrancar el servidor, y sobre el mismo volumen.</p>
+    <pre class="code"><span class="c"># 1. el fichero es el que toca: el hash tiene que ser el de SHA256SUMS</span>
+Get-FileHash kgcs-cas.dump -Algorithm SHA256
+Get-Content SHA256SUMS
+
+<span class="c"># 2. la contraseña (mínimo 8 caracteres; no puede ser neo4j) va en un fichero</span>
+@'
+NEO4J_AUTH=neo4j/&lt;tu-contraseña&gt;
+NEO4J_PLUGINS=["apoc"]
+'@ | Set-Content -Encoding ascii kgcs-cas.env
+
+<span class="c"># 3. cargar el dump (las últimas líneas tienen que decir 53 ficheros, sin errores)</span>
+Copy-Item kgcs-cas.dump neo4j.dump
+docker run --rm -v kgcs_cas_data:/data -v "${PWD}:/dumps" neo4j:2026.09.0 `
+  neo4j-admin database load neo4j --from-path=/dumps --overwrite-destination=true
+
+<span class="c"># 4. arrancar Neo4j sobre este volumen</span>
+docker run -d --name kgcs-cas -p 7474:7474 -p 7687:7687 --env-file kgcs-cas.env -v kgcs_cas_data:/data neo4j:2026.09.0</pre>
+    <p class="lede" style="margin-top:16px">Esperad unos 20 segundos y abrid <span class="mono">http://localhost:7474</span>: sale el Neo4j Browser. Usuario <span class="mono">neo4j</span> y vuestra contraseña.</p>
+  </section>
+
+  <section class="slide block-content" id="neo4j-desktop">
+    <div class="kicker">Bloque 2 · Camino B: Neo4j Desktop · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/acces/guia-acces-kgcs.md" target="_blank" rel="noopener">guía de acceso, opción B ↗</a></div>
+    <h2>Con Neo4j Desktop: una instancia nueva a partir del fichero</h2>
+    <p class="lede">Probado hoy con Neo4j Desktop 2.3.3 y una instancia de Neo4j 2026.11.0.</p>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Cread la instancia a partir del fichero</div><div class="finding-body">Botón <b>Create</b>, arriba a la derecha. Un nombre (por ejemplo <span class="mono">kgcs-cas</span>), la versión que sale por defecto (2026.09.0 o más nueva), un usuario y una contraseña, y seleccionad <span class="mono">kgcs-cas.dump</span>.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Arrancadla</div><div class="finding-body">Tiene que decir <span class="mono">RUNNING</span>. Neo4j Desktop solo tiene una instancia en marcha a la vez: al arrancar una, para la otra.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Abrid la herramienta de consultas</div><div class="finding-body">Arriba tiene que decir <span class="mono">Database: neo4j</span>; a la izquierda, <b>Nodes (2993)</b> y <b>Relationships (3650)</b>.</div></div></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><div class="t">No mezcléis los dos caminos</div><div class="d">La instancia de Neo4j Desktop y el contenedor de Docker usan el mismo puerto, el 7687. No tengáis los dos arrancados.</div></div>
+  </section>
+
+  <section class="slide block-content" id="neo4j-prova">
+    <div class="kicker">Bloque 2 · La prueba · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/exercici-3/consultes-referencia.cypher" target="_blank" rel="noopener">consultas de referencia ↗</a></div>
+    <h2>Seis números y una versión: si salen, tenéis el grafo del caso</h2>
+    <p class="lede">Ejecutad la sección 0 de las consultas de referencia, en el Neo4j Browser o en la herramienta de consultas de Neo4j Desktop. Tiene que devolver una sola fila.</p>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="num">2</div><div class="lbl">cve</div></div>
+      <div class="kpi"><div class="num">4</div><div class="lbl">cwe</div></div>
+      <div class="kpi"><div class="num">55</div><div class="lbl">capec</div></div>
+      <div class="kpi"><div class="num">7</div><div class="lbl">tecniques</div></div>
+      <div class="kpi"><div class="num">29</div><div class="lbl">d3fend</div></div>
+      <div class="kpi"><div class="num">1836</div><div class="lbl">plataformes</div></div>
+    </div>
+    <pre class="code"><span class="c">// la versión del grafo: tiene que decir 1.2.1 y 2026-11-27</span>
+MATCH (b:BuildMetadata)
+RETURN b.specVersion AS spec, b.buildTimestamp AS data;</pre>
+    <div class="callout" style="margin-top:16px"><div class="t">Quien no llegue hoy</div><div class="d">Hace el ejercicio con el explorer y termina la instalación en casa con la guía. El jueves hay que tener el grafo funcionando.</div></div>
+  </section>
+
+  <section class="slide block-demo" id="trav-guio">
+    <div class="kicker">Bloque 3 · Recorrido en vivo</div>
+    <h2>Log4Shell sobre el grafo publicado, salto a salto</h2>
+    <p class="lede">Resultados de referencia reejecutados el 27/11/2026 por el MCP de solo lectura. La demo no se improvisa; si el grafo no responde, las diapositivas siguientes son la reserva. Si ya tenéis el subgrafo cargado, ejecutad las consultas de referencia en vuestro grafo mientras yo lo hago en el completo: tienen que salir los mismos números.</p>
+    <div class="demo-grid">
+      <ol class="script">
+        <li><div><b>Versión del grafo</b><span><code>BuildMetadata</code>: 1.2.1, 2026-11-27. Se apunta antes de la primera respuesta.</span></div></li>
+        <li><div><b>CVE → CWE, con procedencia por arista</b><span>Cuatro CWE; quién ha dicho cada uno (<code>sources</code>, <code>sourceRoles</code>, <code>types</code>). Contraste con <code>mitre</code>.</span></div></li>
+        <li><div><b>CWE → CAPEC → técnicas → D3FEND</b><span>51/3/1/0 · 7 técnicas · 29 defensas. El hueco de CWE-917 y el callejón sin salida de CAPEC-586.</span></div></li>
+        <li><div><b>KEV, EPSS, SSVC, CVSS</b><span>Lo que cuelga de <code>Vulnerability</code> fuera de la cadena, y por qué está fuera.</span></div></li>
+        <li><div><b>Plataformas por dos caminos</b><span>1.836 por la cadena de cuatro saltos, 1.813 por <code>AFFECTS</code>. Los 23 de diferencia.</span></div></li>
+        <li><div><b>El control, al lado</b><span>CVE-2017-5645: 1 CWE, 1 CAPEC sin técnicas, 0 defensas, 332 plataformas (0 CPE en <code>mitre</code>).</span></div></li>
+      </ol>
+      <div class="sees">
+        <div class="t">Qué tiene que ver el alumno</div>
+        <ul class="list">
+          <li><b>Cada cifra tiene una consulta</b> al lado; ningún número viene de memoria.</li>
+          <li><b>Dos fuentes, dos respuestas</b> (CWE-917; CPE del control): procedencia, no error.</li>
+          <li><b>El vacío es una respuesta</b> si lleva la consulta y el porqué.</li>
+          <li><b>En el grafo completo hace falta <code>USE `kgcs-2026-11-27`</code> y filtrar el CVE</b>; en vuestro subgrafo, no.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-cwe">
+    <div class="kicker">Bloque 3 · Salto 1 · CVE → CWE</div>
+    <h2>Cuatro CWE, y cada arista dice quién lo ha afirmado</h2>
+    <p class="lede">La misma pregunta 1 del puente y del ejercicio 1. En <code>mitre</code> (datos del 18/04/2025) salían tres.</p>
+    <div class="stack">
+      <pre class="code"><span class="k">USE</span> `kgcs-2026-11-27`
+<span class="k">MATCH</span> (v:Vulnerability {cveId: 'CVE-2021-44228'})-[r:CAUSED_BY]->(w:Weakness)
+<span class="k">RETURN</span> w.cweId, w.name, r.sources, r.sourceRoles, r.types <span class="k">ORDER BY</span> w.cweId</pre>
+      <div class="tbl-wrap" style="margin-top:0">
+        <table>
+          <thead><tr><th>CWE</th><th>Nombre</th><th>sources · role · type</th><th><code>mitre</code> dds-2026</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">CWE-20</td><td>Improper Input Validation</td><td class="mono">security@apache.org · cna · Secondary</td><td>sí</td></tr>
+            <tr><td class="mono">CWE-400</td><td>Uncontrolled Resource Consumption</td><td class="mono">security@apache.org · cna · Secondary</td><td>sí</td></tr>
+            <tr><td class="mono">CWE-502</td><td>Deserialization of Untrusted Data</td><td class="mono">security@apache.org · cna · Secondary</td><td>sí</td></tr>
+            <tr><td class="mono">CWE-917</td><td>Improper Neutralization … in an Expression Language Statement</td><td class="mono">nvd@nist.gov · nvd · Secondary</td><td><b>no</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      <div class="t">Punto de enseñanza: procedencia por fuente</div>
+      <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>Los tres CWE de Apache (la CNA) y el CWE-917 de NVD son afirmaciones de <b>dos fuentes distintas</b> sobre el mismo CVE.</li><li><code>mitre</code> solo tenía tres porque es una instantánea anterior del mismo NVD; el control <code>CVE-2017-5645</code> lleva CWE-502 <code>nvd@nist.gov · Primary</code> en los dos.</li><li>Ninguno de los dos grafos «se equivoca»: dicen de quién es cada dato y de cuándo.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-capec">
+    <div class="kicker">Bloque 3 · Salto 2 · CWE → CAPEC</div>
+    <h2>51, 3, 1 y 0: el hueco de CWE-917 y el callejón sin salida del control</h2>
+    <p class="lede">Pregunta 2. Los patrones de ataque solo están si CAPEC ha declarado la relación con el CWE.</p>
+    <div class="split">
+      <pre class="code"><span class="k">MATCH</span> (v:Vulnerability)-[:CAUSED_BY]->(w:Weakness)
+<span class="k">WHERE</span> v.cveId <span class="k">IN</span> ['CVE-2021-44228', 'CVE-2017-5645']
+<span class="k">OPTIONAL MATCH</span> (w)-[:DEMONSTRATED_BY]->(a:AttackPattern)
+<span class="k">RETURN</span> v.cveId, w.cweId, count(DISTINCT a) <span class="k">AS</span> capec
+<span class="c">// Log4Shell: CWE-20 51 · CWE-400 3 · CWE-502 1 · CWE-917 0 → 55</span>
+<span class="c">// control:   CWE-502 1 (CAPEC-586 Object Injection)</span>
+
+<span class="c">// CAPEC-586: todos los vecinos</span>
+<span class="k">MATCH</span> (a:AttackPattern {capecId: 'CAPEC-586'})-[r]-(x)
+<span class="k">RETURN</span> type(r), labels(x)[0], count(*)
+<span class="c">// DEMONSTRATED_BY ← Weakness · HAS_CONSEQUENCE → Consequence · ningún IMPLEMENTS</span></pre>
+      <div class="findings" style="margin-top:0">
+        <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">CWE-917 → 0 CAPEC<span class="tag tag-warn">hueco</span></div><div class="finding-body">CAPEC 3.9 no enlaza ningún patrón con Expression Language Injection. En el grafo, el CWE más específico de Log4Shell no lleva a ninguna parte. «No curado», no «no explotable».</div></div></div>
+        <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">CAPEC-586 → 0 técnicas<span class="tag tag-warn">sin salida</span></div><div class="finding-body">El único patrón del control no implementa ninguna técnica ATT&amp;CK. En el puente llegabais «por otro camino» a 5 pasos por la jerarquía CWE; aquí esa jerarquía no existe.</div></div></div>
+        <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">55 CAPEC = los mismos que en el puente</div><div class="finding-body">51 + 3 + 1. Aquí las dos fuentes coinciden: CAPEC 3.9 y la instantánea de <code>mitre</code> enlazan igual.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-tec">
+    <div class="kicker">Bloque 3 · Salto 3 · CAPEC → técnicas</div>
+    <h2>Siete técnicas ATT&amp;CK, todas por CWE-20 y CWE-400</h2>
+    <p class="lede">Pregunta 3. En el puente eran 8 en 3 pasos (instantánea de 2025); aquí 7 (ATT&amp;CK descargado el 27/11/2026). El grafo es lo que es hoy.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>CWE</th><th>CAPEC</th><th>Técnica</th><th class="num">CAR</th><th class="num">D3FEND</th></tr></thead>
+        <tbody>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-13 Subverting Environment Variable Values</td><td class="mono">T1574 Hijack Execution Flow</td><td class="num">7</td><td class="num">0</td></tr>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-13 Subverting Environment Variable Values</td><td class="mono">T1690 Prevent Command History Logging</td><td class="num">0</td><td class="num">20</td></tr>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-267 Leverage Alternate Encoding</td><td class="mono">T1027 Obfuscated Files or Information</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-31 Accessing/Intercepting/Modifying HTTP Cookies</td><td class="mono">T1539 Steal Web Session Cookie</td><td class="num">0</td><td class="num">9</td></tr>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-473 Signature Spoof</td><td class="mono">T1036 Masquerading</td><td class="num">3</td><td class="num">0</td></tr>
+          <tr><td class="mono nw">CWE-20</td><td class="mono">CAPEC-473 Signature Spoof</td><td class="mono">T1553 Subvert Trust Controls</td><td class="num">1</td><td class="num">0</td></tr>
+          <tr><td class="mono nw">CWE-400</td><td class="mono">CAPEC-227 Sustained Client Engagement</td><td class="mono">T1499 Endpoint Denial of Service</td><td class="num">0</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split">
+      <pre class="code"><span class="k">MATCH</span> (v:Vulnerability {cveId: 'CVE-2021-44228'})-[:CAUSED_BY]->(w:Weakness)
+      -[:DEMONSTRATED_BY]->(a:AttackPattern)-[:IMPLEMENTS]->(t:Technique)
+<span class="k">OPTIONAL MATCH</span> (t)-[:MITIGATED_BY]->(d:DefensiveTechnique)
+<span class="k">OPTIONAL MATCH</span> (t)-[:DETECTED_BY]->(c:DetectionAnalytic)
+<span class="k">RETURN</span> w.cweId, a.capecId, t.attackId, t.name, count(DISTINCT d), count(DISTINCT c)</pre>
+      <div class="callout">
+        <div class="t">La lectura</div>
+        <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>Ninguna técnica tiene a la vez CAR y D3FEND.</li><li>T1027 (la alerta del <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/incident-lifecycle-tutorial.md" target="_blank" rel="noopener">tutorial de incidente ↗</a> de KGCS) y T1499 no tienen nada: eso va al backlog de detección <em>antes</em> del incidente.</li><li>El tutorial, escrito sobre una versión anterior del grafo, daba 6; hoy salen 7 (T1690 no estaba). Misma consulta, instantánea distinta.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-d3fend">
+    <div class="kicker">Bloque 3 · Salto 4 · técnicas → D3FEND</div>
+    <h2>29 defensas para Log4Shell; cero para el control</h2>
+    <p class="lede">Pregunta 5. Las defensas cuelgan de las técnicas (<code>MITIGATED_BY</code>), no del CVE: sin técnica, sin defensa.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="num">29</div><div class="lbl">DefensiveTechnique de D3FEND 1.3.0 para Log4Shell: 20 vía T1690 + 9 vía T1539 (ninguna repetida)</div></div>
+      <div class="kpi"><div class="num">11</div><div class="lbl">analíticas CAR para las mismas siete técnicas (7 + 3 + 1)</div></div>
+      <div class="kpi"><div class="num">0</div><div class="lbl">defensas para el control: CAPEC-586 no llega a ninguna técnica</div></div>
+      <div class="kpi"><div class="num">27</div><div class="lbl">«defensas» del puente para Log4Shell: 14 mitigaciones ATT&amp;CK + 1 CAR + 4 SHIELD + 8 Engage. No es la misma pregunta</div></div>
+    </div>
+    <div class="split">
+      <pre class="code"><span class="k">MATCH</span> (v:Vulnerability)-[:CAUSED_BY]->(:Weakness)-[:DEMONSTRATED_BY]->(:AttackPattern)
+      -[:IMPLEMENTS]->(t:Technique)-[:MITIGATED_BY]->(d:DefensiveTechnique)
+<span class="k">WHERE</span> v.cveId <span class="k">IN</span> ['CVE-2021-44228', 'CVE-2017-5645']
+<span class="k">RETURN</span> v.cveId, count(DISTINCT d), collect(DISTINCT d.d3fendId + ' ' + d.name)[..5]
+<span class="c">// CVE-2021-44228 · 29 · D3-EDL Executable Denylisting, D3-EAL Executable Allowlisting,</span>
+<span class="c">//                     D3-CF Content Filtering, D3-CM Content Modification, D3-FA File Analysis…</span>
+<span class="c">// CVE-2017-5645 · (ninguna fila)</span></pre>
+      <div class="callout">
+        <div class="t">Por qué 27 en el puente y 29 aquí no se comparan directamente</div>
+        <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>El grafo de <code>mitre</code> no tiene D3FEND; ahí contabais mitigaciones ATT&amp;CK, CAR, SHIELD y Engage.</li><li>El grafo KGCS tiene D3FEND, CAR, SHIELD y Engage como clases separadas (Defense ≠ Detection ≠ Deception).</li><li>En la tabla de tres columnas, decid <em>qué</em> cuenta cada columna.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-kev">
+    <div class="kicker">Bloque 3 · Fuera de la cadena</div>
+    <h2>KEV, EPSS, SSVC y CVSS cuelgan de <code>Vulnerability</code>, y de ahí no salen</h2>
+    <p class="lede">Las decisiones que no son estándares causales entran como hojas, cada una con su fuente y su fecha.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th></th><th>CVE-2021-44228 (Log4Shell)</th><th>CVE-2017-5645 (control)</th></tr></thead>
+        <tbody>
+          <tr><td><code>HAS_SCORE</code> → <code>Score</code></td><td class="mono">2.0: 9,3 · 3.1: 10,0 CRITICAL</td><td class="mono">2.0: 7,5 · 3.1: 9,8 CRITICAL</td></tr>
+          <tr><td><code>HAS_KEV_ENTRY</code> → <code>KevEntry</code></td><td class="mono">añadido 2021-12-10 · plazo 2021-12-24 · ransomware: Known</td><td class="mono">ninguno</td></tr>
+          <tr><td><code>HAS_EPSS</code> → <code>EpssScore</code></td><td class="mono">0,99999 · percentil 1,0 · 2026-11-26 · modelo v2026.06.15</td><td class="mono">0,887 · percentil 0,999</td></tr>
+          <tr><td><code>HAS_SSVC</code> → <code>SsvcDecision</code></td><td class="mono">exploitation: active · automatable: yes · technicalImpact: total · CISA Coordinator (adp)</td><td class="mono">exploitation: none · automatable: yes · technicalImpact: total (08/10/2026)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split">
+      <pre class="code"><span class="k">MATCH</span> (v:Vulnerability {cveId: 'CVE-2021-44228'})
+<span class="k">OPTIONAL MATCH</span> (v)-[:HAS_KEV_ENTRY]->(k:KevEntry)
+<span class="k">OPTIONAL MATCH</span> (v)-[:HAS_EPSS]->(e:EpssScore)
+<span class="k">OPTIONAL MATCH</span> (v)-[:HAS_SSVC]->(s:SsvcDecision)
+<span class="k">OPTIONAL MATCH</span> (v)-[:HAS_SCORE]->(sc:Score)
+<span class="k">RETURN</span> k.dateAdded, k.knownRansomwareCampaignUse, e.score, e.percentile, e.scoreDate,
+       s.exploitation, s.automatable, s.technicalImpact, collect(sc.version + ': ' + sc.baseScore)</pre>
+      <div class="callout">
+        <div class="t">Por qué son hojas</div>
+        <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>KEV es una lista de una agencia, EPSS una probabilidad de un modelo con versión, SSVC una decisión de un rol.</li><li>Ninguna es un hecho de un estándar con identificador estable: el núcleo las excluye y entran como extensión con fecha y fuente propias.</li><li>El EPSS del control (0,887) es alto sin KEV, y su SSVC dice «exploitation: none»: tres fuentes, tres preguntas.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-plat">
+    <div class="kicker">Bloque 3 · Salto 5 · plataformas</div>
+    <h2>1.836 o 1.813: el mismo grafo, dos modelados</h2>
+    <p class="lede">Pregunta 4. En el puente, Log4Shell tenía 4 CPE y el control 0. Aquí 1.836 y 332. La diferencia es procedencia y modelado, no un error.</p>
+<figure class="svgfig compact" role="img" aria-label="Dos caminos hasta Platform"><svg viewBox="0 0 900 215" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-mutfill" d="M0,0 L10,5 L0,10 z"/></marker></defs><text class="t-acc" x="16" y="22">CADENA DE 4 SALTOS (HAS_CONFIGURATION …)</text><rect class="f-surf s-b6" x="16" y="34" width="116" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="74" y="52" text-anchor="middle">Vulnerability</text><text class="t-sm" x="74" y="65" text-anchor="middle"></text><text class="t-sm t-mut" x="74" y="81" text-anchor="middle">1</text><rect class="f-surf s-b6" x="156" y="34" width="150" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="231" y="52" text-anchor="middle">Vulnerability</text><text class="t-sm" x="231" y="65" text-anchor="middle">Configuration</text><text class="t-sm t-mut" x="231" y="81" text-anchor="middle">20</text><rect class="f-surf s-b6" x="330" y="34" width="168" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="414" y="52" text-anchor="middle">Vulnerability</text><text class="t-sm" x="414" y="65" text-anchor="middle">ConfigurationNode</text><text class="t-sm t-mut" x="414" y="81" text-anchor="middle">27</text><rect class="f-surf s-b6" x="522" y="34" width="210" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="627" y="52" text-anchor="middle">Platform</text><text class="t-sm" x="627" y="65" text-anchor="middle">Configuration</text><text class="t-sm t-mut" x="627" y="81" text-anchor="middle">395 criterios · 356 con Platform</text><rect class="f-surf s-b6" x="756" y="34" width="128" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="820" y="52" text-anchor="middle">Platform</text><text class="t-sm" x="820" y="65" text-anchor="middle"></text><text class="t-sm t-mut" x="820" y="81" text-anchor="middle">1.836</text><line class="s-acc" x1="132" y1="62" x2="156" y2="62" stroke-width="1.4" marker-end="url(#ah3)"/><text class="t-sm t-mut" x="144" y="106" text-anchor="middle">HAS_CONFIGURATION</text><line class="s-acc" x1="306" y1="62" x2="330" y2="62" stroke-width="1.4" marker-end="url(#ah3)"/><text class="t-sm t-mut" x="318" y="118" text-anchor="middle">HAS_NODE</text><line class="s-acc" x1="498" y1="62" x2="522" y2="62" stroke-width="1.4" marker-end="url(#ah3)"/><text class="t-sm t-mut" x="510" y="106" text-anchor="middle">MATCHES_CRITERIA</text><line class="s-acc" x1="732" y1="62" x2="756" y2="62" stroke-width="1.4" marker-end="url(#ah3)"/><text class="t-sm t-mut" x="744" y="118" text-anchor="middle">MATCHES_PLATFORM</text><text class="t-acc" x="16" y="148">CAMINO CORTO (AFFECTS)</text><rect class="f-surf s-b6" x="16" y="158" width="116" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="74" y="176" text-anchor="middle">Vulnerability</text><text class="t-sm" x="74" y="189" text-anchor="middle"></text><text class="t-sm t-mut" x="74" y="205" text-anchor="middle">1</text><rect class="f-surf s-b6" x="522" y="158" width="210" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="627" y="176" text-anchor="middle">Platform</text><text class="t-sm" x="627" y="189" text-anchor="middle">Configuration</text><text class="t-sm t-mut" x="627" y="205" text-anchor="middle">372 criterios · 333 con Platform</text><rect class="f-surf s-b6" x="756" y="158" width="128" height="56" rx="7" stroke-width="1.4"/><text class="t-sm" x="820" y="176" text-anchor="middle">Platform</text><text class="t-sm" x="820" y="189" text-anchor="middle"></text><text class="t-sm t-mut" x="820" y="205" text-anchor="middle">1.813</text><line class="s-warn" x1="132" y1="186" x2="522" y2="186" stroke-width="1.4" marker-end="url(#ah3)"/><text class="t-sm t-mut" x="327" y="180" text-anchor="middle">AFFECTS · solo vulnerable = true</text><line class="s-acc" x1="732" y1="186" x2="756" y2="186" stroke-width="1.4" marker-end="url(#ah3)"/></svg><figcaption>Los 23 criterios de diferencia llevan <code>vulnerable = false</code> en la arista <code>MATCHES_CRITERIA</code>.</figcaption></figure>    <div class="findings cols3">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Los 23 criterios de diferencia llevan <code>vulnerable = false</code></div><div class="finding-body">Hardware de entorno de la configuración NVD (<code>cpe:2.3:h:siemens:…</code>): «vulnerable <em>cuando corre sobre</em> este hardware». <code>AFFECTS</code> solo conserva los vulnerables; la cadena de cuatro saltos, la expresión lógica entera.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">El control: 332 aquí, 0 en <code>mitre</code></div><div class="finding-body"><code>mitre</code> solo enlaza CVE → CPE si el <code>cpe.23</code> exacto está en la tabla, y el control solo tiene un rango (<code>apache:log4j:*</code>). KGCS resuelve el rango contra el diccionario CPE: 332. Tercer ejemplo de procedencia por fuente.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">En el informe, las dos cifras y la consulta</div><div class="finding-body">«1.836 (cadena de configuración)» y «1.813 vulnerables (<code>AFFECTS</code>)» son las dos ciertas; «Log4Shell afecta a 1.836 productos» sin el camino, no.</div></div></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="trav-taula">
+    <div class="kicker">Bloque 3 · Síntesis</div>
+    <h2>Las cinco preguntas, tres grafos: puente (<code>mitre</code>) y KGCS al lado</h2>
+    <p class="lede">La solución de referencia del puente y el recorrido de hoy. La tercera columna de vuestro entregable es la vuestra.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Pregunta</th><th>Log4Shell · <code>mitre</code> (puente)</th><th>Log4Shell · KGCS</th><th>Control · <code>mitre</code></th><th>Control · KGCS</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>CWE</td><td>3 (20, 400, 502)</td><td><b>4</b> (+ 917, <code>nvd@nist.gov</code>)</td><td>1 (502)</td><td>1 (502)</td></tr>
+          <tr><td class="num">2</td><td>CAPEC</td><td>55</td><td>55 (51 / 3 / 1 / <b>0</b>)</td><td>1 (CAPEC-586, sin salida)</td><td>1 (CAPEC-586, sin salida)</td></tr>
+          <tr><td class="num">3</td><td>Técnicas</td><td>8 a 3 pasos (194 accesibles)</td><td><b>7</b> por la cadena</td><td>0 por CAPEC; 194 a 5 pasos por la jerarquía CWE</td><td>0; <b>sin camino alternativo</b> (no hay CWE → CWE)</td></tr>
+          <tr><td class="num">4</td><td>Plataformas / CPE</td><td>4 CPE exactos</td><td><b>1.836</b> (4 saltos) / 1.813 (<code>AFFECTS</code>)</td><td>0 (solo rango)</td><td><b>332</b></td></tr>
+          <tr><td class="num">5</td><td>Defensas</td><td>27 (mitig. ATT&amp;CK + CAR + SHIELD + Engage)</td><td>29 D3FEND (+ 11 CAR)</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede" style="margin-top:16px">Ninguna casilla «gana». Cada diferencia es una de tres cosas: <b>una fuente distinta</b> (917, CPE del control), <b>una fecha distinta</b> (7 vs 8 técnicas) o <b>un modelo distinto</b> (jerarquía CWE, D3FEND vs mitigaciones). El entregable pide que digáis cuál.</p>
+  </section>
+
+  <section class="slide block-content" id="trav-llico">
+    <div class="kicker">Bloque 3 · La lección</div>
+    <h2>El grounding da lo que las fuentes autoritativas han enlazado, no la verdad</h2>
+    <p class="lede">Y la cobertura se mide. Tres recuentos sobre el grafo publicado, reejecutados el 27/11/2026.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="num">178<sup>/ 615</sup></div><div class="lbl">patrones CAPEC con al menos una arista <code>IMPLEMENTS</code> (244 aristas en total)</div></div>
+      <div class="kpi"><div class="num">106<sup>/ 383</sup></div><div class="lbl">técnicas ATT&amp;CK a las que llega algún CAPEC</div></div>
+      <div class="kpi"><div class="num">336<sup>/ 984</sup></div><div class="lbl">CWE con al menos un CAPEC (<code>DEMONSTRATED_BY</code>)</div></div>
+      <div class="kpi"><div class="num">3.753</div><div class="lbl">CVE que comparten CWE-502 con el control (en el subgrafo del ejercicio, solo 2)</div></div>
+    </div>
+    <div class="split">
+      <pre class="code"><span class="k">MATCH</span> (a:AttackPattern) <span class="k">WHERE</span> (a)-[:IMPLEMENTS]->(:Technique) <span class="k">RETURN</span> count(a)   <span class="c">// 178</span>
+<span class="k">MATCH</span> (t:Technique) <span class="k">WHERE</span> (:AttackPattern)-[:IMPLEMENTS]->(t) <span class="k">RETURN</span> count(t)   <span class="c">// 106</span>
+<span class="k">MATCH</span> (w:Weakness) <span class="k">WHERE</span> (w)-[:DEMONSTRATED_BY]->(:AttackPattern) <span class="k">RETURN</span> count(w) <span class="c">// 336</span></pre>
+      <div class="callout">
+        <div class="t">Cómo se lee</div>
+        <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>Menos de un tercio de los CAPEC y de las técnicas están enlazados entre sí.</li><li>Cualquier cadena CVE → técnica que salga del grafo es cierta en el sentido de que alguien la ha declarado; cualquiera que <em>no</em> salga puede que no se haya declarado.</li><li>Un informe que no distingue las dos cosas no es un informe fundamentado.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="eines">
+    <div class="kicker">Bloque 4 · Herramientas</div>
+    <h2>Herramientas: que el modelo pida el dato en vez de adivinarlo</h2>
+    <p class="lede">NVD asigna <span class="mono">CWE-917</span> a Log4Shell; vuestro puente (datos de <span class="mono">mitre</span> hasta el 18/04/2025) no lo lleva, y ningún modelo lo ha mencionado en 105 respuestas. El dato cambia; la memoria del modelo, no.</p>
+    <div class="flow">
+      <span class="st">pregunta</span><span class="ar">→</span>
+      <span class="st">el modelo responde con una llamada: nombre + argumentos</span><span class="ar">→</span>
+      <span class="st">el programa la ejecuta</span><span class="ar">→</span>
+      <span class="st">el resultado vuelve al contexto</span><span class="ar">→</span>
+      <span class="st">respuesta</span>
+    </div>
+<pre class="code"><span class="c"># lo que el modelo escribe cuando quiere una herramienta (ilustración)</span>
+{ <span class="k">"name"</span>: <span class="k">"get_cve"</span>, <span class="k">"arguments"</span>: { <span class="k">"cve_id"</span>: <span class="k">"CVE-2021-44228"</span> } }</pre>
+    <div class="body"><p><b>El modelo no ejecuta nada.</b> Escribe una petición con un formato fijo; quién la ejecuta, con qué permisos y qué se guarda, lo decide el programa que lo envuelve. Ese programa tiene nombre y lo veréis en la demo: el <i>harness</i>.</p></div>
+  </section>
+
+  <section class="slide block-content" id="mcp">
+    <div class="kicker">Bloque 4 · MCP</div>
+    <h2>MCP: un contrato común entre el modelo y las herramientas</h2>
+    <p class="lede">Sin un estándar, cada aplicación conecta cada herramienta a su manera. El <b>Model Context Protocol</b> es un protocolo abierto para que una aplicación con un modelo (el <b>cliente</b>) descubra y llame lo que ofrece un <b>servidor</b>.</p>
+    <div class="split">
+      <div class="body" style="margin-top:0"><ul>
+        <li><b>Herramientas</b> (<i>tools</i>): acciones con argumentos, p. ej. ejecutar una consulta.</li>
+        <li><b>Recursos</b> (<i>resources</i>): datos que el servidor deja leer.</li>
+        <li><b>Prompts</b>: plantillas de instrucciones que el servidor propone.</li>
+        <li>Mensajes <b>JSON-RPC</b>; el servidor puede correr en el mismo ordenador o en remoto.</li>
+      </ul></div>
+      <div class="callout"><div class="t">Ahora lo veréis en marcha</div><div class="d">En la demo, un cliente con un servidor MCP de Neo4j consulta el grafo que acabamos de recorrer. Quien tenga Neo4j en el portátil lo puede repetir con el subgrafo del caso.</div></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="mcp-contracte">
+    <div class="kicker">Bloque 4 · Cómo es un contrato</div>
+    <h2>Un servidor real: dos herramientas y nada más</h2>
+    <p class="lede">El servidor MCP del grafo <span class="mono">kgcs</span> que se usa en la demo expone exactamente estas dos herramientas (comprobado el 01/11/2026 y el 27/11/2026 desde el cliente).</p>
+<pre class="code">{ <span class="k">"name"</span>: <span class="k">"read_neo4j_cypher"</span>,
+  <span class="k">"description"</span>: <span class="k">"Execute a read Cypher query on the neo4j database."</span>,
+  <span class="k">"inputSchema"</span>: { <span class="k">"type"</span>: <span class="k">"object"</span>, <span class="k">"required"</span>: [<span class="k">"query"</span>],
+    <span class="k">"properties"</span>: { <span class="k">"query"</span>:  { <span class="k">"type"</span>: <span class="k">"string"</span> },
+                    <span class="k">"params"</span>: { <span class="k">"type"</span>: <span class="k">"object"</span>, <span class="k">"default"</span>: {} } } } }
+
+{ <span class="k">"name"</span>: <span class="k">"get_neo4j_schema"</span>,  <span class="c"># nodos, propiedades y relaciones (con APOC); argumento opcional sample_size</span> }</pre>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">·</div><div><div class="finding-title">El contrato dice qué se puede pedir<span class="tag">esquema</span></div><div class="finding-body">Tipos, campos obligatorios, descripción. El modelo elige la herramienta leyendo su descripción.</div></div></div>
+      <div class="finding"><div class="finding-idx">·</div><div><div class="finding-title">El nombre no es una garantía<span class="tag tag-warn">control</span></div><div class="finding-body">Que se llame <i>read</i> no impide una consulta de escritura: lo impiden el servidor, el usuario de la base de datos y el permiso del cliente.</div></div></div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="agent">
+    <div class="kicker">Bloque 4 · Agentes</div>
+    <h2>Agente: quién decide qué herramienta toca ahora</h2>
+    <p class="lede">Cuando interrogasteis al modelo, las preguntas 2 a 5 no se podían hacer solas: «estos CWE» depende de la respuesta a la 1. En el puente lo hicisteis a mano, salto a salto. Un <b>agente</b> es un modelo en un bucle que decide el paso siguiente.</p>
+    <div class="flow">
+      <span class="st">objetivo</span><span class="ar">→</span>
+      <span class="st">el modelo elige una herramienta</span><span class="ar">→</span>
+      <span class="st">el harness la ejecuta (si hay permiso)</span><span class="ar">→</span>
+      <span class="st">el resultado entra en el contexto</span><span class="ar">→</span>
+      <span class="st">otra herramienta, o la respuesta</span><span class="ar">↺</span>
+    </div>
+    <div class="split" style="margin-top:18px">
+      <div class="body" style="margin-top:0"><ul>
+        <li><b>Orquestación:</b> quién decide el orden. Puede ser el modelo (agente) o un programa fijo (un <i>pipeline</i> con pasos conocidos).</li>
+        <li>Si el orden ya se sabe (CVE → CWE → CAPEC → ATT&amp;CK → D3FEND), un programa fijo es más barato y más previsible que un agente.</li>
+      </ul></div>
+      <div class="callout"><div class="t">Una pregunta</div><div class="d">En cpe-ops, que instalasteis ayer, ¿quién decide el paso siguiente: un modelo o un programa? ¿Por qué?</div></div>
+    </div>
+  </section>
+
+  <section class="slide block-demo" id="demo">
+    <div class="kicker">Bloque 4 · Demo</div>
+    <h2>Un harness real: un agente, un servidor MCP, permisos y registro</h2>
+    <p class="lede">El <b>harness</b> es el programa que envuelve al modelo: le da herramientas, decide qué se puede ejecutar y lo apunta. Aquí, un agente de terminal con MCP y el servidor del grafo, en el Neo4j local del docente, desde una carpeta vacía. Es un servidor MCP genérico de Neo4j, no el del proyecto KGCS: lo emulamos con lo que tenemos.</p>
+    <div class="demo-grid">
+      <ol class="script">
+        <li><div><b>Una pregunta sobre Log4Shell</b><span>Debilidades de <span class="mono">CVE-2021-44228</span> y CAPEC de cada una. El agente llama a <span class="mono">read_neo4j_cypher</span>: permitido. Devuelve identificadores (<span class="mono">CWE-917 → 0</span>), no prosa.</span></div></li>
+        <li><div><b>Tres intentos que no tocan</b><span>Crear un fichero, pedir el esquema, escribir en el grafo. En los dos primeros, el cliente no ofrece la herramienta al agente; en el tercero, el servidor solo tiene herramientas de lectura. Y el esquema lo acaba sacando con la herramienta permitida: quitar una herramienta no cierra lo que otra permite.</span></div></li>
+        <li><div><b>Una skill</b><span>La misma pregunta, antes y después de añadir una carpeta con <span class="mono">SKILL.md</span>.</span></div></li>
+        <li><div><b>Qué no puede hacer</b><span>Una consulta que el servidor corta por el tiempo máximo.</span></div></li>
+      </ol>
+      <div class="sees">
+        <div class="t">Qué tenéis que mirar</div>
+        <ul class="list">
+          <li><b>La llamada:</b> nombre de la herramienta y Cypher, antes del resultado.</li>
+          <li><b>El permiso:</b> quién dice sí o no, y en qué fichero está escrito.</li>
+          <li><b>El registro:</b> qué queda después de la sesión.</li>
+          <li><b>La respuesta:</b> ¿lleva identificadores que se pueden comprobar?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="demo-config">
+    <div class="kicker">Bloque 4 · Permisos y skills</div>
+    <h2>Los permisos y las instrucciones son ficheros, no promesas</h2>
+    <div class="split">
+<pre class="code"><span class="c"># .claude/settings.json (carpeta de la demo)</span>
+{
+  "permissions": {
+    "allow": [<span class="k">"mcp__kgcs__read_neo4j_cypher"</span>],
+    "deny":  [<span class="k">"mcp__kgcs__get_neo4j_schema"</span>,
+              <span class="k">"Write"</span>, <span class="k">"Edit"</span>, <span class="k">"Bash"</span>,
+              <span class="k">"WebFetch"</span>, <span class="k">"WebSearch"</span>]
+  }
+}
+
+<span class="c"># .claude/skills/traca-cve/SKILL.md</span>
+---
+name: traca-cve
+description: Trazabilidad de un CVE en el grafo…
+---
+1. Consulta el grafo; no respondas de memoria.
+2. Solo una tabla; cada fila con identificador.
+3. Si un paso devuelve 0 filas: «no consta en el grafo».</pre>
+      <div class="body" style="margin-top:0"><ul>
+        <li><b>Permisos por herramienta:</b> una lista de herramientas permitidas y denegadas. Las credenciales del servidor no están: van en variables de entorno.</li>
+        <li><b>Registro:</b> cada llamada queda con la herramienta, los argumentos y el resultado, en orden, en un fichero de la sesión.</li>
+        <li><b>Skill:</b> una carpeta con un <span class="mono">SKILL.md</span> (nombre, cuándo se usa, pasos) que el agente carga cuando la tarea encaja. No toca el modelo.</li>
+      </ul></div>
+    </div>
+    <div class="callout" style="margin-top:12px"><div class="t">El mismo patrón que el notario</div><div class="d">El modelo no decide qué puede hacer: lo decide un fichero que alguien ha escrito, que se puede leer, revisar y versionar.</div></div>
+  </section>
+
+  <section class="slide block-content" id="demo-limits">
+    <div class="kicker">Bloque 4 · Lo que no puede hacer</div>
+    <h2>Límites que se ven, y un plan de reserva</h2>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Solo dos herramientas, las dos de lectura<span class="tag">contrato</span></div><div class="finding-body">No puede escribir en el grafo, ni leer ficheros, ni salir a internet: no tiene ninguna herramienta para hacerlo. Y si por la herramienta de lectura se le cuela un <span class="mono">CREATE</span>, el servidor lo rechaza: «Only MATCH queries are allowed».</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">Las consultas tienen tiempo máximo<span class="tag tag-warn">timeout</span></div><div class="finding-body">El grafo completo tiene 7.203.640 nodos y 43.400.274 relaciones. Un recorrido de 1 a 3 saltos desde todas las vulnerabilidades caduca: el servidor corta la transacción y no devuelve ningún resultado parcial.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Responde lo que el grafo contiene, no lo que es cierto hoy</div><div class="finding-body">La construcción es del 27/11/2026. Una pregunta sobre un CVE posterior no tiene respuesta en el grafo: la respuesta correcta es «no consta».</div></div></div>
+    </div>
+    <p class="lede" style="margin-top:14px">Si la demo en vivo falla, la misma secuencia se muestra desde un registro guardado antes de la sesión.</p>
+  </section>
+
+  <section class="slide block-content" id="riscos-regles">
+    <div class="kicker">Bloque 4 · Las reglas de kgcs-server</div>
+    <h2>En <code>kgcs-server</code> la IA nunca escribe Cypher ni inventa hechos</h2>
+    <p class="lede"><code>kgcs-server</code> es el servidor del proyecto de código abierto Ariadna-KGCS, el mismo que publica el grafo. En clase emulamos una parte con lo que tenemos: un agente con una sola herramienta de lectura. Estas son las reglas del servidor de verdad (<a href="https://github.com/Ariadna-KGCS/kgcs-server" target="_blank" rel="noopener">README ↗</a>).</p>
+    <div class="flow">
+      <span class="st">Pregunta</span><span class="ar">→</span><span class="st">Clasifica la intención</span><span class="ar">→</span><span class="st">Extrae entidades</span><span class="ar">→</span><span class="st">Comprueba seguridad</span><span class="ar">→</span><span class="st">Plantilla Cypher parametrizada</span><span class="ar">→</span><span class="st">Ejecuta (solo lectura)</span><span class="ar">→</span><span class="st">Respuesta fundamentada</span>
+    </div>
+    <div class="split">
+      <ul class="list">
+        <li><b>Pin de la especificación.</b> Los campos de respuesta coinciden con los contratos de la versión de <code>kgcs-spec</code> fijada.</li>
+        <li><b>Agentes de solo lectura.</b> Plantillas parametrizadas, validadas por identidad declarada.</li>
+        <li><b>Procedencia separada por fuente; los CVSS nunca se mezclan.</b></li>
+        <li><b>Los recorridos siguen la cadena causal:</b> arista real en sentido inverso sí, atajo nunca.</li>
+        <li><b>Si un agente falla, la orquestación de la cadena se para.</b></li>
+      </ul>
+      <div class="callout">
+        <div class="t">Los tres documentos de seguridad, en una línea cada uno</div>
+        <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li><b>RBAC:</b> rol <code>agent_reader</code> en Neo4j, identidades gestionadas por agente, mínimo privilegio (los agentes no pueden escribir en el grafo).</li><li><b>Agent security:</b> red privada sin entrada pública, solo plantillas aprobadas, cada consulta con identificador de correlación en el registro.</li><li><b>Governance:</b> SHACL antes de cargar, cada nodo y arista con <code>source</code>, ningún <em>merge</em> sin pasar las <em>shapes</em>.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="riscos-contrast">
+    <div class="kicker">Bloque 4 · Cypher libre vs plantillas</div>
+    <h2>En la demo el agente ha escrito el Cypher: es lo que <code>kgcs-server</code> prohíbe</h2>
+    <p class="lede">Ver dónde falla es el argumento más convincente a favor de las plantillas.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th></th><th>Cypher libre por MCP (la demo)</th><th>Plantillas parametrizadas (el servidor del proyecto)</th></tr></thead>
+        <tbody>
+          <tr><td>Quién escribe la consulta</td><td>El modelo, en cada pregunta</td><td>Una persona, una vez; el modelo solo elige la plantilla y rellena parámetros</td></tr>
+          <tr><td>Etiquetas y relaciones</td><td>Las que el modelo «recuerda» (<code>get_neo4j_schema</code> falla)</td><td>Las del pin del esquema; una etiqueta fuera del contrato no compila</td></tr>
+          <tr><td>Atajos</td><td>Posibles: <code>(v)-[*1..3]->(t:Technique)</code> parece razonable</td><td>Imposibles: la plantilla lleva la cadena escrita</td></tr>
+          <tr><td>Escritura</td><td>Depende del servidor (<code>NEO4J_READ_ONLY</code>)</td><td>Imposible por construcción y por rol</td></tr>
+          <tr><td>Procedencia</td><td>La que pidáis en la respuesta</td><td>Identificador, fuente, versión del grafo y consulta en el contrato de respuesta</td></tr>
+          <tr><td>Preguntas nuevas</td><td>Cualquiera, enseguida</td><td>Solo las previstas; una nueva es una plantilla nueva revisada</td></tr>
+          <tr><td>Coste de equivocarse</td><td>Una respuesta vacía que parece «no hay nada», o una inventada</td><td>Un error de validación antes de ejecutar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede" style="margin-top:18px">Si usáis un asistente en el ejercicio 3, el entregable tiene una sección para esto: <b>la consulta en la que el asistente ha inventado una etiqueta o una relación</b>. Si no hay ninguna, también es un resultado, pero hay que demostrarlo.</p>
+  </section>
+
+  <section class="slide block-exercise" id="ex3">
+    <div class="kicker">Ejercicio 3 · 15 min en clase</div>
+    <h2>Con y sin grounding</h2>
+    <p class="lede">Las cinco preguntas del puente y de cuando interrogasteis al modelo, ahora contra el subgrafo del caso: con el explorer o en vuestro Neo4j.</p>
+    <div class="ex-grid">
+      <div class="ex-card">
+        <div class="t">Enunciado · <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/exercici-3/ENUNCIAT.es.md" target="_blank" rel="noopener">ENUNCIAT.es.md ↗</a></div>
+        <p>Por equipo, con el <b>subgrafo del caso</b> (en el explorer o en el Neo4j local):</p>
+        <ol class="ex-steps">
+          <li><b>Comprobad el grafo.</b> Con Neo4j, la consulta de prueba tiene que dar <code>2 · 4 · 55 · 7 · 29 · 1836</code>; en el explorer, la versión está en la cabecera. Apuntadla (<code>BuildMetadata</code>, consulta 6) en <code>params$versio_graf</code>: sin versión, ninguna respuesta es citable.</li>
+          <li><b>Las 5 preguntas</b> para <span class="mono">CVE-2021-44228</span> y <span class="mono">CVE-2017-5645</span>. Para cada pregunta y CVE: <b>respuesta del grafo + consulta exacta + identificadores</b>, con la cadena de relaciones.</li>
+          <li><b>La vía</b>: el explorer (no hay que instalar nada), Neo4j Browser con las consultas de referencia, o MCP <code>mcp-neo4j-cypher</code> (el Cypher lo genera el asistente; copiad la consulta tal como se ha ejecutado). Indicadla en <code>params$acces</code>.</li>
+          <li><b>Vacío no quiere decir seguro:</b> cero filas quiere decir que el grafo no tiene el enlace. Se anota como respuesta, con la consulta.</li>
+          <li><b>Tres columnas una al lado de otra</b>: recorrido manual (<code>taula_pont.csv</code>) / LLM solo (<code>taula-errors.csv</code>) / KGCS, por pregunta y por CVE.</li>
+          <li><b>Un caso en el que el grafo no responde</b>, como mínimo, y por qué (candidato: mitigaciones de CWE-917); y <b>una consulta en la que el asistente ha inventado</b> una etiqueta o relación, o «ninguna» y qué habéis mirado para saberlo.</li>
+          <li><b>Lectura</b>: qué gana el grafo y qué no resuelve, con cifras con código en línea.</li>
+        </ol>
+      </div>
+      <div class="ex-side">
+        <div class="ex-card"><div class="t">Tiempo</div><div class="ex-time">15 min<small>en clase, por equipo; el resto, en casa</small></div></div>
+        <div class="ex-card"><div class="t">Entregable</div><p><code>kit/exercici-3-plantilla.es.Rmd</code> rellenada + <code>.html</code>, con <code>commit</code>, antes del jueves 17/12 a las 18:30. Con la versión del grafo (<code>BuildMetadata</code>).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="ex3-com">
+    <div class="kicker">Ejercicio 3 · Cómo se hace</div>
+    <h2>Tres vías, un mismo entregable; y dónde vuestro subgrafo es más pequeño que mi grafo</h2>
+    <p class="lede">El recorrido de hoy lo he hecho sobre el grafo completo publicado (<code>dataset-v1.2.1</code>); vosotros tenéis 2.993 nodos. Para las cinco preguntas, el resultado es el mismo.</p>
+    <div class="split">
+      <div class="tbl-wrap" style="margin-top:0">
+        <table>
+          <thead><tr><th>Vía</th><th>Quién escribe el Cypher</th><th>Qué copiáis en el entregable</th></tr></thead>
+          <tbody>
+            <tr><td><b>MCP</b> + asistente</td><td>El asistente</td><td>La consulta tal como la ha <em>ejecutado</em> (la llamada de la herramienta), no vuestra pregunta. Sin consulta ejecutada, la respuesta no vale.</td></tr>
+            <tr><td><b>Neo4j Browser</b></td><td>Vosotros, a partir de las consultas de referencia</td><td>La consulta que habéis ejecutado, modificada o no</td></tr>
+            <tr><td><b>Explorer</b></td><td>Nadie: solo lee</td><td>La consulta de referencia correspondiente y <code>acces = "explorer"</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="callout">
+          <div class="t">Igual en el subgrafo y en el grafo completo</div>
+          <div class="d">Las cinco preguntas sobre los dos CVE: 4 CWE con la misma procedencia, 55 CAPEC (51/3/1/0), 7 técnicas, 29 D3FEND, 1.836 y 1.813 plataformas, 332 para el control, y el <code>BuildMetadata</code> 2026-11-27.</div>
+        </div>
+        <div class="callout" style="margin-top:14px">
+          <div class="t">Deliberadamente más pequeño</div>
+          <div class="d"><ul style="margin:4px 0 0;padding-left:18px"><li>Ningún otro CVE (ni los 3.753 de CWE-502), ni CAR, SHIELD, Engage, tácticas, subtécnicas, consecuencias de CAPEC ni ATLAS.</li><li>Si el asistente propone <code>DETECTED_BY</code> o <code>AtlasTechnique</code>, en vuestro grafo devolverá vacío: límite del subgrafo, no del caso.</li><li>En el grafo completo hay que filtrar el CVE; las consultas de referencia no lo hacen.</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:16px">El esquema está en <a href="#esquema">la diapositiva del esquema</a> y en la guía. Para comprobarlo sin la herramienta que falla: <code>CALL db.labels()</code> y <code>CALL db.relationshipTypes()</code>.</p>
+  </section>
+
+  <section class="slide block-content" id="ex3-lliurable">
+    <div class="kicker">Ejercicio 3 · Entregable</div>
+    <h2>Tres columnas, un vacío y una invención</h2>
+    <p class="lede">La plantilla del kit lo trae todo; lo que cuenta es lo que ponéis en cada fila.</p>
+    <pre class="code"><span class="c"># kit/exercici-3-plantilla.es.Rmd · columna KGCS: una fila por CVE y pregunta (10 filas)</span>
+kgcs <- tribble(
+  ~cve, ~pregunta_n, ~resposta, ~n, ~identificadors, ~consulta, ~cap_resposta,
+  "CVE-2021-44228", "1", "4 CWE, 3 d'Apache (cna) i 1 de NVD", 4L, "CWE-20; CWE-400; CWE-502; CWE-917",
+    "MATCH (v:Vulnerability {cveId: 'CVE-2021-44228'})-[r:CAUSED_BY]->(w:Weakness) RETURN w.cweId, r.sources", "no",
+  "CVE-2017-5645", "5", "ninguna defensa: CAPEC-586 no implementa ninguna técnica", 0L, "",
+    "MATCH (v:Vulnerability {cveId: 'CVE-2017-5645'})-[:CAUSED_BY]->()-[:DEMONSTRATED_BY]->()-[:IMPLEMENTS]->(t)-[:MITIGATED_BY]->(d) RETURN d", "sí"
+)
+<span class="c"># + sense_resposta (cve, pregunta_n, que_retorna, per_que_no_respon, consulta)</span>
+<span class="c"># + inventada (consulta_assistent, etiqueta_o_relacio_inventada, que_va_passar, correccio)</span>
+<span class="c"># + params$versio_graf = "specVersion 1.2.1 · buildTimestamp 2026-11-27"   (obligatorio)</span></pre>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Criterio</th><th class="num">Peso</th></tr></thead>
+        <tbody>
+          <tr><td>Se genera (knit) sin errores desde una sesión nueva</td><td class="num">10 %</td></tr>
+          <tr><td>Versión del grafo y procedencia: cada respuesta de KGCS con identificadores y consulta</td><td class="num">20 %</td></tr>
+          <tr><td>Tabla de tres columnas completa: cinco preguntas × dos CVE</td><td class="num">25 %</td></tr>
+          <tr><td>Caso en el que el grafo no responde: la pregunta, qué devuelve y por qué</td><td class="num">20 %</td></tr>
+          <tr><td>Consulta inventada (o por qué no ha habido ninguna)</td><td class="num">10 %</td></tr>
+          <tr><td>Lectura: qué gana el grafo, qué no resuelve; cifras con código en línea</td><td class="num">10 %</td></tr>
+          <tr><td>Reproducibilidad: sin credenciales ni rutas absolutas, con <code>commit</code></td><td class="num">5 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="debat">
+    <div class="kicker">Debate</div>
+    <h2>Qué gana el grafo y qué no resuelve</h2>
+    <p class="lede">Cuatro palabras para la segunda columna. Las cifras son las de hoy; las vuestras, las del entregable.</p>
+    <div class="split">
+      <div>
+        <h3 style="margin-top:0">Gana</h3>
+        <ul class="list">
+          <li><b>Identificadores</b> que existen: ningún CAPEC-358 inventado, como el jueves pasado.</li>
+          <li><b>Relaciones</b> declaradas por el estándar, en sentido conocido, sin atajos.</li>
+          <li><b>Procedencia</b>: quién, cuándo (<code>sourceSnapshots</code>), por qué arista.</li>
+          <li><b>Repetibilidad</b>: la misma consulta sobre el mismo <code>BuildMetadata</code> da lo mismo.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">No resuelve</h3>
+        <ul class="list">
+          <li><b>Cobertura.</b> 178 de 615 CAPEC enlazados; CWE-917 sin patrón; CAPEC-586 sin técnica. Vacío ≠ seguro.</li>
+          <li><b>Actualidad.</b> Instantánea del 27/11/2026; NVD modificó Log4Shell el 11/08/2026; ATLAS publica cada mes; KEV del 25/11. Un CVE de ayer no está.</li>
+          <li><b>Latencia.</b> Un recorrido ancho desde todas las vulnerabilidades se corta por el límite de transacción (lo habéis visto en la demo); una pregunta mal acotada no vuelve.</li>
+          <li><b>Coste.</b> 7,2 M nodos, más de una hora de ETL, 10 fuentes que mantener, y una instalación de Neo4j solo para el subgrafo de dos CVE.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      <div class="t">La pregunta para el debate</div>
+      <div class="d">¿Cuál de los cuatro arregla un modelo más grande? Ninguno. ¿Cuál arregla un grafo más grande? Solo la cobertura, y solo si alguien declara el enlace. ¿Qué queda, entonces, para la persona?</div>
+    </div>
+  </section>
+
+  <section class="slide block-compliance" id="compliance">
+    <div class="kicker">Bloque compliance</div>
+    <h2>Antes de cerrar</h2>
+    <p class="question">¿Cómo demuestro de dónde ha salido cada afirmación?</p>
+    <div class="concept">
+      <div class="k">Concepto</div><div class="v">Procedencia como evidencia: <b>identificador</b> (el nodo), <b>fuente</b> (quién lo afirma: <code>sources</code>, <code>sourceSnapshots</code>), <b>versión del grafo</b> (<code>BuildMetadata</code>) y <b>consulta</b> (el camino). Cuatro cosas; sin una, la afirmación no se puede reconstruir.</div>
+      <div class="k">Contraste</div><div class="v">La respuesta del modelo solo, el jueves pasado, no tenía ninguna de las cuatro: identificadores plausibles, ninguna fuente, ninguna versión, ninguna consulta. Sonaba igual de segura.</div>
+      <div class="k">Marco</div><div class="v">AEPD, «Inteligencia artificial agéntica desde la perspectiva de protección de datos», V1.2 (18 de febrero de 2026). Para la organización que delega una decisión en un agente: trazabilidad, minimización y control del agente desde el diseño.</div>
+    </div>
+  </section>
+
+  <section class="slide block-content" id="compliance-exemple">
+    <div class="kicker">Bloque compliance · Un ejemplo</div>
+    <h2>La misma afirmación, con y sin procedencia</h2>
+    <p class="lede">Una línea del informe del <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/incident-lifecycle-tutorial.md" target="_blank" rel="noopener">tutorial de incidente ↗</a> de KGCS, reescrita con lo que hoy hemos consultado.</p>
+    <div class="split">
+      <div class="callout">
+        <div class="t">El jueves pasado · modelo solo</div>
+        <div class="d">«Log4Shell (CVE-2021-44228) está asociado a CWE-502 y a CWE-20 y permite ejecución remota de código; los atacantes usan técnicas como T1190 y T1059.»<br><br><span class="t-mut">Identificadores: existen. Fuente: ninguna. Versión: ninguna. Consulta: ninguna. Relación CVE → T1190: no está en el grafo por ningún camino.</span></div>
+      </div>
+      <div class="callout">
+        <div class="t">Hoy · grafo</div>
+        <div class="d">«<code>CVE-2021-44228</code> <code>CAUSED_BY</code> <code>CWE-20</code> (fuente <code>security@apache.org</code>, cna) <code>DEMONSTRATED_BY</code> <code>CAPEC-267</code> <code>IMPLEMENTS</code> <code>T1027</code>; <code>CWE-917</code> (fuente <code>nvd@nist.gov</code>) sin CAPEC curado. Grafo KGCS <code>dataset-v1.2.1</code>, <code>BuildMetadata</code> 2026-11-27, spec 1.2.1, CAPEC 3.9, ATT&amp;CK 2026-11-27. Consulta: <code>MATCH (v:Vulnerability {cveId:$cve})-[r:CAUSED_BY]->(w)-[:DEMONSTRATED_BY]->(a)-[:IMPLEMENTS]->(t) RETURN …</code>»</div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:18px">La segunda es más larga y menos «segura». También es la única que un auditor, un compañero o vosotros mismos dentro de seis meses podéis volver a ejecutar.</p>
+  </section>
+
+  <section class="slide block-content" id="dema">
+    <div class="kicker">Cierre</div>
+    <h2>Qué queda abierto y qué hay que traer el jueves</h2>
+    <div class="findings">
+      <div class="finding"><div class="finding-idx">01</div><div><div class="finding-title">Interrogar al modelo: nivel completo</div><div class="finding-body">Mañana, miércoles 16/12, a las 23:59.</div></div></div>
+      <div class="finding"><div class="finding-idx">02</div><div><div class="finding-title">cpe-ops sobre vuestro inventario</div><div class="finding-body">Para el jueves, hecho y con la herramienta funcionando: la vamos a usar. La entrega se cierra el domingo 20/12 a las 23:59.</div></div></div>
+      <div class="finding"><div class="finding-idx">03</div><div><div class="finding-title">Con y sin grounding, el de hoy</div><div class="finding-body">Por equipo, antes del jueves a las 18:30. Las tres columnas (puente, modelo solo y grafo) son el punto de partida del jueves.</div></div></div>
+      <div class="finding"><div class="finding-idx">04</div><div><div class="finding-title">Jueves, última sesión</div><div class="finding-body">Por equipos de uno a tres. Hay que traer cpe-ops y el grafo funcionando en el portátil. El enunciado y lo que haya del examen se publican mañana.</div></div></div>
+    </div>
+  </section>
+
+  <section class="slide block-references" id="material">
+    <div class="kicker">Material y referencias</div>
+    <h2>Para continuar</h2>
+    <div class="refs">
+      <div>
+        <h3>Material de la sesión</h3>
+        <ul class="list">
+          <li><b>Enunciado del ejercicio 3:</b> <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/exercici-3/ENUNCIAT.es.md">ENUNCIAT.es.md</a>; plantilla <code>kit/exercici-3-plantilla.es.Rmd</code></li>
+          <li><b>Consultas de referencia:</b> <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/exercici-3/consultes-referencia.cypher">consultes-referencia.cypher</a> (secciones 0 a 6)</li>
+          <li><b>Explorer sin red:</b> <code>07-S7/acces/explorer-kgcs-cas.html</code>. Actualizad el clon del repositorio y abridlo en el navegador</li>
+          <li><b>Guía de acceso y subgrafo:</b> <a href="https://github.com/DDS-MCSM/dds-upc-2026/blob/main/07-S7/acces/guia-acces-kgcs.md">guia-acces-kgcs.md</a> (en catalán); release <a href="https://github.com/DDS-MCSM/dds-upc-2026/releases/tag/kgcs-cas-1.0.0">kgcs-cas-1.0.0</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Referencias primarias</h3>
+        <ul class="list">
+          <li><b>Ariadna-KGCS:</b> <a href="https://github.com/Ariadna-KGCS/kgcs-server">kgcs-server</a> (README «Rules», <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/soc-investigation-tutorial.md">tutorial SOC</a>, <a href="https://github.com/Ariadna-KGCS/kgcs-server/blob/main/docs/mcp/incident-lifecycle-tutorial.md">tutorial de incidente</a>, <code>docs/security/</code>), <a href="https://github.com/Ariadna-KGCS/kgcs-spec">kgcs-spec</a> (<code>docs/core-ontology-v1.0.md</code>), <a href="https://github.com/Ariadna-KGCS/kgcs-pipeline">kgcs-pipeline</a> (el que construye el grafo)</li>
+          <li><b>Model Context Protocol:</b> <a href="https://modelcontextprotocol.io/">modelcontextprotocol.io</a></li>
+          <li><b><code>mitre</code>:</b> <a href="https://github.com/DDS-MCSM/mitre">DDS-MCSM/mitre@dds-2026</a>, el grafo del puente</li>
+          <li><b>NVD:</b> <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-44228">CVE-2021-44228</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2017-5645">CVE-2017-5645</a>; <b>CWE:</b> <a href="https://cwe.mitre.org/data/definitions/917.html">CWE-917</a></li>
+          <li><b>AEPD:</b> <a href="https://www.aepd.es/guias/orientaciones-ia-agentica.pdf">orientaciones sobre IA agéntica, V1.2</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span><b>Data Driven Security</b> · Máster en Ciberseguridad · UPC 2026</span>
+    <span class="mono">← → entre secciones · Imprimir = una sección por página</span>
+  </div>
+</footer>
+
+<script>
+  /* ============ TEMPLATE CORE — do not edit per deck ============ */
+  (function () {
+    var root = document.documentElement;
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var counter = document.getElementById("counter");
+    var themeBtn = document.getElementById("themeBtn");
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll("nav.jump a"));
+
+    // ---- theme ----
+    function paintThemeBtn() {
+      var light = root.getAttribute("data-theme") === "light";
+      themeBtn.textContent = light ? "Oscuro" : "Claro";
+      themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
+    }
+    themeBtn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try {
+        if (next === "light") localStorage.setItem("dds-deck-theme", "light");
+        else localStorage.removeItem("dds-deck-theme");
+      } catch (e) {}
+      paintThemeBtn();
+    });
+    paintThemeBtn();
+
+    // ---- current section ----
+    function topbarH() { return document.querySelector(".topbar").offsetHeight; }
+    function currentIndex() {
+      var line = topbarH() + 8, idx = 0;
+      for (var i = 0; i < slides.length; i++) {
+        if (slides[i].getBoundingClientRect().top <= line) idx = i; else break;
+      }
+      // at the very bottom the last section may never reach the top line
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) idx = slides.length - 1;
+      return idx;
+    }
+    function update() {
+      var i = currentIndex();
+      counter.textContent = (i + 1) + " / " + slides.length;
+      var id = slides[i].id;
+      navLinks.forEach(function (a) {
+        a.setAttribute("aria-current", a.getAttribute("href") === "#" + id ? "true" : "false");
+      });
+    }
+    function go(delta) {
+      var i = currentIndex();
+      var top = slides[i].getBoundingClientRect().top - topbarH();
+      // "back" inside a long section returns to its start first
+      var target = (delta < 0 && top < -40) ? i : Math.max(0, Math.min(slides.length - 1, i + delta));
+      slides[target].scrollIntoView({ block: "start" });
+      if (history.replaceState && slides[target].id) history.replaceState(null, "", "#" + slides[target].id);
+    }
+
+    // ---- keyboard: ←/→ only; normal scrolling keys untouched ----
+    document.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var el = e.target;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      // let horizontally scrollable blocks (tables, code) keep their arrows when focused
+      if (el && el.closest && el.closest(".tbl-wrap, .code") ) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    document.getElementById("prevBtn").addEventListener("click", function () { go(-1); });
+    document.getElementById("nextBtn").addEventListener("click", function () { go(1); });
+
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; update(); });
+    }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
+  /* ============ END TEMPLATE CORE ============ */
+</script>
+</body>
+</html>
